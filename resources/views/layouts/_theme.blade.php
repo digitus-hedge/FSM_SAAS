@@ -208,8 +208,13 @@ body form button[type=submit]{background:var(--btn);color:var(--btntx);box-shado
 }
 
 /* ============ 5. Theme dock ============ */
-.aw-dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;background:var(--surface);border-radius:99px;box-shadow:0 14px 40px rgba(31,41,80,.22),0 0 0 1px rgba(31,41,80,.06);transition:transform .3s var(--ease),box-shadow .3s}
-.aw-dock:hover{transform:translateX(-50%) translateY(-3px);box-shadow:0 20px 50px rgba(31,41,80,.28),0 0 0 1px rgba(31,41,80,.08)}
+.aw-gear{position:fixed;right:22px;bottom:22px;z-index:61;width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted,#5E6573);cursor:pointer;box-shadow:0 10px 28px rgba(31,41,80,.22),0 0 0 1px rgba(31,41,80,.06);transition:transform .3s var(--ease),box-shadow .3s,color .2s}
+.aw-gear:hover{transform:translateY(-2px);color:var(--acc);box-shadow:0 14px 36px rgba(31,41,80,.28),0 0 0 1px rgba(31,41,80,.08)}
+.aw-gear[aria-expanded=true]{color:var(--acc)}
+.aw-gear svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}
+.aw-gear[aria-expanded=true] svg{transform:rotate(60deg)}
+.aw-dock{position:fixed;right:22px;bottom:76px;z-index:60;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;background:var(--surface);border-radius:99px;box-shadow:0 14px 40px rgba(31,41,80,.22),0 0 0 1px rgba(31,41,80,.06)}
+.aw-dock[hidden]{display:none}
 .aw-dock .lb{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle,#8A92A0);margin-right:4px;display:flex;align-items:center;gap:6px}
 .aw-dock .lb svg{width:14px;height:14px;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .aw-dock button{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border:0;background:none;border-radius:99px;font:600 12.5px/1 inherit;color:var(--muted,#5E6573);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s,transform .2s}
@@ -222,7 +227,7 @@ body form button[type=submit]{background:var(--btn);color:var(--btntx);box-shado
 .aw-dock .ck{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:none;flex:none}
 .aw-dock button.on .ck{display:block}
 .aw-dock .sw2.dk{background:linear-gradient(135deg,#1B2127 50%,#E9EFE4 50%)}
-@media(max-width:640px){.aw-dock{bottom:14px;padding:5px 5px 5px 12px}.aw-dock .lb span{display:none}.aw-dock button{padding:7px 8px}.aw-dock button span{display:none}.aw-dock button.on span{display:inline}.aw-dock button.lb-edit{padding:7px 12px 7px 8px;margin-right:2px}
+@media(max-width:640px){.aw-gear{right:14px;bottom:14px}.aw-dock{right:14px;bottom:66px;max-width:calc(100vw - 28px);padding:5px 5px 5px 12px}.aw-dock .lb span{display:none}.aw-dock button{padding:7px 8px}.aw-dock button span{display:none}.aw-dock button.on span{display:inline}.aw-dock button.lb-edit{padding:7px 12px 7px 8px;margin-right:2px}
 .aw-dock .sep{display:none}}
 
 /* ============ 5b. Theme choices inside a menu (mobile) ============ */
@@ -246,7 +251,17 @@ document.addEventListener('DOMContentLoaded',function(){
   var brandEdit={{ ! empty($brandEdit) ? 'true' : 'false' }};
   var d;
   if(inSlot){d=document.getElementById('aw-theme-slot');if(!d)return;d.className='aw-slot';}
-  else{d=document.createElement('div');d.className='aw-dock';d.setAttribute('aria-label','Theme');}
+  else{d=document.createElement('div');d.className='aw-dock';d.id='aw-dock';d.hidden=true;d.setAttribute('aria-label','Theme');}
+  var g=null;
+  function openDock(v){d.hidden=!v;g.setAttribute('aria-expanded',v?'true':'false');}
+  if(!inSlot){
+    g=document.createElement('button');g.type='button';g.className='aw-gear';g.title='Theme';
+    g.setAttribute('aria-label','Theme');g.setAttribute('aria-controls','aw-dock');g.setAttribute('aria-expanded','false');
+    g.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+    g.addEventListener('click',function(){openDock(d.hidden);});
+    document.addEventListener('click',function(e){if(d.hidden)return;var p=e.composedPath?e.composedPath():[];if(p.indexOf(d)>-1||p.indexOf(g)>-1)return;openDock(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden){openDock(false);g.focus();}});
+  }
   var CK='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function theme(){return h.getAttribute('data-theme')==='mint'?'mint':'brand';}
   function dark(){return h.getAttribute('data-mode')==='dark';}
@@ -265,7 +280,7 @@ document.addEventListener('DOMContentLoaded',function(){
     meta();}
   d.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
-    if(b.dataset.edit){var m=document.getElementById('aw-brand-modal');if(m){m.hidden=false;}return;}
+    if(b.dataset.edit){var m=document.getElementById('aw-brand-modal');if(m){m.hidden=false;}if(g)openDock(false);return;}
     if(b.dataset.c){
       if(b.dataset.c==='mint')h.setAttribute('data-theme','mint');else h.removeAttribute('data-theme');
       try{localStorage.setItem('fsmTheme',b.dataset.c)}catch(x){}
@@ -274,7 +289,7 @@ document.addEventListener('DOMContentLoaded',function(){
       else{h.setAttribute('data-mode','dark');try{localStorage.setItem('fsmMode','dark')}catch(x){}}
     }else return;
     paint();window.dispatchEvent(new Event('aw-theme'));});
-  paint();if(!inSlot)document.body.appendChild(d);
+  paint();if(!inSlot){document.body.appendChild(d);document.body.appendChild(g);}
 
   // Dark catch-all: flag elements that hardcode a white/light-neutral background, dark text or
   // light borders, so the CSS in section 3b can recolour them. Runs only in Dark.
@@ -299,7 +314,7 @@ document.addEventListener('DOMContentLoaded',function(){
     return eff;
   }
   function walk(el,parentEff){
-    if(el.nodeType!==1||SKIP.test(el.tagName)||el.classList.contains('aw-dock')||el.classList.contains('aw-slot'))return;
+    if(el.nodeType!==1||SKIP.test(el.tagName)||el.classList.contains('aw-dock')||el.classList.contains('aw-gear')||el.classList.contains('aw-slot'))return;
     var eff=fixEl(el,parentEff);
     for(var k=el.firstElementChild;k;k=k.nextElementSibling)walk(k,eff);
   }
