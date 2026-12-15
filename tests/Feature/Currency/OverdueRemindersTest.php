@@ -386,7 +386,7 @@ class OverdueRemindersTest extends BillingTestCase
             $token = $m->token;
             $this->assertSame('Invoice INV-2026-000007 is overdue', $m->envelope()->subject);
             $html = $m->render();
-            $this->assertStringContainsString('Invoice INV-2026-000007 for USD 1,250.00 was due on 01 Nov 2026 and is still unpaid. Please arrange payment or contact us.', $html);
+            $this->assertStringContainsString('Invoice INV-2026-000007 for USD 1,250.00 was due on 1 Nov 2026 and is still unpaid. Please arrange payment or contact us.', $html);
             $this->assertStringContainsString('View invoice', $html);
             $this->assertStringContainsString(route('public.invoice.show', $token->token), $html);
 

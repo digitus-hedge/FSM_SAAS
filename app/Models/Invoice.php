@@ -21,7 +21,7 @@ class Invoice extends Model
         'voided_at', 'void_reason',
         'written_off_at', 'write_off_amount', 'write_off_reason',
         'legal_invoice_number', 'notes',
-        'pdf_attachment_id', 'bank_snapshot_json',
+        'pdf_attachment_id', 'bank_snapshot_json', 'issuer_snapshot_json', 'issuer_snapshot_at',
         'created_by_user_id',
         'reminder_count', 'last_reminder_at', 'reminders_paused_at', 'reminders_paused_reason',
     ];
@@ -38,6 +38,8 @@ class Invoice extends Model
         'last_reminder_at'    => 'datetime',
         'reminders_paused_at' => 'datetime',
         'bank_snapshot_json' => 'array',
+        'issuer_snapshot_json' => 'array',
+        'issuer_snapshot_at' => 'datetime',
         'exchange_rate'      => 'decimal:8',
     ];
 

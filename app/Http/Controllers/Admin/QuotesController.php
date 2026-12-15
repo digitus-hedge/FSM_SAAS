@@ -356,8 +356,7 @@ class QuotesController extends Controller
     public function pdf(Quote $quote)
     {
         $this->viewGuard();
-        $quote->load(['items.taxRate', 'serviceRequest.site', 'client']);
-        return view('admin.quotes.pdf', compact('quote'));
+        return \App\Services\Pdf\PdfResponse::inline(app(\App\Services\Pdf\PdfRenderer::class)->quote($quote, true), $quote->quote_number);
     }
 
     public function send(Request $request, Quote $quote)
@@ -389,6 +388,8 @@ class QuotesController extends Controller
             'recipients.*' => 'string',
             'message'      => 'nullable|string|max:1500',
         ]);
+
+        \App\Services\Pdf\IssuerDetails::freeze($quote, \App\Models\Tenant::findOrFail($quote->tenant_id));
 
         $contacts = $quote->client?->contacts ?? collect();
 

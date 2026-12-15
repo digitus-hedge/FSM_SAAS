@@ -36,10 +36,17 @@
 @if ($canAccept)
 <div class="card" style="border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--tint);margin-bottom:14px">
     <div style="font-weight:700">Accept this job</div>
-    <div class="sub" style="margin-top:2px">Confirm you're taking this job before you start work on site.</div>
+    <div class="sub" style="margin-top:2px">Confirm you're taking this job, and the time you'll arrive. It can't overlap a job you already accepted.</div>
     <form method="POST" action="{{ route('technician.jobs.accept', $serviceRequest) }}" style="margin-top:12px">
         @csrf
-        <button type="submit" class="btn primary block">Accept job</button>
+        <div class="field">
+            <label>Arrival time</label>
+            <input type="datetime-local" name="arrival_time" id="accept-time" class="inp" required
+                   value="{{ old('arrival_time', optional($serviceRequest->scheduled_eta_at)->format('Y-m-d\TH:i')) }}">
+        </div>
+        <div class="clash-box" data-input="accept-time" data-url="{{ route('technician.jobs.day', $serviceRequest) }}"></div>
+        @include('technician.jobs._clash-links')
+        <button type="submit" class="btn primary block" style="margin-top:12px">Accept job</button>
     </form>
 </div>
 @endif
@@ -74,7 +81,7 @@
 </div>
 @endif
 @unless ($isDone)
-<details class="card acc" style="margin-bottom:10px;padding:16px">
+<details class="card acc" id="reschedule" style="margin-bottom:10px;padding:16px" @if ($errors->has('new_eta_at')) open @endif>
     <summary style="display:flex;align-items:center;gap:12px;cursor:pointer">
         <span style="width:36px;height:36px;border-radius:11px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex:0 0 auto">
             @include('technician._icon', ['name'=>'clock','size'=>17])
@@ -86,8 +93,10 @@
         @csrf
         <div class="field">
             <label>New time</label>
-            <input type="datetime-local" name="new_eta_at" class="inp" required>
+            <input type="datetime-local" name="new_eta_at" id="reschedule-time" class="inp" required value="{{ old('new_eta_at') }}">
         </div>
+        <div class="clash-box" data-input="reschedule-time" data-url="{{ route('technician.jobs.day', $serviceRequest) }}"></div>
+        @if ($errors->has('new_eta_at'))@include('technician.jobs._clash-links')@endif
         <div class="field">
             <label>Reason</label>
             <input type="text" name="reason" class="inp" maxlength="255" placeholder="Optional">
@@ -235,6 +244,57 @@
     @endif
 </div>
 @endunless
+
+<script>
+// Time pickers: show the jobs already accepted on the chosen day and flag a clash while the time is being picked.
+document.addEventListener('DOMContentLoaded', function () {
+    if (location.hash === '#reschedule') { const d = document.getElementById('reschedule'); if (d) d.open = true; }
+
+    function el(tag, text, css) { const e = document.createElement(tag); if (text) e.textContent = text; if (css) e.style.cssText = css; return e; }
+
+    document.querySelectorAll('.clash-box').forEach(function (box) {
+        const input = document.getElementById(box.dataset.input);
+        if (!input) return;
+        let timer = null;
+
+        function render(d) {
+            box.textContent = '';
+            if (!d.jobs.length) { box.appendChild(el('div', 'No accepted jobs on this day.', 'font-size:12px;opacity:.7;margin-top:6px')); return; }
+            const wrap = el('div', '', 'margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid ' + (d.clash ? 'var(--red)' : 'var(--line)') + ';background:#fff');
+            wrap.appendChild(el('div', 'Already accepted on this day', 'font-size:12px;font-weight:700;margin-bottom:4px'));
+            d.jobs.forEach(function (j) {
+                const row = el('div', '', 'display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:2px 0' + (j.clash ? ';color:var(--red);font-weight:700' : ''));
+                row.appendChild(el('span', j.time + ' · ' + j.number + ' · ' + j.site + (j.clash ? ' · clashes' : '')));
+                if (j.clash) { const a = el('a', 'Change its time', 'font-size:12px;text-decoration:underline'); a.href = j.url; row.appendChild(a); }
+                wrap.appendChild(row);
+            });
+            if (d.clash && d.free_at) {
+                const b = el('button', 'Use the next free time', ''); b.type = 'button'; b.className = 'btn dark block'; b.style.marginTop = '8px';
+                b.addEventListener('click', function () { input.value = d.free_at; load(); });
+                wrap.appendChild(b);
+            }
+            box.appendChild(wrap);
+        }
+
+        function load() {
+            if (!input.value) { box.textContent = ''; return; }
+            fetch(box.dataset.url + '?at=' + encodeURIComponent(input.value), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+                .then(render).catch(function () {});
+        }
+
+        input.addEventListener('change', function () { clearTimeout(timer); timer = setTimeout(load, 200); });
+        load();
+    });
+
+    document.querySelectorAll('.use-free').forEach(function (b) {
+        b.addEventListener('click', function () {
+            const i = b.closest('form').querySelector('input[type=datetime-local]');
+            if (i) { i.value = b.dataset.free; i.dispatchEvent(new Event('change')); }
+        });
+    });
+});
+</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

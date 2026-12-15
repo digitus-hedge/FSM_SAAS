@@ -129,11 +129,18 @@ class QuoteViewOnlyTest extends BillingTestCase
     public function the_request_pages_do_not_offer_build_quote_to_a_view_only_user(): void
     {
         $admin = $this->makeUser($this->tenant, 'company_admin');
-        $this->sr->forceFill(['status' => 'quoted'])->save();
-        $build = route('admin.quotes.build', $this->sr);
+        // Since the 21 Nov change a request that already has a live quote offers "Open draft quote" instead of "Build quote"
+        // (one live quote per request), so this test uses a request that has no quote yet.
+        $sr = $this->makeServiceRequest($this->tenant, \App\Models\Client::withoutGlobalScopes()->find($this->sr->client_id), 'quoted');
+        $build = route('admin.quotes.build', $sr);
 
-        $this->actingAs($admin)->get(route('service-requests.show', $this->sr))->assertOk()->assertSee($build, false);
-        $this->actingAs($this->ops)->get(route('service-requests.show', $this->sr))->assertOk()->assertDontSee($build, false)->assertDontSee(route('admin.quotes.upload', $this->sr), false);
+        $this->actingAs($admin)->get(route('service-requests.show', $sr))->assertOk()->assertSee($build, false);
+        $this->actingAs($this->ops)->get(route('service-requests.show', $sr))->assertOk()->assertDontSee($build, false)->assertDontSee(route('admin.quotes.upload', $sr), false);
+
+        // and with a live draft the admin is sent to it, never to a second builder
+        $this->sr->forceFill(['status' => 'quoted'])->save();
+        $this->actingAs($admin)->get(route('service-requests.show', $this->sr))->assertOk()
+            ->assertSee(route('admin.quotes.edit', $this->draft), false)->assertDontSee(route('admin.quotes.build', $this->sr), false);
     }
 
     #[Test]

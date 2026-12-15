@@ -86,6 +86,44 @@ class TechnicianSuggester
         return $out;
     }
 
+    /**
+     * The open jobs behind weekLoad(): same 7 days and statuses, listed one by one.
+     * Returns [userId => [['id','number','site','at','priority','clash'], ...]], earliest first.
+     * 'clash' is true when the job starts within one job-length of $arrival.
+     */
+    public function assignedJobs(int $tenantId, Collection $userIds, DispatchSetting $s, Carbon $arrival, ?int $excludeSrId = null): array
+    {
+        $jobMin = max(1, (int) $s->job_minutes);
+        $rows = ServiceRequest::withoutGlobalScopes()
+            ->with('site:id,name')
+            ->whereNull('deleted_at')
+            ->where('tenant_id', $tenantId)
+            ->whereIn('assigned_tech_user_id', $userIds)
+            ->whereIn('status', self::OPEN_STATUSES)
+            ->whereNotNull('scheduled_eta_at')
+            ->whereBetween('scheduled_eta_at', [now()->startOfDay(), now()->addDays(6)->endOfDay()])
+            ->when($excludeSrId, fn ($q) => $q->where('id', '!=', $excludeSrId))
+            ->orderBy('scheduled_eta_at')
+            ->get(['id', 'sr_number', 'project_site_id', 'assigned_tech_user_id', 'scheduled_eta_at', 'priority']);
+
+        $out = [];
+        foreach ($userIds as $id) {
+            $out[$id] = [];
+        }
+        foreach ($rows as $r) {
+            $eta = Carbon::parse($r->scheduled_eta_at);
+            $out[(int) $r->assigned_tech_user_id][] = [
+                'id'       => $r->id,
+                'number'   => $r->sr_number,
+                'site'     => $r->site->name ?? '—',
+                'at'       => $eta->format('D d M H:i'),
+                'priority' => $r->priorityLabel(),
+                'clash'    => $eta->betweenIncluded($arrival->copy()->subMinutes($jobMin - 1), $arrival->copy()->addMinutes($jobMin - 1)),
+            ];
+        }
+        return $out;
+    }
+
     /** Last punch per technician (last 30 days): [userId => ['lat','lng','at' => Carbon]]. */
     public function lastPunches(Collection $userIds): array
     {
@@ -171,6 +209,7 @@ class TechnicianSuggester
 
         $load   = $this->weekLoad($tenantId, $ids, $s, $sr->id);
         $punch  = $this->lastPunches($ids);
+        $jobs   = $this->assignedJobs($tenantId, $ids, $s, $arrival, $sr->id);
 
         // First-time fix: completed jobs finished without rework.
         $fix = DB::table('service_requests')
@@ -261,6 +300,7 @@ class TechnicianSuggester
                 'reasons'       => $reasons,
                 'workload_pct'  => $pct,
                 'workload_band' => self::band($pct, $s),
+                'jobs'          => $jobs[$id] ?? [],
             ];
         }
 

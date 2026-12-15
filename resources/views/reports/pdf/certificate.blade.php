@@ -1,6 +1,6 @@
 @extends('reports.pdf.layout')
 @section('body')
-<table>
+<table class="rp">
   <tr><th style="width:30%">Request</th><td>{{ $sr->sr_number }}</td></tr>
   <tr><th>Client</th><td>{{ $sr->client?->name }}</td></tr>
   <tr><th>Site</th><td>{{ $sr->service_mode === 'depot' && $sr->home_site_id ? (\App\Models\ProjectSite::withoutGlobalScopes()->find($sr->home_site_id)?->name) : $sr->site?->name }}</td></tr>

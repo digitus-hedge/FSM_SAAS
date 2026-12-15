@@ -53,6 +53,7 @@ class ClientsController extends Controller
         unset($data['client_code']); // code is always system-generated, never user input
 
         $client = $this->createWithUniqueCode($data);
+        $this->syncPrimaryContact($client);
 
         return redirect()->route('admin.clients.index')
             ->with('success', "Client {$client->name} created.");
@@ -79,6 +80,24 @@ class ClientsController extends Controller
                 // duplicate client_code — loop again and generate a fresh one
             }
         }
+    }
+
+    /** Contact person and email on the client form make the primary contact when the client has none (never changes an existing one). */
+    protected function syncPrimaryContact(Client $client): void
+    {
+        $person = trim((string) $client->contact_person);
+        $email  = trim((string) $client->email);
+        if ($person === '' && $email === '') return;
+        if ($client->contacts()->exists()) return;
+
+        $client->contacts()->create([
+            'tenant_id'  => $client->tenant_id,
+            'name'       => $person !== '' ? $person : $client->name,
+            'email'      => $email !== '' ? $email : null,
+            'phone'      => $client->phone,
+            'is_primary' => true,
+            'is_active'  => true,
+        ]);
     }
 
     protected function nextClientCode(): string
@@ -113,6 +132,7 @@ class ClientsController extends Controller
         unset($data['client_code']);   // never overwrite the system-generated code
 
         $client->update($data);
+        $this->syncPrimaryContact($client);
 
         return redirect()->route('admin.clients.index')
             ->with('success', "Client {$client->name} updated.");

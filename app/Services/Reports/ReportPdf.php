@@ -3,37 +3,45 @@
 namespace App\Services\Reports;
 
 use App\Models\Tenant;
-use Dompdf\Dompdf;
-use Dompdf\Options;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Notifications\EmailContent;
+use App\Services\Pdf\DocumentData;
+use App\Services\Pdf\IssuerDetails;
+use App\Services\Pdf\PdfRenderer;
 
 /**
- * Renders a report view to PDF with dompdf (Reports-Summaries-Preferences spec D3, D4). With the `brand_pdf` plan feature the header
- * carries the company's logo, name and accent colour (from the tenant settings, never a fixed colour); without it, a neutral header.
+ * Renders a report or the completion certificate to PDF. Since the PDF templates module (docs/specs/Pdf-Templates.md PDT-01) it uses the
+ * same engine as the invoice and the quote: the company's template, the header, the footer text, "Page x of y" and the company watermark.
+ * With the `brand_pdf` plan feature the template, logo and accent colour follow the company's choices; without it the neutral template
+ * is used (company name in plain text, grey lines, no logo). The content of the report views does not change.
  */
 class ReportPdf
 {
     public function render(string $view, array $data, Tenant $tenant, string $title): string
     {
+        $engine  = app(PdfRenderer::class);
+        $setting = IssuerDetails::setting($tenant);
         $branded = $tenant->hasFeature('brand_pdf');
-        $logo = null;
-        if ($branded && $tenant->logo_path && Storage::disk('public')->exists($tenant->logo_path)) {
-            $logo = 'data:image/' . pathinfo($tenant->logo_path, PATHINFO_EXTENSION) . ';base64,' . base64_encode(Storage::disk('public')->get($tenant->logo_path));
-        }
+        $tpl     = $branded && in_array($setting->pdf_template, PdfRenderer::TEMPLATES, true) ? $setting->pdf_template : 'neutral';
+        $brand   = EmailContent::brand($tenant);
+        $live    = IssuerDetails::live($tenant);
+        $label   = $live['tax_number_label'] ?: 'TRN';
+        $generated = now($tenant->timezone ?: config('app.timezone'))->format('j M Y, H:i');
 
         $html = view($view, $data + [
-            'company' => $tenant->name, 'branded' => $branded, 'logo' => $logo, 'accent' => $branded && $tenant->primary_color ? $tenant->primary_color : '#444444',
-            'title' => $title, 'generatedAt' => now($tenant->timezone ?: config('app.timezone'))->format('j M Y H:i'),
+            'i' => [
+                'name' => $live['name'], 'legal_name' => $live['legal_name'], 'address' => DocumentData::lines($live['address']),
+                'tax' => $live['tax_number'] ? $label . ' ' . $live['tax_number'] : null,
+                'email' => $tenant->contact_email ?: null, 'phone' => $tenant->contact_phone ?: null,
+                'logo' => $branded ? IssuerDetails::logoData($live['logo_path']) : null,
+            ],
+            'tpl' => $tpl, 'accent' => $branded ? $brand['accent'] : '#555555', 'ink' => $branded ? $brand['ink'] : '#FFFFFF',
+            'title' => $title, 'generatedAt' => $generated,
+            'company' => $live['name'], 'branded' => $branded, 'logo' => null,
         ])->render();
 
-        $options = new Options();
-        $options->set('isRemoteEnabled', false);
-        $options->set('defaultFont', 'DejaVu Sans');
-        $pdf = new Dompdf($options);
-        $pdf->loadHtml($html);
-        $pdf->setPaper('A4');
-        $pdf->render();
-
-        return $pdf->output();
+        return $engine->output($html, [
+            'company' => $live['name'], 'title' => $title, 'number' => '', 'footer' => trim((string) $setting->pdf_footer_text),
+            'generated' => $generated, 'mark' => $engine->watermark(null, $setting, $branded, $tenant),
+        ]);
     }
 }

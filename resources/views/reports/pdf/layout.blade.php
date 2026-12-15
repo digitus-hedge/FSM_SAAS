@@ -1,26 +1,29 @@
+@php
+  // The report and the certificate use the same header and look as the invoice (docs/specs/Pdf-Templates.md PDT-01).
+  // Variables from ReportPdf; a view that is rendered on its own (the older tests) gets the older ones: company, branded, logo, accent.
+  $i      = $i ?? ['name' => $company ?? '', 'legal_name' => null, 'address' => [], 'tax' => null, 'email' => null, 'phone' => null, 'logo' => ! empty($branded) ? ($logo ?? null) : null];
+  $tpl    = $tpl ?? (! empty($branded) ? 'classic' : 'neutral');
+  $ink    = $ink ?? '#FFFFFF';
+  $heading = in_array($tpl, ['classic', 'modern'], true) ? $accent : '#222222';
+  $band   = $tpl === 'classic';
+  $modern = $tpl === 'modern';
+@endphp
 <!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <style>
-  body{font-family:DejaVu Sans, sans-serif;font-size:11px;color:#222}
-  .head{border-bottom:3px solid {{ $accent }};padding-bottom:8px;margin-bottom:14px}
-  .head img{max-height:48px;float:right}
-  h1{font-size:18px;margin:0;color:{{ $accent }}}
-  .sub{color:#666;font-size:10px}
-  table{width:100%;border-collapse:collapse;margin-top:8px}
-  th{background:#f3f3f3;text-align:left;padding:5px;border:1px solid #ddd;font-size:10px}
-  td{padding:5px;border:1px solid #ddd}
-  .foot{margin-top:18px;font-size:9px;color:#888}
+  @include('pdf._style')
+  .sub { color: #6a687a; font-size: 8.5pt; }
+  table.rp { width: 100%; margin-top: 6pt; }
+  table.rp th { background: #f3f3f3; text-align: left; padding: 4pt; border: 0.6pt solid #ddd; font-size: 8pt; }
+  table.rp td { padding: 4pt; border: 0.6pt solid #ddd; vertical-align: top; }
+  table.rp tr { page-break-inside: avoid; }
 </style>
 </head>
 <body>
-<div class="head">
-  @if ($branded && $logo)<img src="{{ $logo }}" alt="">@endif
-  <h1>{{ $title }}</h1>
-  <div class="sub">@if ($branded){{ $company }} · @endif{{ $generatedAt }}</div>
-</div>
+@include('pdf._header')
+<div class="title" style="margin-bottom:4pt">{{ $title }}</div>
 @yield('body')
-<div class="foot">Generated {{ $generatedAt }}</div>
 </body>
 </html>

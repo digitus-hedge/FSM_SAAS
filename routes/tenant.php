@@ -114,14 +114,14 @@ Route::post('/invitation/{token}', [AuthController::class, 'acceptInvitation'])-
 
 Route::get('/feedback/{token}',   [\App\Http\Controllers\PublicFeedbackController::class, 'show'])->middleware('throttle:20,1')->name('public.feedback.show');
 Route::post('/feedback/{token}',  [\App\Http\Controllers\PublicFeedbackController::class, 'store'])->middleware('throttle:20,1')->name('public.feedback.store');
-Route::get('/q/{token}',          [QrController::class, 'resolve'])->name('public.quote.show');
-Route::get('/q/{token}/pdf',      [PublicQuoteController::class, 'pdf'])->name('public.quote.pdf');
+Route::get('/q/{token}',          [QrController::class, 'resolve'])->middleware('throttle:30,1')->name('public.quote.show');
+Route::get('/q/{token}/pdf',      [PublicQuoteController::class, 'pdf'])->middleware('throttle:30,1')->name('public.quote.pdf');
 Route::post('/q/{token}/accept',   [PublicQuoteController::class, 'accept'])->name('public.quote.accept');
 Route::post('/q/{token}/reject',   [PublicQuoteController::class, 'reject'])->name('public.quote.reject');
 
 // Public client-facing (no auth, token-based)
-Route::get('/i/{token}',     [PublicInvoiceController::class, 'show'])->name('public.invoice.show');
-Route::get('/i/{token}/pdf', [PublicInvoiceController::class, 'pdf'])->name('public.invoice.pdf');
+Route::get('/i/{token}',     [PublicInvoiceController::class, 'show'])->middleware('throttle:30,1')->name('public.invoice.show');
+Route::get('/i/{token}/pdf', [PublicInvoiceController::class, 'pdf'])->middleware('throttle:30,1')->name('public.invoice.pdf');
 
 // Invoices
 Route::prefix('admin/invoices')->middleware(['auth', DenyClientRole::class])->name('admin.invoices.')->group(function () {
@@ -319,6 +319,11 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('admin/branding')->middleware([DenyClientRole::class, 'level:settings.manage'])->name('admin.branding.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\BrandingController::class, 'index'])->name('index');
         Route::put('/', [\App\Http\Controllers\Admin\BrandingController::class, 'update'])->name('update');
+        Route::post('/logo', [\App\Http\Controllers\Admin\BrandingController::class, 'logo'])->name('logo');
+        Route::delete('/logo', [\App\Http\Controllers\Admin\BrandingController::class, 'removeLogo'])->name('logo.remove');
+        Route::get('/documents', [\App\Http\Controllers\Admin\DocumentTemplatesController::class, 'index'])->name('documents');
+        Route::put('/documents', [\App\Http\Controllers\Admin\DocumentTemplatesController::class, 'update'])->name('documents.update');
+        Route::get('/documents/preview', [\App\Http\Controllers\Admin\DocumentTemplatesController::class, 'preview'])->name('documents.preview');
     });
 
     Route::prefix('admin/company-settings')->name('admin.company-settings.')->group(function () {
@@ -620,6 +625,8 @@ Route::prefix('admin/approval-rules')->middleware(['auth', DenyClientRole::class
     Route::post('/{service_request}/assign',         [ServiceRequestController::class, 'assign'])->name('assign');
     Route::post('/{service_request}/send-for-quote', [ServiceRequestController::class, 'sendForQuote'])->name('send-for-quote');
     Route::post('/{service_request}/change-priority', [ServiceRequestController::class, 'changePriority'])->name('change-priority');
+    Route::post('/{service_request}/notes', [ServiceRequestController::class, 'storeNote'])->middleware('level:sr.view')->name('notes.store');
+    Route::post('/{service_request}/notes/{noteId}/unshare', [ServiceRequestController::class, 'unshareNote'])->whereNumber('noteId')->middleware('level:sr.view')->name('notes.unshare');
     // Route::delete('/{service_request}/attachments/{filename}', [ServiceRequestController::class, 'deleteAttachment'])
     //     ->name('attachments.delete');
     Route::get('/{service_request}/certificate',        [\App\Http\Controllers\Admin\ReportsController::class, 'certificate'])->name('certificate');
@@ -659,7 +666,8 @@ Route::prefix('admin/approval-rules')->middleware(['auth', DenyClientRole::class
         Route::get('/jobs/counts', [JobsController::class, 'liveCounts'])->name('jobs.counts');
         Route::get('/jobs/{serviceRequest}', [JobsController::class, 'show'])->name('jobs.show');
 
-        Route::post('/jobs/{serviceRequest}/accept', [JobsController::class, 'accept'])->name('jobs.accept');
+        Route::get('/jobs/{serviceRequest}/day', [JobsController::class, 'day'])->name('jobs.day');
+        Route::post('/jobs/{serviceRequest}/accept',[JobsController::class, 'accept'])->name('jobs.accept');
         Route::post('/jobs/{serviceRequest}/change-time', [JobsController::class, 'changeTime'])->name('jobs.change-time');
         Route::post('/jobs/{serviceRequest}/punch-in', [JobsController::class, 'punchIn'])->name('jobs.punch-in');
         Route::post('/jobs/{serviceRequest}/hold', [JobsController::class, 'hold'])->name('jobs.hold');

@@ -13,7 +13,7 @@
         <label>Visible to</label>
         <select name="visibility" class="sel">
             <option value="internal">Internal only</option>
-            <option value="client_visible">Client can see this</option>
+            <option value="client_visible">Visible in {{ mb_strtolower(term('client')) }} portal</option>
         </select>
     </div>
     <button type="submit" class="btn dark block">Add note</button>
@@ -41,9 +41,9 @@
                         <span style="font-weight:700;font-size:13px">{{ $note->user?->name ?? 'Unknown' }}</span>
                         <span class="muted" style="font-size:11.5px;white-space:nowrap">{{ $note->created_at->format('j M, g:ia') }}</span>
                     </div>
-                    <div style="font-size:13.5px;margin-top:4px;line-height:1.5">{{ $note->body }}</div>
+                    <div style="font-size:13.5px;margin-top:4px;line-height:1.5;white-space:pre-wrap">{{ $note->body }}</div>
                     @if ($note->visibility === 'client_visible')
-                        <span class="chip sm" style="--c:var(--green);margin-top:8px">Client visible</span>
+                        <span class="chip sm" style="--c:var(--green);margin-top:8px">Visible in {{ mb_strtolower(term('client')) }} portal</span>
                     @else
                         <span class="chip sm" style="--c:var(--slate);margin-top:8px">Internal only</span>
                     @endif

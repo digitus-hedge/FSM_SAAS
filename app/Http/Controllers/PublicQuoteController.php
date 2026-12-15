@@ -22,7 +22,7 @@ class PublicQuoteController extends Controller
 
     public function pdf(string $token) {
         [$quote, $t] = $this->resolve($token);
-        return view('admin.quotes.pdf', compact('quote'));
+        return \App\Services\Pdf\PdfResponse::inline(app(\App\Services\Pdf\PdfRenderer::class)->quote($quote), $quote->quote_number);
     }
 
     public function accept(Request $request, string $token) {

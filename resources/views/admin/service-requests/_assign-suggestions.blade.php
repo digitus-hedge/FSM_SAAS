@@ -4,7 +4,8 @@
   .sg-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#FAFAFB;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
   .sg-head span{color:var(--muted);font-weight:400}
   .sg-list{max-height:230px;overflow:auto}
-  .sg-item{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer;font-family:var(--font-body)}
+  .sg-item{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 14px;font-family:var(--font-body)}
+  .sg-main{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;font-family:var(--font-body)}
   .sg-item:last-child{border-bottom:0}
   .sg-item:hover{background:var(--yellow-soft)}
   .sg-item.sel{background:var(--yellow-soft);box-shadow:inset 3px 0 0 var(--amber)}
@@ -15,6 +16,12 @@
   .sg-pill.amber{background:var(--yellow-soft);color:var(--amber)}
   .sg-pill.red{background:var(--red-soft);color:var(--red)}
   .sg-why{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .sg-jobs-btn{margin-top:6px;background:none;border:0;padding:0;font-size:11px;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;font-family:var(--font-body)}
+  .sg-jobs{margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+  .sg-job{display:flex;gap:8px;font-size:11px;color:var(--muted);padding:2px 0;line-height:1.5}
+  .sg-job b{color:var(--ink);font-weight:600}
+  .sg-job.clash{color:var(--red)}
+  .sg-job.clash b{color:var(--red)}
   .sg-empty{padding:14px;font-size:12px;color:var(--muted)}
 </style>
 
@@ -39,8 +46,9 @@
       e.textContent = 'No active technicians to suggest.'; list.appendChild(e); return;
     }
     items.forEach(function (t) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sg-item';
+      const b = document.createElement('div'); b.className = 'sg-item';
       b.dataset.id = t.id;
+      const main = document.createElement('button'); main.type = 'button'; main.className = 'sg-main';
       const top = document.createElement('div'); top.className = 'sg-top';
       const nm = document.createElement('span'); nm.textContent = t.name + (t.is_lead ? ' (Team Lead)' : '');
       const pill = document.createElement('span'); pill.className = 'sg-pill ' + t.workload_band;
@@ -48,8 +56,28 @@
       const sc = document.createElement('span'); sc.className = 'sg-score'; sc.textContent = t.total + ' / 100';
       top.appendChild(nm); top.appendChild(pill); top.appendChild(sc);
       const why = document.createElement('div'); why.className = 'sg-why'; why.textContent = t.reasons.join(' · ');
-      b.appendChild(top); b.appendChild(why);
-      b.addEventListener('click', function () { select.value = String(t.id); mark(); });
+      main.appendChild(top); main.appendChild(why);
+      main.addEventListener('click', function () { select.value = String(t.id); mark(); });
+      b.appendChild(main);
+
+      // Jobs this technician already holds in the next 7 days.
+      const jobs = t.jobs || [];
+      const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'sg-jobs-btn';
+      const box = document.createElement('div'); box.className = 'sg-jobs'; box.hidden = true;
+      if (!jobs.length) {
+        const n = document.createElement('div'); n.className = 'sg-job'; n.textContent = 'No jobs in the next 7 days'; box.appendChild(n);
+      }
+      jobs.forEach(function (j) {
+        const row = document.createElement('div'); row.className = 'sg-job' + (j.clash ? ' clash' : '');
+        const when = document.createElement('b'); when.textContent = j.at;
+        const what = document.createElement('span');
+        what.textContent = j.number + ' · ' + j.site + ' · ' + j.priority + (j.clash ? ' · clashes with the arrival time' : '');
+        row.appendChild(when); row.appendChild(what); box.appendChild(row);
+      });
+      const label = jobs.length + (jobs.length === 1 ? ' job' : ' jobs');
+      tog.textContent = 'Show ' + label;
+      tog.addEventListener('click', function () { box.hidden = !box.hidden; tog.textContent = (box.hidden ? 'Show ' : 'Hide ') + label; });
+      b.appendChild(tog); b.appendChild(box);
       list.appendChild(b);
     });
     mark();

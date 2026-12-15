@@ -493,8 +493,7 @@ class InvoicesController extends Controller
     public function pdf(Invoice $invoice)
     {
         $this->viewGuard();
-        $invoice->load(['items.taxRate', 'serviceRequest.site', 'client']);
-        return view('admin.invoices.pdf', compact('invoice'));
+        return \App\Services\Pdf\PdfResponse::inline(app(\App\Services\Pdf\PdfRenderer::class)->invoice($invoice, true), $invoice->invoice_number);
     }
 
     /* ========== LIFECYCLE ACTIONS ========== */
@@ -582,6 +581,9 @@ class InvoicesController extends Controller
             'recipients.*' => 'string',
             'message'      => 'nullable|string|max:1500',
         ]);
+
+        // Spec 6.5: the issuer's details are frozen on the invoice before the first link is made (a later send never changes them).
+        \App\Services\Pdf\IssuerDetails::freeze($invoice, \App\Models\Tenant::findOrFail($invoice->tenant_id));
 
         $contacts = $invoice->client?->contacts ?? collect();
 

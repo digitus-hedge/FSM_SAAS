@@ -22,7 +22,7 @@ class PublicInvoiceController extends Controller
     public function pdf(string $token)
     {
         $t = InvoiceToken::where('token', $token)->firstOrFail();
-        $invoice = $t->invoice()->with(['items.taxRate', 'client', 'serviceRequest.site'])->firstOrFail();
-        return view('admin.invoices.pdf', compact('invoice'));
+        $invoice = $t->invoice()->firstOrFail();
+        return \App\Services\Pdf\PdfResponse::inline(app(\App\Services\Pdf\PdfRenderer::class)->invoice($invoice), $invoice->invoice_number);
     }
 }

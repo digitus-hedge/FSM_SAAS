@@ -467,6 +467,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
                     <a href="{{ route('admin.terminology.index') }}" class="nav-item {{ request()->routeIs('admin.terminology.*') ? 'active' : '' }}">Terminology</a>
                     @endif
                     <a href="{{ route('admin.branding.index') }}" class="nav-item {{ request()->routeIs('admin.branding.*') ? 'active' : '' }}">Branding</a>
+                    @if (\App\Services\Permissions\PermissionLevel::canChange($u, 'settings.manage'))
+                    <a href="{{ route('admin.branding.documents') }}" class="nav-item {{ request()->routeIs('admin.branding.documents*') ? 'active' : '' }}">Document templates</a>
+                    @endif
                     <a href="{{ route('admin.company-settings.index') }}" class="nav-item {{ request()->routeIs('admin.company-settings.*') ? 'active' : '' }}">Company settings</a>
                     @if ($u->tenant?->hasFeature('multi_currency') && ($u->canDo('settings.manage') || $u->canDo('invoice.manage')))
                         <a href="{{ route('admin.currencies.index') }}" class="nav-item {{ request()->routeIs('admin.currencies.*') ? 'active' : '' }}">Currencies and rates</a>

@@ -84,6 +84,18 @@ h1{font-family:'Figtree',sans-serif;font-size:22px;font-weight:800;margin-bottom
         @endif
     </div>
 
+    @if (! empty($sharedNotes) && count($sharedNotes))
+    <div class="card">
+        <h3>Updates from {{ $companyName }}</h3>
+        @foreach ($sharedNotes as $n)
+            <div style="padding:8px 0;border-top:1px solid #E6E4EE">
+                <div style="font-size:12px;color:#5F5D6E">{{ $n['author'] }} &middot; {{ $n['at'] }}</div>
+                <div style="margin-top:3px;white-space:pre-wrap">{{ $n['body'] }}</div>
+            </div>
+        @endforeach
+    </div>
+    @endif
+
     @if ($canEdit)
         <div class="card">
             <h3>Edit while Pending</h3>

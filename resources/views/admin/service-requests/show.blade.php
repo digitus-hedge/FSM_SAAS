@@ -477,6 +477,43 @@
       </div>
     @endif
 
+    {{-- NOTES: internal, or visible in the client portal. Add-only; a shared note can be turned back to internal. --}}
+    <div class="card" id="notes">
+      <div class="card-head"><h3>Notes ({{ $notes->count() }})</h3></div>
+      <div class="card-body">
+        @if (\App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'sr.view'))
+        <form method="POST" action="{{ route('service-requests.notes.store', $sr) }}" style="margin-bottom:16px">
+          @csrf
+          <textarea name="body" rows="3" maxlength="2000" required placeholder="Write a note" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px">{{ old('body') }}</textarea>
+          @error('body')<div style="color:var(--red);font-size:12px;margin-bottom:6px">{{ $message }}</div>@enderror
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <label style="font-size:13px"><input type="radio" name="visibility" value="internal" {{ old('visibility', 'internal') === 'internal' ? 'checked' : '' }}> Internal</label>
+            <label style="font-size:13px"><input type="radio" name="visibility" value="client_visible" {{ old('visibility') === 'client_visible' ? 'checked' : '' }}> Visible in {{ mb_strtolower(term('client')) }} portal</label>
+            <button type="submit" class="act-btn act-primary" style="width:auto;margin-left:auto">Add note</button>
+          </div>
+        </form>
+        @endif
+        @forelse ($notes as $note)
+          <div style="padding:10px 0;border-top:1px solid var(--line)">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)">
+              <strong style="color:var(--ink)">{{ $note->user?->name ?? ($note->source === 'whatsapp_inbound' ? 'WhatsApp reply' : 'System') }}</strong>
+              <span>{{ $note->created_at->format('d M, H:i') }}</span>
+              <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:999px;background:{{ $note->visibility === 'client_visible' ? 'var(--green-soft)' : 'var(--line)' }};color:{{ $note->visibility === 'client_visible' ? 'var(--green)' : 'var(--muted)' }}">{{ $note->visibility === 'client_visible' ? 'Visible in ' . mb_strtolower(term('client')) . ' portal' : 'Internal' }}</span>
+              @if ($note->visibility === 'client_visible' && $mayUnshareNotes)
+                <form method="POST" action="{{ route('service-requests.notes.unshare', [$sr, $note->id]) }}" style="margin-left:auto">
+                  @csrf
+                  <button type="submit" style="background:none;border:0;padding:0;font-size:12px;text-decoration:underline;cursor:pointer;color:var(--ink)">Stop sharing with {{ mb_strtolower(term('client')) }}</button>
+                </form>
+              @endif
+            </div>
+            <div style="margin-top:4px;color:var(--ink);white-space:pre-wrap">{{ $note->body }}</div>
+          </div>
+        @empty
+          <div style="color:var(--muted);font-size:13px">No notes yet.</div>
+        @endforelse
+      </div>
+    </div>
+
         {{-- HISTORY --}}
     <div class="card">
       <div class="card-head">
@@ -1075,13 +1112,21 @@
       <p>{{ $sr->site->name ?? '—' }}@if ($sr->site?->city), {{ $sr->site->city }}@endif</p>
     </div>
     <div class="modal-body">
+      @php $suggestionsById = collect($suggestions ?? [])->keyBy('id')->all(); @endphp
       @include('admin.service-requests._assign-suggestions', ['sr' => $sr, 'suggestions' => $suggestions ?? []])
       <div class="field-group">
         <label for="technician_id" class="field-lbl">Technician <span class="req">*</span></label>
         <select name="technician_id" id="technician_id" class="modal-select" required>
           <option value="">Choose a technician</option>
           @foreach (($technicians ?? collect()) as $t)
-            <option value="{{ $t->id }}" @selected((int) $sr->assigned_tech_user_id === $t->id)>{{ $t->name }}@if ($t->role?->code === 'team_lead') (Team Lead)@endif</option>
+            @php
+              $optLabel = $t->name . ($t->role?->code === 'team_lead' ? ' (Team Lead)' : '');
+              if (isset($suggestionsById[$t->id])) {
+                  $optJobs  = count($suggestionsById[$t->id]['jobs']);
+                  $optLabel .= ' · ' . $optJobs . ($optJobs === 1 ? ' job' : ' jobs') . ' · ' . round($suggestionsById[$t->id]['workload_pct']) . '%';
+              }
+            @endphp
+            <option value="{{ $t->id }}" @selected((int) $sr->assigned_tech_user_id === $t->id)>{{ $optLabel }}</option>
           @endforeach
         </select>
       </div>

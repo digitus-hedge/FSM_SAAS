@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\InvoiceToken;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -22,6 +23,14 @@ class InvoiceSentMail extends Mailable
         return new Envelope(
             subject: "Invoice {$invoice->invoice_number} from " . ($invoice->client?->name ?? 'us'),
         );
+    }
+
+    /** D20: the PDF, built here by the queue worker from the token's own invoice. The log row never holds it. */
+    public function attachments(): array
+    {
+        $invoice = $this->token->invoice;
+
+        return [Attachment::fromData(fn () => app(\App\Services\Pdf\PdfRenderer::class)->invoice($invoice), \App\Services\Pdf\PdfResponse::fileName($invoice->invoice_number))->withMime('application/pdf')];
     }
 
     public function content(): Content

@@ -119,6 +119,7 @@
     @csrf
 
     @if ($mode === 'edit') @method('PUT') @endif
+    @if (request('return_to', old('return_to')) === 'client')<input type="hidden" name="return_to" value="client">@endif
 @if (\App\Models\Tenant::current()?->hasFeature('depot'))
 <div class="card" style="margin-bottom:12px"><div class="fld"><label for="site_type">Type of site</label>
   <select id="site_type" name="site_type" class="sel">
@@ -137,7 +138,7 @@
         <select id="client_id" name="client_id" class="sel @error('client_id') err @enderror">
           <option value="">Choose a client</option>
           @foreach ($clients as $c)
-            <option value="{{ $c->id }}" @selected((string) old('client_id', $site->client_id) === (string) $c->id)>
+            <option value="{{ $c->id }}" @selected((string) old('client_id', $site->client_id ?: request('client_id')) === (string) $c->id)>
               {{ $c->name }}
             </option>
           @endforeach

@@ -483,6 +483,8 @@ class ServiceRequestController extends Controller
         : [];
     return view('admin.service-requests.show', [
         'sr'              => $service_request,
+        'notes'           => \App\Models\SrNote::where('tenant_id', $service_request->tenant_id)->where('service_request_id', $service_request->id)->with('user:id,name')->orderByDesc('id')->get(),
+        'mayUnshareNotes' => self::mayUnshareNotes($user),
         'policy'          => $service_request->resolveSlaPolicy(),
         'technicians'     => $technicians,
         'acceptedQuote'   => $acceptedQuote,
@@ -811,6 +813,63 @@ class ServiceRequestController extends Controller
         });
 
         return back()->with('success', "{$service_request->sr_number} approved — " . ($data['decision'] === 'count' ? 'in contract (over the cap).' : 'goodwill.'));
+    }
+
+    /** Notes (internal, or "Visible in client portal"). Add-only; the one change is turning a shared note back to internal. */
+    public static function mayUnshareNotes(?User $user): bool
+    {
+        return in_array($user?->role?->code, ['company_admin', 'operations_manager'], true);
+    }
+
+    /** The request must be one this user may see (the same narrowing as the request list); anything else is a 404. */
+    private function requireVisible(ServiceRequest $sr): void
+    {
+        abort_unless(
+            \App\Services\Permissions\ServiceRequestAccess::narrowVisible(ServiceRequest::query(), auth()->user())->whereKey($sr->id)->exists(),
+            404
+        );
+    }
+
+    public function storeNote(Request $request, ServiceRequest $service_request)
+    {
+        $this->requireVisible($service_request);
+        $data = $request->validate([
+            'body'       => ['required', 'string', 'max:2000'],
+            'visibility' => ['required', 'in:internal,client_visible'],
+        ]);
+
+        $note = \App\Models\SrNote::create([
+            'tenant_id'          => $service_request->tenant_id,
+            'service_request_id' => $service_request->id,
+            'user_id'            => auth()->id(),
+            'visibility'         => $data['visibility'],
+            'source'             => 'user',
+            'body'               => $data['body'],
+        ]);
+        app(AuditLogger::class)->log('sr.note_added', [
+            'tenant_id' => $service_request->tenant_id, 'item_type' => ServiceRequest::class, 'item_id' => $service_request->id,
+            'new' => ['note_id' => $note->id, 'sr_number' => $service_request->sr_number, 'visibility' => $note->visibility, 'length' => mb_strlen($note->body)],
+        ]);
+
+        return back()->with('success', 'Note added.');
+    }
+
+    public function unshareNote(ServiceRequest $service_request, int $noteId)
+    {
+        abort_unless(self::mayUnshareNotes(auth()->user()), 403);
+        $this->requireVisible($service_request);
+
+        $note = \App\Models\SrNote::where('tenant_id', $service_request->tenant_id)
+            ->where('service_request_id', $service_request->id)->findOrFail($noteId);
+        if ($note->visibility === 'client_visible') {
+            $note->update(['visibility' => 'internal']);
+            app(AuditLogger::class)->log('sr.note_unshared', [
+                'tenant_id' => $service_request->tenant_id, 'item_type' => ServiceRequest::class, 'item_id' => $service_request->id,
+                'old' => ['note_id' => $note->id, 'visibility' => 'client_visible'], 'new' => ['note_id' => $note->id, 'visibility' => 'internal'],
+            ]);
+        }
+
+        return back()->with('success', 'The note is no longer visible in the ' . mb_strtolower(term('client')) . ' portal.');
     }
 
     public function assign(Request $request, ServiceRequest $service_request)

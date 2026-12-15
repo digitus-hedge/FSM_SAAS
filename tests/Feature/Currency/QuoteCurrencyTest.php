@@ -159,9 +159,12 @@ class QuoteCurrencyTest extends BillingTestCase
 
         foreach (['/q/' . $token->token, '/q/' . $token->token . '/pdf'] as $path) {
             $res = $this->get($this->onHost($this->tenant, $path))->assertOk();
-            $res->assertSee('USD')->assertSee('1,000.00');
+            // the /pdf link is a real PDF file now: read its text
+            $body = str_ends_with($path, '/pdf') ? (new \Smalot\PdfParser\Parser())->parseContent($res->getContent())->getText() : $res->getContent();
+            $this->assertStringContainsString('USD', $body);
+            $this->assertStringContainsString('1,000.00', $body);
             foreach (['3.6725', '3,672.50', '3672.5', 'from provider', 'entered by hand'] as $secret) {
-                $res->assertDontSee($secret);
+                $this->assertStringNotContainsString($secret, $body);
             }
         }
         $this->get($this->onHost($this->tenant, '/q/' . $token->token))->assertDontSee('AED');

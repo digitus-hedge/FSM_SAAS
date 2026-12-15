@@ -6,7 +6,7 @@
     <p>An invoice for your service request <strong>{{ $invoice->serviceRequest?->sr_number }}</strong> is ready.</p>
     <p>
         <strong>Total:</strong> {{ $invoice->currency_code }} {{ \App\Services\Currency\Money::format($invoice->total, $invoice->currency_code) }}<br>
-        <strong>Due date:</strong> {{ $invoice->due_date?->format('d M Y') }}
+        <strong>Due date:</strong> {{ $invoice->due_date?->format('j M Y') }}
     </p>
     <p style="margin:24px 0">
         <a href="{{ $link }}" style="background:#8A5A00;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold">View invoice</a>

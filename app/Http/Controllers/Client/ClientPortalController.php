@@ -121,7 +121,20 @@ class ClientPortalController extends Controller
         $checklistVersion = ($serviceRequest->checklist_result && $serviceRequest->form_template_version_id)
             ? \App\Models\FormTemplateVersion::withoutGlobalScopes()->find($serviceRequest->form_template_version_id) : null;
 
+        // Only notes marked "visible in client portal". The author shows as a first name and the company name, never the full name.
+        $companyName = \App\Models\Tenant::current()?->name;
+        $sharedNotes = \App\Models\SrNote::where('tenant_id', $serviceRequest->tenant_id)
+            ->where('service_request_id', $serviceRequest->id)
+            ->where('visibility', 'client_visible')
+            ->with('user:id,name')->orderByDesc('id')->get()
+            ->map(fn ($n) => [
+                'author' => $n->user ? (explode(' ', trim($n->user->name))[0] . ', ' . $companyName) : $companyName,
+                'at'     => $n->created_at->format('d M Y, H:i'),
+                'body'   => $n->body,
+            ])->all();
+
         return view('client.requests.show', [
+            'sharedNotes' => $sharedNotes, 'companyName' => $companyName,
             'checklistVersion' => $checklistVersion,
             'sr'       => $serviceRequest,
             'canEdit'  => $serviceRequest->status === 'pending'
@@ -414,7 +427,6 @@ public function invoicePdf(Invoice $invoice)
     $this->guardPlan();
     abort_unless($this->scopedInvoices()->whereKey($invoice->id)->exists(), 404);
 
-    $invoice->load(['items.taxRate', 'serviceRequest.site', 'client']);
-    return view('admin.invoices.pdf', compact('invoice')); // same clean PDF view staff already use
+    return \App\Services\Pdf\PdfResponse::inline(app(\App\Services\Pdf\PdfRenderer::class)->invoice($invoice), $invoice->invoice_number);
 }
 }

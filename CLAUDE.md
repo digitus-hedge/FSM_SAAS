@@ -148,6 +148,16 @@ Labels such as "service request", "client" and "quote" can be renamed per compan
 - A route parameter named `{role}` is bound to the Role model (AppServiceProvider): use another name for a plain string.
 - Memory: the full suite needs more than the 128M of the CLI php.ini. `phpunit.xml` sets `memory_limit` to 1024M, so `php artisan test` works as it is.
 
+## PDF templates (docs/specs/Pdf-Templates.md)
+- `Services/Pdf`: `PdfRenderer` (the one engine, dompdf; `invoice($inv, $office)`, `quote()`, `document()`, `output()`), `DocumentData` (invoice and quote as one array: every field of spec section 7, VAT per line, base currency lines),
+  `IssuerDetails` (live details, the snapshot, `freeze()` at first send), `PdfResponse` (inline, `{number}.pdf`, no-store), `PdfSample` (Preview). `Services/Reports/ReportPdf` uses the same engine for the reports and the certificate.
+  The header after page one, the footer text, "Page x of y" and the watermark are drawn by `PdfRenderer::output()` on every page (a `page_script`), not by the views. `@page :first` breaks the other pages' margins in dompdf: use one `@page`.
+- Never reads `Tenant::current()` (the queue worker has none). Views get plain arrays, text lines are printed with `{{ }}`, never `{!! !!}`.
+- Company details: logo on Branding (`branding.logo`), legal name, address, tax number and bank text in Company settings, template, title, footer, watermark on `admin.branding.documents`. `tenant_settings.document_title` `tax_invoice` needs a tax number.
+- A sent invoice or quote is drawn from `issuer_snapshot_json` (written once, before the first link; includes the title). `pdf:freeze-sent --confirm` freezes older documents and skips companies without legal name and tax number.
+- Base currency lines and the rate: always on the office PDF, on a client copy only when the title is Tax Invoice (the client HTML pages and `Invoice` / quote client PDFs hide them). Dates in PDFs and emails are `j M Y`.
+- `invoice.sent` and `quote.sent` carry the PDF (built by the worker). `/i` and `/q` pages and PDFs are `throttle:30,1` (one shared count for each IP). Tests read PDF text with `smalot/pdfparser` (dev).
+
 ## SLA clock and checks
 - `Services/Sla/SlaClock` is the one place that works out due times: `start()` (every place that starts a clock calls it, never `addMinutes`), `dueTimes()`, `recalculate()`,
   `pause()` / `resume()` (JobsController hold and resume; only a hold reason with `pauses_sla` pauses), `recalculateOpen()` (after the business hours or a holiday is saved, and `sla:recalculate`).
@@ -275,6 +285,7 @@ Labels such as "service request", "client" and "quote" can be renamed per compan
 - Route binding of company models relies on the model scope, which does nothing on the root address (no company). Only platform and central routes live there.
 - Undoing a write-off, the dispatch settings and (with UserAdminScope) staff user management are for the Company Admin by role code:
   no permission key exists for them. The client portal checks the client roles (client_admin, client_viewer) by code on purpose.
+- Stop sharing a note checks role codes (Company Admin, Operations Manager) because no permission key exists. Replace it with a new sr.note key in permission matrix v4.
 - `mark-review` (office "Submit for review", sr.qc full) moves In Progress to Pending Review WITHOUT the proof lock: it does not check the
   category's proof rules, close an open punch, compute work minutes or notify anyone. It is a manager override; the technician's punch-out is
   the normal path.

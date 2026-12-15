@@ -16,7 +16,7 @@ class Quote extends Model
         'valid_until','terms','pdf_attachment_id',
         'discount_type','discount_value',
         'expired_at','sent_at','responded_at','responded_by_name','responded_ip','rejection_reason',
-        'created_by_user_id',
+        'created_by_user_id', 'issuer_snapshot_json', 'issuer_snapshot_at',
     ];
 
     protected $casts = [
@@ -25,6 +25,8 @@ class Quote extends Model
         'responded_at'=> 'datetime',
         'expired_at'  => 'datetime',
         'exchange_rate' => 'decimal:8',
+        'issuer_snapshot_json' => 'array',
+        'issuer_snapshot_at' => 'datetime',
     ];
 
     public function items()           { return $this->hasMany(QuoteItem::class)->orderBy('line_no'); }

@@ -175,6 +175,26 @@ class SuggestionsTest extends DispatchTestCase
         $this->assertSame(100, $this->row($this->suggestions($sr, '2026-11-20 09:00:00'), $t)['parts']['availability']);       // more than one job length away
     }
 
+    public function test_each_suggestion_lists_the_open_jobs_in_the_next_seven_days(): void
+    {
+        [$sr] = $this->request();
+        $t = $this->tech('Listed');
+        $other = $this->tech('Other');
+        $idle = $this->tech('Idle');
+        $near = $this->assigned($t, '2026-11-20 06:30:00');
+        $this->assigned($t, '2026-11-21 05:00:00');
+        $this->assigned($t, '2026-12-05 05:00:00');                           // beyond the week
+        $this->assigned($other, '2026-11-20 05:00:00');                       // someone else's
+
+        $jobs = $this->row($this->suggestions($sr, '2026-11-20 06:00:00'), $t)['jobs'];
+
+        $this->assertCount(2, $jobs);
+        $this->assertSame($near->sr_number, $jobs[0]['number']);
+        $this->assertTrue($jobs[0]['clash']);
+        $this->assertFalse($jobs[1]['clash']);
+        $this->assertSame([], $this->row($this->suggestions($sr), $idle)['jobs']);
+    }
+
     public function test_the_time_off_page_records_and_removes_leave_for_a_full_assigner_only(): void
     {
         $t = $this->tech('Leave person');

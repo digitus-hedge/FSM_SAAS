@@ -11,6 +11,8 @@ use App\Models\ServiceRequest;
 use App\Models\ServiceRequestExpense;
 use App\Models\ServiceRequestPunch;
 use App\Models\SrNote;
+use App\Services\Dispatch\ClashCheck;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -268,12 +270,84 @@ class JobsController extends Controller
         return view('technician.jobs.show', compact('serviceRequest', 'holdReasons', 'pendingOverride', 'missingProof', 'blockers', 'batchRows', 'hasChecklist'));
     }
 
-    public function accept(ServiceRequest $serviceRequest)
+    /**
+     * Null when $at is free of this technician's accepted jobs; otherwise a redirect back that names the clashing
+     * jobs, offers the next free time and links to each clashing job's Reschedule form.
+     */
+    private function refuseClash(ServiceRequest $sr, Carbon $at, string $field)
+    {
+        $check   = app(ClashCheck::class);
+        $clashes = $check->clashes((int) $sr->tenant_id, (int) $sr->assigned_tech_user_id, $at, $sr->id);
+        if ($clashes->isEmpty()) {
+            return null;
+        }
+
+        $first = $clashes->first();
+        $free  = $check->nextFree((int) $sr->tenant_id, (int) $sr->assigned_tech_user_id, $at, $sr->id);
+
+        return back()->withInput()
+            ->withErrors([$field => 'That time clashes with job ' . $first->sr_number . ' at ' . Carbon::parse($first->scheduled_eta_at)->format('D, j M \a\t g:ia')
+                . '. Choose another time, or change that job\'s time first.'])
+            ->with('clashes', $check->describe($clashes))
+            ->with('free_at', $free->format('Y-m-d\TH:i'));
+    }
+
+    /** JSON for the time picker: this technician's accepted jobs on the chosen day, flagged when they clash, and the next free time. */
+    public function day(Request $request, ServiceRequest $serviceRequest)
     {
         $this->authorizeTech($serviceRequest);
-        if (! $serviceRequest->tech_accepted_at) {
-            $serviceRequest->update(['tech_accepted_at' => now()]);
+        try {
+            $at = Carbon::parse((string) $request->query('at'));
+        } catch (\Throwable $e) {
+            abort(422);
         }
+
+        $check  = app(ClashCheck::class);
+        $tenant = (int) $serviceRequest->tenant_id;
+        $tech   = (int) $serviceRequest->assigned_tech_user_id;
+        $jobs   = $check->dayJobs($tenant, $tech, $at, $serviceRequest->id);
+        $clash  = $jobs->contains('clash', true);
+
+        return response()->json([
+            'jobs'    => $jobs->map(fn ($j) => $j + ['url' => route('technician.jobs.show', $j['id']) . '#reschedule'])->values(),
+            'clash'   => $clash,
+            'free_at' => $clash ? $check->nextFree($tenant, $tech, $at, $serviceRequest->id)->format('Y-m-d\TH:i') : null,
+        ]);
+    }
+
+    public function accept(Request $request, ServiceRequest $serviceRequest)
+    {
+        $this->authorizeTech($serviceRequest);
+        $data = $request->validate(['arrival_time' => ['nullable', 'date']]);
+
+        if ($serviceRequest->tech_accepted_at) {
+            return back()->with('success', 'Job accepted.');
+        }
+
+        $at = ! empty($data['arrival_time']) ? Carbon::parse($data['arrival_time']) : $serviceRequest->scheduled_eta_at;
+        if ($at) {
+            if ($refused = $this->refuseClash($serviceRequest, Carbon::parse($at), 'arrival_time')) {
+                return $refused;
+            }
+            // A changed time is recorded like any technician reschedule.
+            $old = $serviceRequest->scheduled_eta_at;
+            if (! empty($data['arrival_time']) && (! $old || ! Carbon::parse($old)->equalTo($at))) {
+                DB::table('sr_reschedules')->insert([
+                    'tenant_id'              => $serviceRequest->tenant_id,
+                    'service_request_id'     => $serviceRequest->id,
+                    'previous_eta_at'        => $old,
+                    'new_eta_at'             => $at,
+                    'reason'                 => 'Time chosen when accepting',
+                    'source'                 => 'technician_request',
+                    'rescheduled_by_user_id' => auth()->id(),
+                    'created_at'             => now(),
+                    'updated_at'             => now(),
+                ]);
+                $serviceRequest->update(['scheduled_eta_at' => $at]);
+            }
+        }
+
+        $serviceRequest->update(['tech_accepted_at' => now()]);
         return back()->with('success', 'Job accepted.');
     }
 
@@ -284,6 +358,10 @@ class JobsController extends Controller
             'new_eta_at' => ['required', 'date'],
             'reason'     => ['nullable', 'string', 'max:255'],
         ]);
+
+        if ($refused = $this->refuseClash($serviceRequest, Carbon::parse($data['new_eta_at']), 'new_eta_at')) {
+            return $refused;
+        }
 
         DB::table('sr_reschedules')->insert([
             'tenant_id'              => $serviceRequest->tenant_id,

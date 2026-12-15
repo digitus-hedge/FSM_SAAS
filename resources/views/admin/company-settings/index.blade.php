@@ -51,6 +51,39 @@
         <label for="require_two_factor" style="font-weight:600;font-size:13.5px">Require two-factor authentication for all staff</label>
     </div>
 
+    <div style="border-top:1px solid var(--line);margin:8px 0 20px;padding-top:20px">
+        <h2 style="font-size:16px;font-weight:700;margin-bottom:4px">Details printed on documents</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Documents you have already sent keep the details they were sent with. The logo is on the Branding page.</p>
+        @php $fieldCss = 'padding:10px 14px;border:1px solid var(--line);border-radius:10px;width:100%;font:inherit;font-size:14px'; @endphp
+        <div style="margin-bottom:14px">
+            <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Legal name</label>
+            <input type="text" name="legal_name" maxlength="190" value="{{ old('legal_name', $setting->legal_name) }}" style="{{ $fieldCss }}">
+            @error('legal_name') <span style="color:var(--red);font-size:12px">{{ $message }}</span> @enderror
+        </div>
+        <div style="margin-bottom:14px">
+            <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Address</label>
+            <textarea name="company_address" rows="3" maxlength="1000" style="{{ $fieldCss }}">{{ old('company_address', $setting->company_address) }}</textarea>
+            @error('company_address') <span style="color:var(--red);font-size:12px">{{ $message }}</span> @enderror
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:14px">
+            <div style="flex:1">
+                <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Tax number</label>
+                <input type="text" name="tax_number" maxlength="60" value="{{ old('tax_number', $setting->tax_number) }}" style="{{ $fieldCss }}">
+                @error('tax_number') <span style="color:var(--red);font-size:12px">{{ $message }}</span> @enderror
+            </div>
+            <div style="width:130px">
+                <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Label</label>
+                <input type="text" name="tax_number_label" maxlength="20" value="{{ old('tax_number_label', $setting->tax_number_label ?: 'TRN') }}" style="{{ $fieldCss }}">
+            </div>
+        </div>
+        <div style="margin-bottom:6px">
+            <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Bank details</label>
+            <textarea name="bank_details" rows="4" maxlength="1000" placeholder="Bank name, account name, IBAN, account number..." style="{{ $fieldCss }}">{{ old('bank_details', $setting->bank_details) }}</textarea>
+            @error('bank_details') <span style="color:var(--red);font-size:12px">{{ $message }}</span> @enderror
+        </div>
+        <p style="font-size:12.5px"><a href="{{ route('admin.branding.documents') }}" style="color:var(--ink);font-weight:700">Document templates</a> — look, invoice title, footer and watermark.</p>
+    </div>
+
     <button type="submit" style="background:var(--yellow);color:var(--ink);font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;border:0;cursor:pointer">
         Save changes
     </button>

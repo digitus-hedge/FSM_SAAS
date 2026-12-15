@@ -106,7 +106,8 @@ class ReportsTest extends FormsTestCase
         $this->assertStringContainsString('FAB Ltd', $branded);
 
         $plain = view('reports.pdf.table', $base + ['company' => 'FAB Ltd', 'branded' => false, 'logo' => null, 'accent' => '#444444', 'title' => 'T', 'generatedAt' => 'now'])->render();
-        $this->assertStringNotContainsString('FAB Ltd', $plain);
+        // Pdf-Templates D18: the neutral template still names the company, in plain text; it has no colour and no logo.
+        $this->assertStringContainsString('FAB Ltd', $plain);
         $this->assertStringNotContainsString('#AA1122', $plain);
 
         $this->assertStringStartsWith('%PDF', $pdf->render('reports.pdf.table', $base, $this->t->fresh(), 'T'));

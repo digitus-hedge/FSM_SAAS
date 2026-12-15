@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\QuoteToken;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -22,6 +23,13 @@ class QuoteSentMail extends Mailable
         return new Envelope(
             subject: "Quote {$quote->quote_number} from " . ($quote->client?->name ?? 'us'),
         );
+    }
+
+    public function attachments(): array
+    {
+        $quote = $this->token->quote;
+
+        return [Attachment::fromData(fn () => app(\App\Services\Pdf\PdfRenderer::class)->quote($quote), \App\Services\Pdf\PdfResponse::fileName($quote->quote_number))->withMime('application/pdf')];
     }
 
     public function content(): Content

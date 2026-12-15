@@ -6,7 +6,7 @@
     <p>A quote for your service request <strong>{{ $quote->serviceRequest?->sr_number }}</strong> is ready for your review.</p>
     <p>
         <strong>Total:</strong> {{ $quote->currency_code }} {{ \App\Services\Currency\Money::format($quote->total, $quote->currency_code) }}<br>
-        <strong>Valid until:</strong> {{ $quote->valid_until?->format('d M Y') }}
+        <strong>Valid until:</strong> {{ $quote->valid_until?->format('j M Y') }}
     </p>
     <p style="margin:24px 0">
         <a href="{{ $link }}" style="background:#8A5A00;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold">View &amp; respond to quote</a>

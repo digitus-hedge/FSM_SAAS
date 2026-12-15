@@ -353,7 +353,8 @@
         <div class="hist-row">
           <strong>{{ $note->user?->name ?? 'Technician' }}</strong>
           <span class="time" style="margin-left:8px">{{ $note->created_at->format('d M, H:i') }}</span>
-          <div style="margin-top:4px;color:var(--ink)">{{ $note->body }}</div>
+          <span style="margin-left:8px;font-size:10px;font-weight:600;color:var(--muted)">{{ $note->visibility === 'client_visible' ? 'Visible in ' . mb_strtolower(term('client')) . ' portal' : 'Internal' }}</span>
+          <div style="margin-top:4px;color:var(--ink);white-space:pre-wrap">{{ $note->body }}</div>
         </div>
       @endforeach
     @endif

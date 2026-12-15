@@ -78,7 +78,7 @@ td{padding:8px 0;border-top:1px solid #F2F1F6}
         <div class="card bank">
             <h3>Bank details</h3>
             @foreach ($invoice->bank_snapshot_json as $k => $v)
-                <div><span>{{ ucwords(str_replace('_', ' ', $k)) }}</span><span>{{ $v }}</span></div>
+                <div><span>{{ $k === 'bank_details' ? '' : ucwords(str_replace('_', ' ', $k)) }}</span><span style="white-space:pre-line">{{ $v }}</span></div>
             @endforeach
         </div>
     @endif

@@ -226,9 +226,9 @@
 
       <div class="fld">
         <label for="billing_address">Billing address</label>
-          <input id="tax_id" name="tax_id" value="{{ old('tax_id', $client->tax_id) }}"
-       maxlength="60" class="inp @error('tax_id') err @enderror">
-@error('tax_id')<div class="errtxt">{{ $message }}</div>@enderror
+        <textarea id="billing_address" name="billing_address" rows="3" maxlength="1000"
+          class="txt @error('billing_address') err @enderror">{{ old('billing_address', $client->billing_address) }}</textarea>
+@error('billing_address')<div class="errtxt">{{ $message }}</div>@enderror
       </div>
 
       <div class="fld">
@@ -396,7 +396,7 @@
 <div class="tabpane" id="pane-sites">
   <div class="card" style="padding:0">
     <div class="table-head-bar">
-      <a href="{{ route('admin.sites.create', ['client_id' => $client->id]) }}" class="btn btn-primary">+ Add site</a>
+      <a href="{{ route('admin.sites.create', ['client_id' => $client->id, 'return_to' => 'client']) }}" class="btn btn-primary">+ Add site</a>
     </div>
     <div class="tblwrap">
       <table class="tab-table">
@@ -405,7 +405,7 @@
         </thead>
         <tbody>
           @forelse ($client->sites as $site)
-          <tr class="clickable" onclick="window.location='{{ route('admin.sites.edit', $site) }}'">
+          <tr class="clickable" onclick="window.location='{{ route('admin.sites.edit', [$site, 'return_to' => 'client']) }}'">
             <td><span class="code-pill">{{ $site->site_code ?? 'ST-'.str_pad($site->id, 4, '0', STR_PAD_LEFT) }}</span></td>
             <td style="font-weight:700">{{ $site->name }}</td>
             <td>

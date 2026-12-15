@@ -63,7 +63,13 @@ class PublicInvoiceLinkTest extends BillingTestCase
     #[Test]
     public function the_pdf_link_works_and_an_unknown_link_is_not_found(): void
     {
-        $this->get($this->onHost($this->tenant, '/i/' . $this->token->token . '/pdf'))->assertOk()->assertSee('USD')->assertDontSee('3.6725');
+        // The link now returns a real PDF file (docs/specs/Pdf-Templates.md), so read its text.
+        $res = $this->get($this->onHost($this->tenant, '/i/' . $this->token->token . '/pdf'))->assertOk();
+        $text = (new \Smalot\PdfParser\Parser())->parseContent($res->getContent())->getText();
+        $this->assertStringContainsString('USD', $text);
+        // Client copies titled "Invoice" never show the rate or the base amounts (currency spec; Pdf-Templates D7 as the owner set it).
+        $this->assertStringNotContainsString('3.6725', $text);
+        $this->assertStringNotContainsString('Total in', $text);
         $this->get($this->onHost($this->tenant, '/i/not-a-real-token'))->assertNotFound();
     }
 }

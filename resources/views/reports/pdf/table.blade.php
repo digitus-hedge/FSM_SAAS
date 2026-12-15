@@ -1,7 +1,7 @@
 @extends('reports.pdf.layout')
 @section('body')
 <div class="sub">{{ $month }}@if ($monthToDate) · Month to date.@endif</div>
-<table>
+<table class="rp">
   <thead><tr>@foreach ($headings as $h)<th>{{ $h }}</th>@endforeach</tr></thead>
   <tbody>
   @forelse ($rows as $row)

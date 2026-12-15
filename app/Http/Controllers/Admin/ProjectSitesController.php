@@ -53,6 +53,17 @@ class ProjectSitesController extends Controller
     ]);
 }
 
+    /** Back to the client page (Sites tab) when the form came from there; otherwise the sites list. */
+    protected function afterSave(Request $request, ProjectSite $site)
+    {
+        if ($request->input('return_to') === 'client' && $site->client_id
+            && Client::whereKey($site->client_id)->exists()) {
+            return redirect()->to(route('admin.clients.edit', $site->client_id) . '#sites');
+        }
+
+        return redirect()->route('admin.sites.index');
+    }
+
     public function create()
     {
         return view('admin.sites.form', [
@@ -69,8 +80,7 @@ class ProjectSitesController extends Controller
 
     $site = $this->createWithUniqueCode($data);
 
-    return redirect()->route('admin.sites.index')
-        ->with('success', "Site {$site->name} created.");
+    return $this->afterSave($request, $site)->with('success', "Site {$site->name} created.");
 }
 
 protected function createWithUniqueCode(array $data, int $attempts = 3): ProjectSite
@@ -115,8 +125,7 @@ public function update(ProjectSiteRequest $request, ProjectSite $site)
 
     $site->update($data);
 
-    return redirect()->route('admin.sites.index')
-        ->with('success', "Site {$site->name} updated.");
+    return $this->afterSave($request, $site)->with('success', "Site {$site->name} updated.");
 }
 
     public function edit(ProjectSite $site)
