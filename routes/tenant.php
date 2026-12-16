@@ -170,24 +170,19 @@ Route::middleware(['auth'])->group(function () {
     // })->name('tenant.dashboard');
 
 
-    Route::get('/dashboard', function () {
-        $tenant = Tenant::current();
-        abort_unless($tenant, 404);
-
-        $clientCodes = ['client_user', 'client_admin', 'client_viewer'];
-        if (in_array(auth()->user()->role?->code, $clientCodes, true)) {
-            return redirect()->route('portal.dashboard');
-        }
-
-        return app(DashboardController::class)
-            ->index(request());
-    })->name('tenant.dashboard');
+    // The board a user gets is decided by permission in DashboardAccess (a client role goes to the portal, no key is a 403).
+    // `level:` is not used here: it never lets view_own through, and Front Desk and Technician hold view_own on dashboard.team.
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
 
 
     // Client portal (authenticated client user)
     Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('/',         [ClientAuthController::class, 'dashboard'])->name('dashboard');
         Route::post('/sign-out', [ClientAuthController::class, 'signOut'])->name('sign-out');
+
+        // A client reports a problem from an asset's QR label (docs/specs/Asset-QR-Reporting.md)
+        Route::get('/report/{token}',  [\App\Http\Controllers\Client\ClientQrReportController::class, 'show'])->name('qr.report');
+        Route::post('/report/{token}', [\App\Http\Controllers\Client\ClientQrReportController::class, 'store'])->name('qr.report.store');
 
         Route::get('/requests/raise',  [ClientPortalController::class, 'raiseForm'])->name('requests.raise');
         Route::post('/requests/raise', [ClientPortalController::class, 'raiseStore'])->name('requests.raise.store');

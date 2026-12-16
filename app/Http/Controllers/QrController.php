@@ -9,7 +9,7 @@ use App\Models\ServiceRequest;
 /**
  * One /q/{token} URL serves two things:
  *  - a quote link sent to a client (public, token based), handled as before;
- *  - an asset QR code (staff of the same company only).
+ *  - an asset QR code (staff of the same company; a client is sent on to the portal's "Report a problem" form).
  */
 class QrController extends Controller
 {
@@ -21,14 +21,21 @@ class QrController extends Controller
         }
 
         // Anything else is treated as an asset QR hash: sign-in required.
+        // A visitor who is not signed in gets one neutral page whatever the code is: it shows no asset and no company detail,
+        // so it cannot be used to find out whether a code exists (docs/specs/Asset-QR-Reporting.md section 6).
         if (! auth()->check()) {
-            return redirect()->guest(route('login'));
+            session(['url.intended' => url()->full()]);   // the staff button returns here after sign-in
+
+            return view('public.qr.sign-in-choice', ['hash' => $token]);
         }
 
         $user = auth()->user();
 
+        // A client goes to the "Report a problem" form of the portal (it makes its own checks).
         $clientCodes = ['client_user', 'client_admin', 'client_viewer'];
-        abort_if(in_array($user->role?->code, $clientCodes, true), 403);
+        if (in_array($user->role?->code, $clientCodes, true)) {
+            return redirect()->route('portal.qr.report', $token);
+        }
         abort_unless(\App\Services\Permissions\PermissionLevel::canView($user, 'asset.view'), 403);
 
         // QR pages are a Professional-and-above feature (assets_full).

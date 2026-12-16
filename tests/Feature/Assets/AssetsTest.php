@@ -266,21 +266,22 @@ class AssetsTest extends AssetsTestCase
         $this->assertNotSame($a->qr_hash, $b->qr_hash);
     }
 
-    public function test_a_visitor_who_is_not_signed_in_is_sent_to_the_login(): void
+    public function test_a_visitor_who_is_not_signed_in_gets_the_sign_in_choice(): void
     {
-        $asset = $this->makeAsset();
+        $asset = $this->makeAsset(null, ['name' => 'Hidden chiller']);
 
-        $this->get($this->host('/q/' . $asset->qr_hash))->assertRedirect();
+        $this->get($this->host('/q/' . $asset->qr_hash))->assertOk()->assertSee('Sign in to continue')->assertDontSee('Hidden chiller');
         $this->assertGuest();
     }
 
-    public function test_a_client_user_cannot_open_an_asset_qr(): void
+    public function test_a_client_user_does_not_get_the_staff_landing_page(): void
     {
-        $asset = $this->makeAsset();
+        $asset = $this->makeAsset(null, ['serial_number' => 'SN-SECRET']);
         Role::firstOrCreate(['tenant_id' => $this->t->id, 'code' => 'client_admin'], ['name' => 'Client Admin', 'is_standard' => false]);
         $client = $this->makeUser($this->t, 'client_admin', 'qr@client.test');
 
-        $this->actingAs($client)->get($this->host('/q/' . $asset->qr_hash))->assertForbidden();
+        // a client goes on to the portal's "Report a problem" form (ClientQrReportTest), never to the staff page with the serial number and history
+        $this->actingAs($client)->get($this->host('/q/' . $asset->qr_hash))->assertRedirect($this->host('/portal/report/' . $asset->qr_hash));
     }
 
     public function test_another_companys_user_gets_a_404_for_this_companys_qr(): void

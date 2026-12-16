@@ -175,6 +175,9 @@ class ServiceRequestController extends Controller
             $query->where('contract_id', (int) $request->input('contract_id'));
         }
 
+        // Role dashboards (docs/specs/Role-Dashboards.md): the filters behind the dashboard figures. Days are company-time days.
+        $this->applyDashboardFilters($query, $request);
+
         // Keep existing filters
         $query->status($request->input('status'))
             ->priority($request->input('priority'))
@@ -189,6 +192,69 @@ class ServiceRequestController extends Controller
         }
 
         return $activeStage;
+    }
+
+    /**
+     * The links of the role dashboards land here: ?unassigned=1, ?sla=risk|breached|breached_today, ?rework=1 (with rework_from and rework_to),
+     * ?feedback=1, ?mine=1, ?today=1, ?created_from= and ?created_to=, ?completed_from= and ?completed_to= (company-time dates).
+     * The SLA ones use the same definition as the tiles (SlaFigures), so a count and its list always agree.
+     */
+    private function applyDashboardFilters($query, Request $request): void
+    {
+        $tz = \App\Models\Tenant::current()?->timezone ?: config('app.timezone');
+        $day = fn (string $key) => \App\Services\Dashboard\DashboardRange::dayStart($request->input($key), $tz);
+
+        if ($request->boolean('unassigned')) {
+            $query->where('status', 'approved')->whereNull('assigned_tech_user_id')
+                ->where(fn ($w) => $w->whereNull('is_master_sr')->orWhere('is_master_sr', false));
+        }
+
+        $sla = $request->input('sla');
+        if ($sla === 'risk') {
+            \App\Services\Dashboard\SlaFigures::atRisk($query);
+        } elseif ($sla === 'breached') {
+            \App\Services\Dashboard\SlaFigures::breached($query);
+        } elseif ($sla === 'breached_today') {
+            \App\Services\Dashboard\SlaFigures::breachedBetween($query, now($tz)->startOfDay(), now($tz)->endOfDay());
+        }
+
+        if ($request->boolean('rework')) {
+            $a = $day('rework_from');
+            $b = $day('rework_to')?->endOfDay();
+            $query->where(function ($w) use ($a, $b) {
+                $w->whereExists(function ($sub) use ($a, $b) {
+                    $sub->select(DB::raw(1))->from('sr_status_history')
+                        ->whereColumn('sr_status_history.service_request_id', 'service_requests.id')
+                        ->where('sr_status_history.to_status', 'rework')
+                        ->when($a && $b, fn ($x) => $x->whereBetween('sr_status_history.created_at', [$a, $b]));
+                });
+                if (! ($a && $b)) {
+                    $w->orWhere('rework_count', '>', 0)->orWhere('qc_rework_count', '>', 0)->orWhere('reopened_count', '>', 0);
+                }
+            });
+        }
+
+        if ($request->boolean('feedback')) {
+            $query->where(fn ($w) => $w->whereNotNull('client_star_rating')->orWhereNotNull('client_nps_score'));
+        }
+        if ($request->boolean('mine')) {
+            $query->where('created_by_user_id', auth()->id());
+        }
+        if ($request->boolean('today')) {
+            $query->whereBetween('created_at', [now($tz)->startOfDay(), now($tz)->endOfDay()]);
+        }
+        if ($from = $day('created_from')) {
+            $query->where('created_at', '>=', $from);
+        }
+        if ($to = $day('created_to')) {
+            $query->where('created_at', '<=', $to->copy()->endOfDay());
+        }
+        if ($from = $day('completed_from')) {
+            $query->where('completed_at', '>=', $from);
+        }
+        if ($to = $day('completed_to')) {
+            $query->where('completed_at', '<=', $to->copy()->endOfDay());
+        }
     }
 
     public function index(Request $request)

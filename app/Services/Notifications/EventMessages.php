@@ -56,7 +56,7 @@ class EventMessages
     }
 
     /** Commands that must never send a message. Muted from the moment they start until they finish (AppServiceProvider). */
-    public const MUTED_COMMANDS = ['db:seed', 'migrate:fresh', 'migrate:refresh', 'sla:recalculate', 'times:fix-pm-eta', 'demo:remove-billing', 'usage:refresh'];
+    public const MUTED_COMMANDS = ['db:seed', 'migrate:fresh', 'migrate:refresh', 'sla:recalculate', 'times:fix-pm-eta', 'demo:remove-billing', 'usage:refresh', 'dashboard:benchmark'];
 
     /** A request was created. Trades of a master and maintenance requests (pm.generated tells the staff) are not announced to the client. */
     public function onCreated(ServiceRequest $sr): void

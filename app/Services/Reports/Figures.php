@@ -136,13 +136,14 @@ class Figures
     public function firstTimeFix(Tenant $tenant, Carbon $from, Carbon $to): ?array
     {
         [$a, $b] = $this->bounds($tenant, $from, $to);
-        $done = $this->requests($tenant->id)->whereBetween('completed_at', [$a, $b])->get(['rework_count', 'qc_rework_count', 'reopened_count']);
-        if ($done->isEmpty()) {
+        $row = $this->requests($tenant->id)->whereBetween('completed_at', [$a, $b])->selectRaw(
+            'COUNT(*) as total, COALESCE(SUM(COALESCE(rework_count, 0) = 0 AND COALESCE(qc_rework_count, 0) = 0 AND COALESCE(reopened_count, 0) = 0), 0) as fixed'
+        )->toBase()->first();
+        if (! $row || (int) $row->total === 0) {
             return null;
         }
-        $fixed = $done->filter(fn ($r) => (int) $r->rework_count === 0 && (int) $r->qc_rework_count === 0 && (int) $r->reopened_count === 0)->count();
 
-        return ['first_time' => $fixed, 'completed' => $done->count(), 'percent' => round($fixed / $done->count() * 100, 1)];
+        return ['first_time' => (int) $row->fixed, 'completed' => (int) $row->total, 'percent' => round((int) $row->fixed / (int) $row->total * 100, 1)];
     }
 
     public function vendorSpend(Tenant $tenant, Carbon $from, Carbon $to): ?array

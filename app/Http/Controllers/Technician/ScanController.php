@@ -122,47 +122,21 @@ class ScanController extends Controller
         }
         session()->forget('scan_form_token');
 
-        $cat = ServiceCategory::where('tenant_id', $tenantId)->findOrFail($data['service_category_id']);
-
-        $proofSnapshot = [
-            'require_before_photo' => (bool) $cat->require_before_photo,
-            'require_after_photo'  => (bool) $cat->require_after_photo,
-            'require_signature'    => (bool) $cat->require_signature,
-            'require_checklist'    => (bool) $cat->require_checklist,
-            'snapshot_at'          => now()->toIso8601String(),
-            'category_code'        => $cat->code ?? null,
-        ];
-
         // The technician's own team lead gets it; a team lead keeps it on their own queue.
         $me = auth()->user();
         $teamLeadId = $me->role?->code === 'team_lead' ? $me->id : $me->team_lead_id;
 
-        $sr = ServiceRequest::create([
-            'tenant_id'              => $tenantId,
-            'sr_number'              => ServiceRequest::nextSrNumber($tenantId),
-            'client_id'              => $asset->client_id,
-            'project_site_id'        => $asset->project_site_id,
-            'service_category_id'    => $data['service_category_id'],
-            'primary_asset_id'       => $asset->id,
-            'priority'               => $data['priority'],
-            'title'                  => $data['title'],
-            'description'            => $data['description'] ?? null,
-            'service_mode'           => 'on_site',
-            'source'                 => 'qr_scan',
-            'coverage_type'          => 'out_of_coverage',
-            'status'                 => 'pending',
-            'billing_status'         => 'not_applicable',
-            'invoice_mandatory'      => (bool) ($cat->invoice_mandatory ?? false),
-            'enforce_geofence'       => false,
-            'allow_signature_waiver' => false,
-            'created_by_user_id'     => $me->id,
-            'proof_rules_snapshot'   => $proofSnapshot,
-            'team_lead_user_id'      => $teamLeadId,
-        ]);
-
-        app(\App\Services\Sla\SlaClock::class)->startAtCreation($sr);
-
-        SrStatusHistory::log($sr, null, 'pending', 'user', $me->id);
+        // The shared creation service (checklist, contract coverage, approval modes and the photos included).
+        $sr = app(\App\Services\Requests\RequestCreator::class)->create($me, [
+            'client_id'           => $asset->client_id,
+            'project_site_id'     => $asset->project_site_id,
+            'service_category_id' => $data['service_category_id'],
+            'priority'            => $data['priority'],
+            'title'               => $data['title'],
+            'description'         => $data['description'] ?? null,
+            'source'              => 'qr_scan',
+            'team_lead_user_id'   => $teamLeadId,
+        ], $asset, $request->file('attachments', []));
 
                 // Tell the technician's Team Lead (unless they raised it) and the Operations Manager.
         $svc        = app(NotificationService::class);
@@ -173,7 +147,7 @@ class ScanController extends Controller
                 $recipients->push($lead);
             }
         }
-        $recipients = $recipients->merge(collect($svc->usersWithRole('ops_manager', $tenantId)))->unique('id')->values();
+        $recipients = $recipients->merge(collect($svc->usersWithRole('operations_manager', $tenantId)))->unique('id')->values();
         if ($recipients->isNotEmpty()) {
             $svc->notify('qr.scan_request', $recipients, [
                 'technician'    => $me->name,
@@ -181,26 +155,6 @@ class ScanController extends Controller
                 'asset_code'    => $asset->asset_code,
                 'request_title' => $sr->title,
             ], route('service-requests.show', $sr), ['service_request_id' => $sr->id]);
-        }
-
-        foreach ($request->file('attachments', []) as $file) {
-            if (! $file || ! $file->isValid()) {
-                continue;
-            }
-            $path = $file->store("sr/{$sr->id}/attachments", 'public');
-            Attachment::create([
-                'tenant_id'           => $tenantId,
-                'attachable_type'     => ServiceRequest::class,
-                'attachable_id'       => $sr->id,
-                'kind'                => 'sr_attachment',
-                'storage_path'        => $path,
-                'original_name'       => $file->getClientOriginalName(),
-                'mime_type'           => $file->getMimeType(),
-                'size_bytes'          => $file->getSize(),
-                'captured_at'         => now(),
-                'uploaded_by_user_id' => $me->id,
-                'client_event_uuid'   => (string) Str::uuid(),
-            ]);
         }
 
         return redirect()->route('technician.jobs.show', $job)

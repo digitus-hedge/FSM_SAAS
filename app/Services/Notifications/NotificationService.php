@@ -97,7 +97,7 @@ class NotificationService
             ->values();
     }
 
-    /** Users of the current company with a role code, for example 'ops_manager'. */
+    /** Users of the current company with a role code, for example 'operations_manager'. */
     public function usersWithRole(string $code, ?int $tenantId = null): Collection
     {
         $tenantId ??= Tenant::current()?->id;

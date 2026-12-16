@@ -260,7 +260,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
                 </a>
 
             @endif
-            @if ($u->role?->name === 'Company Admin')
+            @if ($u->role?->code === 'company_admin')
             @php
                 $opsAlertCount = \App\Models\ServiceRequest::whereNotIn('status', ['completed','cancelled'])
                     ->whereNotNull('sla_resolution_due_at')
@@ -296,7 +296,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
               </a>
             @endif
 
-                    @if ($u->role?->name === 'Company Admin')
+                    @if ($u->role?->code === 'company_admin')
               @php
                 $billingCount = \App\Models\ServiceRequest::whereIn('billing_status', ['pending_quote','awaiting_invoice'])->count();
               @endphp
@@ -309,7 +309,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
               </a>
             @endif
 
-            @if ($u->role?->name === 'Company Admin' || $u->role?->name === 'Finance')
+            @if (in_array($u->role?->code, ['company_admin', 'finance'], true))
               @php
                 $invCount = \App\Models\Invoice::whereIn('status', ['draft','pending_approval'])->count();
               @endphp
@@ -327,7 +327,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
               </a>
             @endif
 
-            @if ($u->role?->name === 'Company Admin')
+            @if ($u->role?->code === 'company_admin')
             @php
             $waitingCount = \App\Models\ServiceRequestExpense::where('approval_status', 'pending')->count();
             @endphp
@@ -477,7 +477,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
                     @if ($u->tenant?->hasFeature('billing_full') && ($u->canDo('settings.manage') || $u->canDo('invoice.manage')))
                         <a href="{{ route('admin.reminder-settings.edit') }}" class="nav-item {{ request()->routeIs('admin.reminder-settings.*') ? 'active' : '' }}">Overdue reminders</a>
                     @endif
-                     @if ($u->role?->name === 'Company Admin')
+                     @if ($u->role?->code === 'company_admin')
                         <a href="{{ route('dispatch.settings') }}" class="nav-item {{ request()->routeIs('dispatch.settings*') ? 'active' : '' }}">Dispatch settings</a>
                     @endif
                     <a href="{{ route('admin.usage.index') }}" class="nav-item {{ request()->routeIs('admin.usage.*') ? 'active' : '' }}">

@@ -185,49 +185,18 @@ class ClientPortalController extends Controller
 
         $category = ServiceCategory::findOrFail($data['service_category_id']);
 
-        // At most 30 requests a day for this client company.
-        $todayCount = ServiceRequest::where('client_id', $user->client_id)
-            ->whereDate('created_at', today())
-            ->count();
-        abort_if($todayCount >= 30, 422, "Daily request limit reached for {$tenant->name}. Please try again tomorrow or contact your account manager.");
-
-        $sr = ServiceRequest::create([
-            'tenant_id'            => $tenant->id,
-            'sr_number'            => ServiceRequest::nextSrNumber($tenant->id),
-            'client_id'            => $user->client_id,
-            'project_site_id'      => $site->id,
-            'service_category_id'  => $category->id,
-            'source'               => 'client_portal',
-            'priority'             => 'medium', // clients can never set priority
-            'status'               => 'pending',
-            'title'                => trim("{$category->name} — {$site->name}"),
-            'description'          => $data['description'],
-            'invoice_mandatory'    => (bool) ($category->invoice_mandatory ?? false),
-            'proof_rules_snapshot' => [
-                'require_before_photo' => (bool) ($category->require_before_photo ?? true),
-                'require_after_photo'  => (bool) ($category->require_after_photo ?? true),
-                'require_signature'    => (bool) ($category->require_signature ?? true),
-                'require_checklist'    => (bool) ($category->require_checklist ?? false),
-            ],
-            'created_by_user_id'   => $user->id,
-        ]);
-
-        foreach ($request->file('photos', []) as $photo) {
-            $path = $photo->store("sr/{$sr->id}/attachments", 'public');
-            Attachment::create([
-                'tenant_id'           => $tenant->id,
-                'attachable_type'     => ServiceRequest::class,
-                'attachable_id'       => $sr->id,
-                'kind'                => 'sr_attachment',
-                'storage_path'        => $path,
-                'original_name'       => $photo->getClientOriginalName(),
-                'mime_type'           => $photo->getMimeType(),
-                'size_bytes'          => $photo->getSize(),
-                'captured_at'         => now(),
-                'uploaded_by_user_id' => $user->id,
-                'client_event_uuid'   => (string) Str::uuid(),
-            ]);
-        }
+        // The shared creation service: the 30-a-day limit, the request, the checklist, contract coverage, the approval modes and the photos.
+        $sr = app(\App\Services\Requests\RequestCreator::class)->create($user, [
+            'client_id'           => $user->client_id,
+            'project_site_id'     => $site->id,
+            'service_category_id' => $category->id,
+            'priority'            => 'medium', // clients can never set priority
+            'title'               => trim("{$category->name} — {$site->name}"),
+            'description'         => $data['description'],
+            'source'              => 'client_portal',
+            'team_lead_user_id'   => 'category',
+            'daily_limit'         => true,
+        ], null, $request->file('photos', []));
 
         return redirect()->route('portal.requests.show', $sr)->with('success', 'Request raised — ' . $sr->sr_number);
     }

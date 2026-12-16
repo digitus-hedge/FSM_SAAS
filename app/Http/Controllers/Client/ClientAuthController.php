@@ -30,7 +30,7 @@ class ClientAuthController extends Controller
             ]);
         }
 
-        return view('client.auth.sign-in', ['tenant' => $tenant]);
+        return view('client.auth.sign-in', ['tenant' => $tenant, 'next' => $this->safeNext($request->query('next'))]);
     }
 
     /* ========== Request a sign-in link ========== */
@@ -70,7 +70,8 @@ class ClientAuthController extends Controller
         if ($user && $tenant->isActive()) {
             try {
                 $token = $this->links->create($user, 'client_sign_in', 24 * 60);
-                $url   = $this->buildPortalUrl($tenant, "/client/sign-in/{$token}");
+                $next  = $this->safeNext($request->input('next'));
+                $url   = $this->buildPortalUrl($tenant, "/client/sign-in/{$token}") . ($next ? '?next=' . urlencode($next) : '');
 
                 app(\App\Services\Messaging\MessageLogger::class)->send($user->email, (new ClientSignInLinkMail($user, $tenant, $url))->afterCommit(), 'client.sign_in_link', [
                     'tenant_id' => $tenant->id, 'user_id' => $user->id,
@@ -160,6 +161,11 @@ class ClientAuthController extends Controller
 
         $request->session()->regenerate();
 
+        // An asset QR label sent the client here: go back to its "Report a problem" form (the emailed link may be opened in another browser).
+        if ($next = $this->safeNext($request->query('next'))) {
+            return redirect()->route('public.quote.show', ['token' => substr($next, 3)])->with('welcome', true);
+        }
+
         return redirect()->intended(route('portal.dashboard'))
             ->with('welcome', true);
     }
@@ -211,6 +217,12 @@ class ClientAuthController extends Controller
         if (! $tenant->isActive()) return false;
         $planCode = $tenant->plan?->code;
         return in_array($planCode, ['professional', 'enterprise'], true);
+    }
+
+    /** Only "/q/" and a 40-character asset hash are accepted as the place to return to (docs/specs/Asset-QR-Reporting.md section 9). */
+    private function safeNext(mixed $value): ?string
+    {
+        return is_string($value) && preg_match('#^/q/[0-9a-f]{40}$#', $value) ? $value : null;
     }
 
     private function buildPortalUrl(Tenant $tenant, string $path): string

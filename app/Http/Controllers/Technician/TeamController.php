@@ -218,72 +218,21 @@ class TeamController extends Controller
             }
         }
 
-        $cat = ServiceCategory::where('tenant_id', $tenantId)->findOrFail($data['service_category_id']);
-
         // A request raised from an asset's QR page is tagged as such.
         $source = ($request->boolean('from_qr') && ! empty($data['primary_asset_id'])) ? 'qr_scan' : 'front_desk';
 
-        $proofSnapshot = [
-            'require_before_photo' => (bool) $cat->require_before_photo,
-            'require_after_photo'  => (bool) $cat->require_after_photo,
-            'require_signature'    => (bool) $cat->require_signature,
-            'require_checklist'    => (bool) $cat->require_checklist,
-            'snapshot_at'          => now()->toIso8601String(),
-            'category_code'        => $cat->code ?? null,
-        ];
-
-        $sr = ServiceRequest::create([
-            'tenant_id'              => $tenantId,
-            'sr_number'              => ServiceRequest::nextSrNumber($tenantId),
-            'client_id'              => $data['client_id'],
-            'project_site_id'        => $data['project_site_id'],
-            'service_category_id'    => $data['service_category_id'],
-            'primary_asset_id'       => $data['primary_asset_id'] ?? null,
-            'priority'               => $data['priority'],
-            'title'                  => $data['title'],
-            'description'            => $data['description'] ?? null,
-            'client_po_reference'    => $data['client_po_reference'] ?? null,
-            'service_mode'           => 'on_site',
-            'source'                 => $source,
-            'coverage_type'          => 'out_of_coverage',
-            'status'                 => 'pending',
-            'billing_status'         => 'not_applicable',
-            'invoice_mandatory'      => (bool) ($cat->invoice_mandatory ?? false),
-            'enforce_geofence'       => false,
-            'allow_signature_waiver' => false,
-            'created_by_user_id'     => auth()->id(),
-            'proof_rules_snapshot'   => $proofSnapshot,
-            // Raised by the team lead themselves — keep it on their own queue.
-            'team_lead_user_id'      => auth()->id(),
-        ]);
-
-        app(\App\Services\Sla\SlaClock::class)->startAtCreation($sr);
-
-        // Blueprint 7.1: every transition writes sr_status_history.
-        \App\Models\SrStatusHistory::log($sr, null, 'pending', 'user', auth()->id());
-
-        // D25 — attachments the team lead adds when raising the request themselves.
-        foreach ($request->file('attachments', []) as $file) {
-            if (! $file || ! $file->isValid()) {
-                continue;
-            }
-
-            $path = $file->store("sr/{$sr->id}/attachments", 'public');
-
-            Attachment::create([
-                'tenant_id'           => $tenantId,
-                'attachable_type'     => ServiceRequest::class,
-                'attachable_id'       => $sr->id,
-                'kind'                 => 'sr_attachment',
-                'storage_path'         => $path,
-                'original_name'        => $file->getClientOriginalName(),
-                'mime_type'             => $file->getMimeType(),
-                'size_bytes'            => $file->getSize(),
-                'captured_at'           => now(),
-                'uploaded_by_user_id'   => auth()->id(),
-                'client_event_uuid'     => (string) Str::uuid(),
-            ]);
-        }
+        // The shared creation service. Raised by the team lead themselves, so it stays on their own queue.
+        $sr = app(\App\Services\Requests\RequestCreator::class)->create(auth()->user(), [
+            'client_id'           => $data['client_id'],
+            'project_site_id'     => $data['project_site_id'],
+            'service_category_id' => $data['service_category_id'],
+            'priority'            => $data['priority'],
+            'title'               => $data['title'],
+            'description'         => $data['description'] ?? null,
+            'client_po_reference' => $data['client_po_reference'] ?? null,
+            'source'              => $source,
+            'team_lead_user_id'   => auth()->id(),
+        ], ! empty($data['primary_asset_id']) ? Asset::where('tenant_id', $tenantId)->find($data['primary_asset_id']) : null, $request->file('attachments', []));
 
         $fromMobile = $request->routeIs('technician.team.requests.store');
     return redirect()->route($fromMobile ? 'technician.team.index' : 'technician.team.desktop.requests')

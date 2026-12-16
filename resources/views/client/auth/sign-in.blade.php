@@ -44,6 +44,7 @@
 
         <form method="POST" action="{{ route('client.sign-in.request') }}">
             @csrf
+            @if (! empty($next))<input type="hidden" name="next" value="{{ $next }}">@endif
             <div class="fld">
                 <label>Email</label>
                 <input type="email" name="email" value="{{ old('email') }}" placeholder="you@company.com" autofocus required>

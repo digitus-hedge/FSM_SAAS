@@ -103,15 +103,18 @@ class DashboardBaseCurrencyTest extends BillingTestCase
     #[Test]
     public function the_money_strip_follows_the_payments_ledger_permissions(): void
     {
-        $this->dashboard($this->makeUser($this->tenant, 'operations_manager'))->assertOk()->assertSee('id="dx-money"', false); // invoice.approve
+        // Role dashboards (docs/specs/Role-Dashboards.md 5.1): the money cards of the company dashboard are for the Company Admin;
+        // the Operations Manager holds only view on invoices, so the cards are not drawn for them. Finance has its own dashboard.
+        $this->dashboard($this->makeUser($this->tenant, 'operations_manager'))->assertOk()->assertDontSee('id="dx-money"', false);
         $this->dashboard($this->makeUser($this->tenant, 'company_admin'))->assertOk()->assertSee('id="dx-money"', false);
+        $this->dashboard($this->finance)->assertOk()->assertSee('id="dx-money"', false);
         $this->dashboard($this->makeUser($this->tenant, 'front_desk'))->assertOk()->assertDontSee('id="dx-money"', false);
     }
 
     #[Test]
-    public function finance_can_open_the_company_dashboard(): void
+    public function finance_opens_its_own_dashboard_with_the_money_figures(): void
     {
-        $this->dashboard()->assertOk()->assertSee('Open requests');
+        $this->dashboard()->assertOk()->assertSee('Finance')->assertSee('Unpaid')->assertDontSee('Open requests');
     }
 
     #[Test]

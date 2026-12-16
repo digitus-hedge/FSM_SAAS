@@ -17,7 +17,7 @@ class Contract extends Model
     public const STATUSES     = ['draft' => 'Draft', 'active' => 'Active', 'expiring_soon' => 'Expiring soon', 'expired' => 'Expired', 'renewed' => 'Renewed', 'cancelled' => 'Cancelled'];
     public const CALL_PERIODS = ['contract_term' => 'Whole contract term', 'monthly' => 'Monthly', 'quarterly' => 'Quarterly', 'annual' => 'Annual'];
     /** Base roles that may see contract money and contract files (decision A1, option 2: not Front Desk). */
-    public const MONEY_ROLES = ['company_admin', 'ops_manager', 'finance'];
+    public const MONEY_ROLES = ['company_admin', 'operations_manager', 'finance'];
     public const EXPIRING_DAYS = 90;   // D2: Expiring soon when 90 days or fewer remain
     public const MAX_FILES   = 5;
     public const MAX_FILE_KB = 10240;
@@ -254,11 +254,14 @@ class Contract extends Model
 
     /* --------------------------------------------------------------- access */
 
+    /** The standard role the user's role is (its own code, or the code a custom role was based on). */
     public static function baseRoleOf($user): ?string
     {
         if (! $user) return null;
         try {
-            return DB::table('roles')->where('id', $user->role_id)->value('base_role');
+            $role = DB::table('roles')->where('id', $user->role_id)->first(['code', 'is_standard', 'based_on_code']);
+
+            return $role ? ($role->is_standard ? $role->code : ($role->based_on_code ?: $role->code)) : null;
         } catch (\Throwable $e) {
             return null;   // unknown role: treat as no access to money
         }

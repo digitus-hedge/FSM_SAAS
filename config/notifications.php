@@ -39,6 +39,12 @@ return [
             'body'  => 'Asset {asset_code}: {request_title}',
             'email' => true,
         ],
+        // Asset-QR-Reporting spec, section 10: a client reported a problem from an asset's QR label.
+        'qr.client_report' => [
+            'title' => '{client} reported a problem on {asset_name}: {sr_number}',
+            'body'  => '{site}. Reported from the asset\'s QR code. Waiting for approval.',
+            'email' => true,
+        ],
         // Forms-Approvals-Batch spec, section 7.
         'sr.auto_approved' => [
             'title' => '{sr_number} was approved automatically',

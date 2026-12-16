@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 class BaseCurrencyFigures
 {
     /**
-     * @return array{currency: string, unpaid: string, overdue: string, received: string, converted: bool}
+     * @return array{currency: string, unpaid: string, overdue: string, received: string, invoiced: string, overdue_count: int, converted: bool}
      */
     public function forPeriod(Tenant $tenant, Carbon $from, Carbon $to): array
     {
@@ -40,6 +40,12 @@ class BaseCurrencyFigures
             ->whereBetween('received_at', [$from, $to]);
         $received = (string) ($payments->clone()->toBase()->sum('base_amount') ?: 0);
 
+        // Role dashboards (RDB spec 5.1): invoiced = base total of invoices not draft and not void, issued in the range;
+        // overdue_count = the invoices behind the overdue figure.
+        $invoiced = (string) (Invoice::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereNotIn('status', ['draft', 'void'])
+            ->whereNotNull('issued_at')->whereBetween('issued_at', [$from, $to])->toBase()->sum('base_total') ?: 0);
+        $overdueCount = (int) (clone $open)->whereNotNull('due_date')->whereDate('due_date', '<', $today)->count();
+
         // True when a figure includes a document in another currency, so the page can say it was converted.
         $converted = (clone $open)->where(fn ($q) => $q->where('currency_code', '!=', $base)->orWhere('exchange_rate', '!=', 1))->exists()
             || $payments->clone()->where('currency_code', '!=', $base)->exists();
@@ -51,8 +57,10 @@ class BaseCurrencyFigures
             'unpaid'    => $fmt($unpaid),
             'overdue'   => $fmt($overdue),
             'received'  => $fmt($received),
+            'invoiced'  => $fmt($invoiced),
+            'overdue_count' => $overdueCount,
             'converted' => $converted,
-            'raw'       => ['unpaid' => $unpaid, 'overdue' => $overdue, 'received' => $received],
+            'raw'       => ['unpaid' => $unpaid, 'overdue' => $overdue, 'received' => $received, 'invoiced' => $invoiced],
         ];
     }
 }

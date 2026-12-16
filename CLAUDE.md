@@ -26,6 +26,7 @@ Labels such as "service request", "client" and "quote" can be renamed per compan
 - SLA clock and `sla:check` built (blueprint 7.1 and 9.2, no separate spec): business hours, holidays and holds in the due times, `sla.warning` and `sla.breached` fired.
 - WhatsApp paused: every blueprint 9.2 WhatsApp event goes by email to the same recipients (see "Emails and event messages"). Not built yet: the signature-waiver code flow and the one-time field login (the code mailable is ready).
 - B9 checkout and billing: payment gateway on hold until last.
+- Asset QR reporting, Part A built (docs/specs/Asset-QR-Reporting.md): a signed-in client scans an asset label and reports a problem; one shared `RequestCreator` for the client forms, the technician scan and the team lead form. Part B (public report without sign-in) is deferred.
 
 ## Tenancy
 - `TENANCY_MODE` (`config/tenancy.php`, `App\Support\Tenancy`): `path` (default) = `fsm.aiywah.com/{slug}/...`, console `/admin`, central login `/login`;
@@ -191,6 +192,14 @@ Labels such as "service request", "client" and "quote" can be renamed per compan
 - Gotchas found on the way: (the Carbon zone rule above replaced the old per-place conversions);
   public properties of a Mailable override the view data of the same name; a Blade `@php(...)` line pairs with the next `@endphp`, so use `@php ... @endphp` blocks.
 
+## Asset QR reporting (docs/specs/Asset-QR-Reporting.md)
+- `/q/{hash}` (`QrController`): quote tokens first; a signed-out visitor gets one neutral "Sign in to continue" page (no asset or company text, same for unknown codes); a client role is sent to `portal.qr.report`
+  (`Client/ClientQrReportController`: plan, asset in the company, the client's own, viewer site scope, not decommissioned; every refusal looks the same); other roles get the staff landing page as before.
+- `Services/Requests/RequestCreator` is the one place that creates a single Pending request for a client, site and category (limit, status history, SLA start, checklist bind, contract coverage, approval modes, photos).
+  Used by the client forms, `Technician/ScanController` and `Technician/TeamController::storeRequest`. Multi-trade, batch and depot stay in the office form. Source `client_qr` (new enum value), event `qr.client_report`.
+- Client sign-in `?next=/q/{40 hex}` is the only return address accepted (also carried in the emailed link). Roles of the client forms: Client Admin, Client User, Client Viewer (site scope); cancel and edit of a pending request stay Client Admin only.
+- `RoleCodeGuardTest` fails on a role code that is not real (`usersWithRole`, `role->code`, `MONEY_ROLES`) and on menu decisions made on `role->name`. `Contract::baseRoleOf()` reads `code` (standard role) or `based_on_code` (custom role).
+
 ## Feedback, message log and support sessions
 - Feedback: completing a top-level request sends the client contact `FeedbackRequestMail` (event `sr.completed`) with a one-use secure link (`FeedbackLinks`, `SecureLinkService::createFor`, `secure_links` entity columns, valid `tenant_settings.feedback_link_days`, default 7).
   Public `/feedback/{token}` (throttle 20 a minute, 410 page when used or expired, 404 on another company's address) takes stars 1 to 5, a 0 to 10 score and a comment; the answer is on `service_requests.client_*` and the request page; `feedback.received` goes to the Operations Manager (Urgent for 1 or 2 stars or a score of 0 to 6).
@@ -281,6 +290,7 @@ Labels such as "service request", "client" and "quote" can be renamed per compan
 - On Windows, composer install can fail with a file lock in phpspreadsheet. Exclude the project folder from Windows Defender and run it again.
 
 ## Known issues, not yet fixed
+- The menu in `layouts/admin.blade.php` shows some items by role code (`company_admin`, `finance`) because no permission key exists for them (for example the Operations queue link). They should become permission checks.
 - Approval rules: the amount limit column is stored and shown but nothing applies it (no amount exists when a mode runs).
 - Route binding of company models relies on the model scope, which does nothing on the root address (no company). Only platform and central routes live there.
 - Undoing a write-off, the dispatch settings and (with UserAdminScope) staff user management are for the Company Admin by role code:
