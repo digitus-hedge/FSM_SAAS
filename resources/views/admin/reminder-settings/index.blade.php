@@ -3,7 +3,7 @@
 
 @section('content')
 <style>
-  .rs-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;max-width:560px}
+  .rs-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:560px}
   .rs-field{margin-bottom:20px}
   .rs-field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
   .rs-in{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;width:100%}

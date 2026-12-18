@@ -9,14 +9,12 @@
   $first = \Illuminate\Support\Str::of(auth()->user()->name ?? '')->before(' ')->toString() ?: 'there';
 @endphp
 <div class="dx">
-  <section class="card dx-hero">
-    <div class="l">
-      <div class="dx-eyebrow">{{ $tenant->name }} · Front desk</div>
+  <section class="hz"><i class="bl b1"></i><i class="bl b2"></i><div class="hz-in"><div class="hz-l">
+      <div class="hz-cap">{{ $tenant->name }} · Front desk</div>
       <h1>Hello, {{ $first }}</h1>
       <p>{{ $d['open_total'] > 0 ? number_format($d['open_total']) . ' of your ' . mb_strtolower(term('service_request', 'plural')) . ' ' . ($d['open_total'] === 1 ? 'is' : 'are') . ' still open.' : 'You have no open ' . mb_strtolower(term('service_request', 'plural')) . '.' }}</p>
-      <div class="dx-acts"><a class="dx-b p" href="{{ $list(['mine' => 1]) }}">My requests</a></div>
-    </div>
-  </section>
+      <div class="hz-acts"><a class="dx-b p" href="{{ $list(['mine' => 1]) }}">My requests</a></div>
+    </div></div></section>
 
   <section class="dx-grid">
     @include('dashboard._tile', ['label' => "Today's calls", 'value' => number_format($d['todays_calls']), 'hint' => 'raised today by the front desk, all users', 'now' => true])

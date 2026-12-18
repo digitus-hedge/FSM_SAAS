@@ -8,9 +8,9 @@
 <style>
 h1{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
 .lede{color:var(--muted);margin-bottom:24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;max-width:560px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:560px}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:13px;font-weight:700}
-.field input,.field select{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;font-size:14px;background:#fff}
+.field input,.field select{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;font-size:14px;background:var(--surface)}
 .field input:focus,.field select:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-soft)}
 .err{color:var(--red);font-size:12px;margin-top:2px;font-weight:500}
 .hint{font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}

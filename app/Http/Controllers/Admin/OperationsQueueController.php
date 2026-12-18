@@ -78,8 +78,17 @@ class OperationsQueueController extends Controller
        
             ->get();
 
+        $toAssignQ     = ServiceRequest::where('status', 'approved')->whereNull('assigned_tech_user_id')->where('is_master_sr', false);
+        $toAssignTotal = (clone $toAssignQ)->count();
+        $toAssign      = (clone $toAssignQ)->with(['client:id,name', 'category:id,name'])->orderBy('sla_resolution_due_at')->orderBy('created_at')->get();
+
+        $sentQuotes = collect();
+        if (\App\Services\Permissions\PermissionLevel::canView(auth()->user(), 'quote.manage')) {
+            $sentQuotes = \App\Models\Quote::where('status', 'sent')->with(['client:id,name', 'serviceRequest:id,title'])->orderByDesc('sent_at')->limit(10)->get();
+        }
+
         return view('admin.operations-queue.index', compact(
-            'tenant',
+            'tenant', 'toAssign', 'toAssignTotal', 'sentQuotes',
             'geofenceWaiting', 'fieldConflicts', 'onHoldLong',
             'pendingApproval', 'pendingApprovalTotal',
             'pendingQc', 'pendingQcTotal',

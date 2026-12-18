@@ -25,6 +25,7 @@ class ExpenseReviewController extends Controller
         $this->viewGuard();
 
         $tab = $request->input('tab', 'waiting');
+        $search = trim((string) $request->input('q', ''));
 
         $base = fn() => ServiceRequestExpense::query()
             ->with([
@@ -33,6 +34,15 @@ class ExpenseReviewController extends Controller
                 'category:id,name' . (\Schema::hasColumn('expense_categories', 'is_vendor') ? ',is_vendor' : ''),
                 'receipt:id,storage_path,original_name',
             ])
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+                $q->where(function ($w) use ($like) {
+                    $w->where('description', 'like', $like)
+                      ->orWhereHas('serviceRequest', fn ($r) => $r->where('sr_number', 'like', $like))
+                      ->orWhereHas('loggedBy', fn ($u) => $u->where('name', 'like', $like))
+                      ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like));
+                });
+            })
             ->orderByDesc('id');
 
         $items = match ($tab) {
@@ -49,7 +59,13 @@ class ExpenseReviewController extends Controller
             'all'      => ServiceRequestExpense::count(),
         ];
 
-        return view('admin.expenses-review.index', compact('items', 'tab', 'counts'));
+        $stats = [
+            'pending_amount'     => (float) ServiceRequestExpense::where('approval_status', 'pending')->sum('total_amount'),
+            'approved_this_month' => ServiceRequestExpense::where('approval_status', 'approved')
+                ->where('approved_at', '>=', now()->startOfMonth())->count(),
+        ];
+
+        return view('admin.expenses-review.index', compact('items', 'tab', 'counts', 'search', 'stats'));
     }
 
     public function approve(Request $request, ServiceRequestExpense $expense)

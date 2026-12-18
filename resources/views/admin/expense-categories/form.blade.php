@@ -11,10 +11,10 @@
   .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
   .btn-primary{background:var(--yellow);color:var(--ink)}
   .btn-primary:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
   .btn-ghost:hover{background:var(--soft)}
 
-  .form-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;}
+  .form-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;}
 
   .section{margin-bottom:28px}
   .section:last-of-type{margin-bottom:0}
@@ -29,7 +29,7 @@
 
   .input, .textarea{
     width:100%;font-family:var(--font-body);font-size:13px;padding:10px 14px;border-radius:10px;
-    border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
   }
   .input:focus, .textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
   .textarea{min-height:80px;resize:vertical;font-family:inherit}
@@ -48,7 +48,7 @@
 
   /* Toggle rows */
   .toggle-row{
-    display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#FCFBF8;
+    display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--fill2);
     border:1px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;transition:background .12s;
   }
   .toggle-row:hover{background:#FAF8F2}
@@ -60,7 +60,7 @@
   }
   .toggle-row .track::after{
     content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;
-    background:#fff;border-radius:50%;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.15);
+    background:var(--surface);border-radius:50%;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.15);
   }
   .toggle-row input:checked ~ .track{background:var(--yellow)}
   .toggle-row input:checked ~ .track::after{transform:translateX(16px)}

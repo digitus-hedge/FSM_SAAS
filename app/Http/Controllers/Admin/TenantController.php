@@ -21,13 +21,25 @@ class TenantController extends Controller
     {
         $tenants = Tenant::with('plan')->orderByDesc('created_at')->get();
 
+        // Active (not turned off) users of each company, for the "Users / plan limit" column.
+        $userCounts = \Illuminate\Support\Facades\DB::table('users')->whereNull('deactivated_at')
+            ->selectRaw('tenant_id, count(*) as c')->groupBy('tenant_id')->pluck('c', 'tenant_id');
+
+        // What the list shows: suspended, on trial (a trial end date that has not passed) or active.
+        foreach ($tenants as $t) {
+            $t->list_state = $t->status === 'suspended' ? 'suspended'
+                : (($t->trial_ends_on && $t->trial_ends_on->gte(now()->startOfDay())) ? 'trial' : 'active');
+            $t->list_users = (int) ($userCounts[$t->id] ?? 0);
+        }
+
         $stats = [
             'total'     => $tenants->count(),
-            'active'    => $tenants->where('status', 'active')->count(),
-            'suspended' => $tenants->where('status', 'suspended')->count(),
+            'active'    => $tenants->where('list_state', 'active')->count(),
+            'trial'     => $tenants->where('list_state', 'trial')->count(),
+            'suspended' => $tenants->where('list_state', 'suspended')->count(),
         ];
 
-        return view('admin.dashboard', compact('tenants', 'stats'));
+        return view('admin.workspaces', compact('tenants', 'stats'));
     }
 
     public function create()
@@ -67,7 +79,7 @@ class TenantController extends Controller
             : [];
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.workspaces')
             ->with('success', "Company '{$data['name']}' created. An invitation was sent to {$data['first_admin_email']}.")
             ->with($flash);
     }

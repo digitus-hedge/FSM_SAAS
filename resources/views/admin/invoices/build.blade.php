@@ -8,12 +8,12 @@
 .page-sub{color:var(--muted);font-size:14px;margin-bottom:16px}
 .build-grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
 @media (max-width:900px){.build-grid{grid-template-columns:1fr}}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
 .panel-h{padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--font-display);font-weight:700;font-size:14px}
 .panel-b{padding:16px 18px}
 .fld{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 .fld label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.fld input,.fld select,.fld textarea{height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#fff}
+.fld input,.fld select,.fld textarea{height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--surface)}
 .fld textarea{min-height:80px;padding:12px 14px;height:auto}
 .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-soft)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}

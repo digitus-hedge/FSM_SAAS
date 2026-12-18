@@ -26,6 +26,7 @@ class NotificationController extends Controller
         return view('notifications.index', [
             'items'  => $items,
             'unread' => UserNotification::where('user_id', auth()->id())->unread()->count(),
+            'week'   => UserNotification::where('user_id', auth()->id())->where('created_at', '>=', now()->subDays(7))->count(),
         ]);
     }
 

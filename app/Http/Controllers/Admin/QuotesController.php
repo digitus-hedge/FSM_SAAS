@@ -51,9 +51,18 @@ class QuotesController extends Controller
     $tenantId = auth()->user()->tenant_id;
     $tab = $request->input('tab', 'all');
 
+    $search = trim((string) $request->input('q', ''));
     $base = fn () => Quote::query()
         ->where('tenant_id', $tenantId)
         ->with(['serviceRequest:id,sr_number', 'client:id,name'])
+        ->when($search !== '', function ($q) use ($search) {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+            $q->where(function ($w) use ($like) {
+                $w->where('quote_number', 'like', $like)
+                  ->orWhereHas('client', fn ($c) => $c->where('name', 'like', $like))
+                  ->orWhereHas('serviceRequest', fn ($r) => $r->where('sr_number', 'like', $like));
+            });
+        })
         ->orderByDesc('id');
 
     $items = match ($tab) {
@@ -74,7 +83,14 @@ class QuotesController extends Controller
         'all'      => Quote::where('tenant_id', $tenantId)->count(),
     ];
 
-    return view('admin.quotes.index', compact('items', 'tab', 'counts'));
+    $stats = [
+        'accepted_quarter' => Quote::where('tenant_id', $tenantId)->where('status', 'accepted')
+            ->where('responded_at', '>=', now()->firstOfQuarter()->startOfDay())->count(),
+        'open_value'       => (float) Quote::where('tenant_id', $tenantId)->whereIn('status', ['draft', 'sent'])->sum('base_total'),
+    ];
+    $total = Quote::where('tenant_id', $tenantId)->count();
+
+    return view('admin.quotes.index', compact('items', 'tab', 'counts', 'stats', 'search', 'total'));
 }
 
     public function build(ServiceRequest $sr)

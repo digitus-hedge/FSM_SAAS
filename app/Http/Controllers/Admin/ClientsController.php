@@ -33,7 +33,23 @@ class ClientsController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        $contractsOn = (bool) Tenant::current()?->hasFeature('contracts');
+        $contractOf  = collect();
+        if ($contractsOn && $clients->count()) {
+            $contractOf = \App\Models\Contract::whereIn('client_id', $clients->pluck('id'))->whereIn('status', ['active', 'expiring_soon'])
+                ->orderByDesc('id')->get(['id', 'client_id', 'contract_number', 'contract_type'])->unique('client_id')->keyBy('client_id');
+        }
+
         return view('admin.clients.index', [
+            'contractsOn'    => $contractsOn,
+            'contractOf'     => $contractOf,
+            'counts'         => [
+                'all'      => Client::count(),
+                'active'   => Client::where('is_active', true)->count(),
+                'inactive' => Client::where('is_active', false)->count(),
+                'sites'    => \App\Models\ProjectSite::count(),
+                'with_contract' => $contractsOn ? \App\Models\Contract::whereIn('status', ['active', 'expiring_soon'])->distinct()->count('client_id') : null,
+            ],
             'clients'        => $clients,
             'perPage'        => $perPage,
             'perPageOptions' => $this->perPageOptions,

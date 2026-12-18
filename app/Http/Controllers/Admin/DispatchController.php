@@ -130,7 +130,14 @@ class DispatchController extends Controller
             $days[] = $start->copy()->addDays($i);
         }
 
+        $toAssignQ = ServiceRequest::query()->where('tenant_id', $tenantId)->where('status', 'approved')->whereNull('assigned_tech_user_id')->where('is_master_sr', false);
+        $toAssign  = (clone $toAssignQ)->with('client:id,name')->orderByRaw("FIELD(priority,'emergency','critical','high','medium','low')")->orderBy('sla_resolution_due_at')
+            ->limit(3)->get(['id', 'sr_number', 'title', 'priority', 'client_id', 'sla_resolution_due_at']);
+
         return view('admin.dispatch.calendar', [
+            'toAssign'      => $toAssign,
+            'toAssignCount' => (clone $toAssignQ)->count(),
+            'waitingApproval' => ServiceRequest::query()->where('tenant_id', $tenantId)->where('status', 'pending')->count(),
             'techs'    => $techs,
             'days'     => $days,
             'grid'     => $grid,

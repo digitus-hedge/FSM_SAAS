@@ -10,21 +10,21 @@
   .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
   .btn-primary{background:var(--yellow);color:#fff;}
   .btn-primary:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
   .btn-ghost:hover{background:var(--soft)}
 
   .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-  .input{font-family:var(--font-body);font-size:13px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;transition:border .15s}
+  .input{font-family:var(--font-body);font-size:13px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s}
   .input:focus{border-color:var(--yellow)}
   .input-grow{flex:1;min-width:220px}
   .input-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
 
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  thead th{text-align:left;padding:12px 16px;font-weight:600;font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;background:#FCFBF8;border-bottom:1px solid var(--line)}
+  thead th{text-align:left;padding:12px 16px;font-weight:600;font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;background:var(--fill2);border-bottom:1px solid var(--line)}
   tbody td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:middle}
   tbody tr:first-child td{border-top:0}
-  tbody tr:hover{background:#FDFCF9}
+  tbody tr:hover{background:var(--fill2)}
 
   .sr-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
   .sr-num{font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--amber);letter-spacing:.04em}
@@ -47,7 +47,7 @@
   .icon-btn svg{width:16px;height:16px}
 
   .icon-btn.view:hover{background:#EEF2FF;border-color:#6366F1;color:#4338CA}
-  .icon-btn.edit:hover{background:#FFFCF2;border-color:var(--yellow);color:var(--amber)}
+  .icon-btn.edit:hover{background:var(--pop-amb-b);border-color:var(--yellow);color:var(--amber)}
   .icon-btn.delete:hover{background:var(--red-soft);border-color:var(--red);color:var(--red)}
   .icon-btn::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:10}
   .icon-btn:hover::after{opacity:1}
@@ -60,14 +60,14 @@
   .pager-info strong{color:var(--ink);font-weight:600}
   .pager-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .per-page{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-  .per-page select{font-family:var(--font-body);font-size:12px;padding:6px 24px 6px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+  .per-page select{font-family:var(--font-body);font-size:12px;padding:6px 24px 6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
   .pagination-nav{display:flex;align-items:center;gap:4px}
-  .pagination-nav a,.pagination-nav span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;font-size:12px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:all .12s}
+  .pagination-nav a,.pagination-nav span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:all .12s}
   .pagination-nav a:hover{background:var(--soft)}
   .pagination-nav .is-active{background:var(--yellow);border-color:var(--yellow);cursor:default}
-  .pagination-nav .is-disabled{color:var(--subtle);background:#FCFBF8;pointer-events:none}
-  .choice-chip{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 16px;border-radius:999px;border:1px solid #FCD34D;background:#FEF3C7;color:#92400E;font-size:13px;font-weight:600;text-decoration:none}
-  .choice-chip .n{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#fff;font-size:11px}
+  .pagination-nav .is-disabled{color:var(--subtle);background:var(--fill2);pointer-events:none}
+  .choice-chip{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 16px;border-radius:999px;border:1px solid #FCD34D;background:var(--pop-amb-b);color:var(--pop-amb);font-size:13px;font-weight:600;text-decoration:none}
+  .choice-chip .n{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--surface);font-size:11px}
   .choice-chip.active{background:#92400E;border-color:#92400E;color:#fff}
   .choice-chip.active .n{background:rgba(255,255,255,.22);color:#fff}
 </style>
@@ -89,19 +89,36 @@
   ];
 @endphp
 
+@php
+  $openN = collect(['needs','quote','quoted','assign','assigned','progress','review','invoice','rework'])->sum(fn ($k) => $stageCounts[$k] ?? 0);
+@endphp
 <div class="page-head">
   <div>
-    <h1>Service Requests</h1>
-    <p>All service requests from clients — the core workflow for your field team.</p>
+    <h1>{{ term_cap('service_request', 'plural') }}</h1>
+    <p>All {{ mb_strtolower(term('service_request', 'plural')) }} from {{ mb_strtolower(term('client', 'plural')) }}, the core workflow for your field team.</p>
+    <div class="sr-stats">
+      <span><b>{{ number_format($openN) }}</b> open</span>
+      <span class="amb"><b>{{ $stageCounts['assign'] ?? 0 }}</b> to assign</span>
+      <span class="amb"><b>{{ $stageCounts['needs'] ?? 0 }}</b> need approval</span>
+      <span class="cor"><b>{{ $stageCounts['overdue'] ?? 0 }}</b> overdue</span>
+    </div>
   </div>
+  <div class="head-acts">
+  @if (\App\Services\Permissions\PermissionLevel::canView(auth()->user(), 'sr.export'))
+    <a href="{{ route('service-requests.export', request()->except('page', 'per_page')) }}" id="sr-export" class="btn btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export</a>
+  @endif
+  @if (\App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'sr.create'))
   <a href="{{ route('service-requests.create') }}" class="btn btn-primary">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-    New Requests
+    New {{ term('service_request') }}
   </a>
+  @endif
+  </div>
 </div>
 
 @php
     $stageTabs = [
+        'all'       => ['label' => 'All',              'status' => ''],
         'needs'     => ['label' => 'Needs approval',   'status' => 'pending'],
         'quote'     => ['label' => 'Waiting for quote','status' => 'waiting_for_quote'],
         'quoted'    => ['label' => 'Quoted',           'status' => 'quoted'],
@@ -114,7 +131,6 @@
         'rework'    => ['label' => 'Rework',           'status' => 'rework'],
         'done'      => ['label' => 'Completed',        'status' => 'completed'],
         'cancelled' => ['label' => 'Cancelled',        'status' => 'cancelled'],
-        'all'       => ['label' => 'All',              'status' => ''],
     ];
 
     // Use the controller's activeStage (don't recompute — handles ?overdue=1 param)
@@ -140,7 +156,7 @@
         padding: 10px 16px;
         border: 1px solid var(--line);
         border-radius: 999px;
-        background: #fff;
+        background:var(--surface);
         color: var(--ink);
         text-decoration: none;
         font-family: var(--font-body);
@@ -264,12 +280,6 @@
     </select>
   @endif
 
-  @if (\App\Services\Permissions\PermissionLevel::canView(auth()->user(), 'sr.export'))
-    <a href="{{ route('service-requests.export', request()->except('page', 'per_page')) }}" id="sr-export"
-       style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line)">
-      Export to Excel
-    </a>
-  @endif
 
   <input type="hidden" name="per_page" value="{{ $perPage }}" />
   @if (request()->boolean('choice'))<input type="hidden" name="choice" value="1" />@endif
@@ -290,12 +300,14 @@
     <thead>
       <tr>
         <th>Request</th>
-        <th>Client / Site</th>
-        <th>Category</th>
+        <th>{{ term_cap('client') }} · site</th>
+        <th>Type</th>
         <th>Priority</th>
+        <th>Technician</th>
         <th>Status</th>
-        <th>Created</th>
-        <th style="text-align:right;width:100px">Actions</th>
+        <th>SLA</th>
+        <th>Updated</th>
+        <th style="text-align:right;width:84px"></th>
       </tr>
     </thead>
     <tbody>
@@ -326,23 +338,41 @@
           </td>
           <td>
             <a href="{{ route('service-requests.show', $sr) }}" style="text-decoration:none;color:inherit;display:block">
-              <span class="pill pill-{{ $sr->priorityColor() }}">
-                <span class="pill-dot"></span>{{ $sr->priorityLabel() }}
-              </span>
+              <span class="pr-t pr-{{ $sr->priorityColor() }}">{{ $sr->priorityLabel() }}</span>
             </a>
           </td>
 
           <td>
+            @if ($sr->assignedTech)
+              <span class="tchip"><i>{{ collect(preg_split('/\s+/', trim($sr->assignedTech->name)))->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</i>{{ $sr->assignedTech->name }}</span>
+            @elseif ($sr->status === 'approved')
+              <a class="asg" href="{{ route('service-requests.show', $sr) }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Assign</a>
+            @else
+              <span class="cell-sub">—</span>
+            @endif
+          </td>
+
+          <td>
             <a href="{{ route('service-requests.show', $sr) }}" style="text-decoration:none;color:inherit;display:block">
-              <span class="pill pill-{{ $statusPill[$sr->displayStatus()] ?? 'gray' }}">
-                <span class="pill-dot"></span>{{ $sr->statusLabel() }}
-              </span>
+              <span class="st-d st-{{ $statusPill[$sr->displayStatus()] ?? 'gray' }}"><i></i>{{ $sr->statusLabel() }}</span>
             </a>
           </td>
-          <td class="cell-sub">
-            {{ $sr->created_at->format('d M Y') }}
-            <small>{{ $sr->created_at->format('H:i') }}</small>
-          </td>
+          @php
+            $slaS = $sr->slaState();
+            $done = in_array($sr->status, ['completed', 'cancelled', 'pending_review', 'awaiting_invoice'], true);
+            $due  = $sr->sla_resolution_due_at;
+            $slaTone = $slaS === 'resolution_breached' || $slaS === 'response_breached' ? 'cor' : ($slaS === 'at_risk' ? 'amb' : 'blu');
+            $slaTxt = ! $due || $slaS === 'not_started' || $slaS === 'no_policy' ? '—'
+                : ($done ? ($sr->completed_at && $sr->completed_at->gt($due) ? 'Missed' : 'Met')
+                : ($due->isPast() ? $due->diffForHumans(null, ['parts' => 1, 'syntax' => \Carbon\Carbon::DIFF_ABSOLUTE]) . ' over' : $due->diffForHumans(null, ['parts' => 1, 'syntax' => \Carbon\Carbon::DIFF_ABSOLUTE]) . ' left'));
+            $slaPct = 0;
+            if ($due && $sr->sla_clock_started_at && ! $done) {
+                $w = max(1, $sr->sla_clock_started_at->diffInSeconds($due));
+                $slaPct = (int) min(100, max(4, $sr->sla_clock_started_at->diffInSeconds(now()) / $w * 100));
+            } elseif ($done && $due) { $slaPct = 100; }
+          @endphp
+          <td><div class="sla-c"><span class="{{ $slaTone === 'blu' ? '' : $slaTone }}">{{ $slaTxt }}</span>@if ($slaTxt !== '—')<em><i class="{{ $slaTone }}" style="width:{{ $slaPct }}%"></i></em>@endif</div></td>
+          <td class="cell-sub">{{ $sr->updated_at->diffForHumans(null, ['parts' => 1, 'short' => true]) }}</td>
           <td>
             <div class="row-actions">
               <a href="{{ route('service-requests.show', $sr) }}" class="icon-btn view" data-tip="View">
@@ -362,7 +392,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="7" class="empty">
+        <tr><td colspan="9" class="empty">
           No requests yet. <a href="{{ route('service-requests.create') }}">Log your first request</a>.
         </td></tr>
       @endforelse

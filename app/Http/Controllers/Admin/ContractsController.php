@@ -65,6 +65,13 @@ class ContractsController extends Controller
             'perPageOptions' => $this->perPageOptions,
             'clients'        => Client::orderBy('name')->get(['id', 'name']),
             'showMoney'      => Contract::canSeeMoney(),
+            'stats'          => [
+                'active'   => Contract::where('status', 'active')->count(),
+                'expiring' => Contract::where('status', 'expiring_soon')->count(),
+                'value'    => Contract::canSeeMoney()
+                    ? (float) Contract::whereIn('status', ['active', 'expiring_soon'])->sum('annual_value')
+                    : null,
+            ],
         ] + $this->labels());
     }
 

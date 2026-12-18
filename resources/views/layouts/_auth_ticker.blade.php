@@ -1,0 +1,2 @@
+{{-- The sample-workflow ticker in the mobile header of the sign-in pages. --}}
+<div class="zv-tk" aria-hidden="true"><span class="zv-tkp"><i class="zv-tk1"><b></b>New {{ $pl['request'] }} · #2431</i><i class="zv-tk2"><b></b>Assigned to a {{ $pl['technician'] }}</i><i class="zv-tk3"><b></b>On the way · ETA 7 min</i><i class="zv-tk4"><b></b>On site · repair in progress</i><i class="zv-tk5"><b></b>Signed off · invoice paid</i></span><span class="zv-tkb"><i class="zv-b1"></i><i class="zv-b2"></i><i class="zv-b3"></i><i class="zv-b4"></i><i class="zv-b5"></i></span></div>

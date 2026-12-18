@@ -293,6 +293,7 @@ class ServiceRequestController extends Controller
                 'client:id,name',
                 'site:id,name',
                 'category:id,name',
+                'assignedTech:id,name',
             ]);
 
         $activeStage = $this->applyListFilters($query, $request);

@@ -4,8 +4,8 @@
 @section('content')
 @include('admin.partials._page')
 <style>
-  .sec-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:#fff}
-  .fld{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#FCFBF8}
+  .sec-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--surface)}
+  .fld{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--fill2)}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
   .mini{font-size:12px;padding:5px 10px}
 </style>

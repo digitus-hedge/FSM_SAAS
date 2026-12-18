@@ -23,9 +23,19 @@ class RequestsReviewController extends Controller
         $this->guard();
         $tab = $request->input('tab', 'waiting');
 
+        $search = trim((string) $request->input('q', ''));
         $base = fn() => ServiceRequest::query()
             ->with(['site:id,name,address', 'client:id,name'])
             ->withExists(['quotes as has_draft_quote' => fn($q) => $q->where('status', 'draft')])
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search) . '%';
+                $q->where(function ($w) use ($like) {
+                    $w->where('sr_number', 'like', $like)
+                      ->orWhere('title', 'like', $like)
+                      ->orWhereHas('client', fn ($c) => $c->where('name', 'like', $like))
+                      ->orWhereHas('site', fn ($c) => $c->where('name', 'like', $like));
+                });
+            })
             ->orderByDesc('id');
 
         $items = match ($tab) {
@@ -43,7 +53,7 @@ class RequestsReviewController extends Controller
             'invoice' => ServiceRequest::where('status', 'awaiting_invoice')->count(),
             'all'     => ServiceRequest::count(),
         ];
-        return view('admin.requests-review.index', compact('items', 'tab', 'counts'));
+        return view('admin.requests-review.index', compact('items', 'tab', 'counts', 'search'));
     }
 
     public function show(ServiceRequest $sr)

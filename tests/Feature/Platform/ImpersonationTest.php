@@ -633,7 +633,7 @@ class ImpersonationTest extends FormsTestCase
     public function test_the_console_shows_the_button_to_owner_and_support_only(): void
     {
         $this->root();
-        $button = fn (PlatformUser $u) => str_contains($this->actingAs($u, 'platform')->get('http://localhost/admin')->assertOk()->getContent(), 'admin/tenants/' . $this->t->id . '/impersonate');
+        $button = fn (PlatformUser $u) => str_contains($this->actingAs($u, 'platform')->get('http://localhost/admin/workspaces')->assertOk()->getContent(), 'admin/tenants/' . $this->t->id . '/impersonate');
 
         $this->assertTrue($button($this->owner));
         $this->assertTrue($button($this->platformUser('support')));

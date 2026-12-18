@@ -1,111 +1,114 @@
-@extends('layouts.admin')
+@extends('layouts.platform')
 @section('title', 'New workspace')
 @section('content')
-    <h1 style="font:700 24px 'Figtree';letter-spacing:-.3px;margin-bottom:6px">New workspace</h1>
-    <p style="color:#5F5D6E;margin-bottom:24px">A company and its first admin. The admin gets an invitation link.</p>
+@php
+    $err = fn ($f) => $errors->first($f);
+    $tpl = preg_replace('#^https?://#', '', rtrim(\App\Support\TenantUrl::for((new \App\Models\Tenant)->forceFill(['slug' => 'zzaddresszz'])), '/'));
+    $zones = array_values(array_unique(array_filter(['Asia/Kolkata', 'Asia/Dubai', 'Asia/Riyadh', 'Asia/Muscat', 'Asia/Qatar', 'Europe/London', 'Asia/Singapore', old('timezone')])));
+    $colors = ['#5E8A3C', '#5470D6', '#0E7490', '#B45309', '#BE185D', '#6D28D9', '#0F766E', '#B91C1C', '#4D7C0F'];
+    $color = old('primary_color', $colors[0]);
+    $start = old('start_as', 'active');
+@endphp
 
-    <form method="POST" action="{{ route('admin.tenants.store') }}" style="max-width:720px;background:#fff;border:1px solid #E6E4EE;border-radius:16px;padding:28px">
+<div class="xph">
+    <a class="xbk" href="{{ route('admin.workspaces') }}">@include('layouts._platform_icon', ['n' => 'chev', 'w' => 2])<span>Workspaces</span></a>
+    <div class="xph-r">
+        <div class="xph-t">
+            <h1>New workspace</h1>
+            <div class="xsub">A company and its first admin. The admin gets an invitation link.</div>
+        </div>
+    </div>
+</div>
+
+<div class="xwsn">
+    <form method="POST" action="{{ route('admin.tenants.store') }}" class="xc xc-f" data-ws-form data-tpl="{{ $tpl }}">
         @csrf
         @if ($errors->any())
-            <div style="background:#FEE;border:1px solid #C2381B;color:#8A2718;padding:12px 16px;border-radius:10px;margin-bottom:16px">
-                <strong>Fix the following:</strong>
-                <ul style="margin:6px 0 0 20px;padding:0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+            <div class="xbn cor" style="margin-bottom:14px">@include('layouts._platform_icon', ['n' => 'alert'])<div><b>Fix the following:</b>
+                <ul style="margin:4px 0 0 18px">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div></div>
         @endif
-        <h2 style="font:600 16px 'Figtree';margin-bottom:14px">Company</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Company name</span>
-                <input type="text" name="name" value="{{ old('name') }}" required
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-                @error('name') <span style="color:#C2381B;font-size:12px">{{ $message }}</span> @enderror
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Address (slug)</span>
-                <input type="text" name="slug" value="{{ old('slug') }}" required pattern="[a-z][a-z0-9-]*"
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-                @error('slug') <span style="color:#C2381B;font-size:12px">{{ $message }}</span> @enderror
-            </label>
-        </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Plan</span>
-                <select name="plan_id" style="width:100%;height:42px;padding:0 10px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-                    <option value="">— none —</option>
-                    @foreach ($plans as $p)
-                        <option value="{{ $p->id }}" @selected(old('plan_id')==$p->id)>{{ $p->name }}</option>
-                    @endforeach
+        <h4 class="xh4">Company</h4>
+        <div class="xg2">
+            <div class="xf @if($err('name')) bad @endif"><label for="f-name">Company name</label>
+                <input class="xin" id="f-name" type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Skyline Technologies" required autocomplete="off">
+                @if($err('name'))<small class="er">{{ $err('name') }}</small>@endif</div>
+            <div class="xf @if($err('slug')) bad @endif"><label for="f-slug">Address</label>
+                <input class="xin" id="f-slug" type="text" name="slug" value="{{ old('slug') }}" placeholder="skyline" required pattern="[a-z][a-z0-9-]*" autocomplete="off">
+                @if($err('slug'))<small class="er">{{ $err('slug') }}</small>@else<small>Lowercase letters, numbers and hyphens. Becomes {{ $tpl }}.</small>@endif</div>
+        </div>
+        <div class="xg3">
+            <div class="xf @if($err('plan_id')) bad @endif"><label for="f-plan">Plan</label>
+                <select class="xin" id="f-plan" name="plan_id" required>
+                    @foreach ($plans as $p)<option value="{{ $p->id }}" @selected(old('plan_id') == $p->id)>{{ $p->name }}</option>@endforeach
                 </select>
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Country (ISO 2)</span>
-                <input type="text" name="country" value="{{ old('country', 'IN') }}" maxlength="2"
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px;text-transform:uppercase">
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Base currency (ISO 3)</span>
-                <input type="text" name="base_currency" value="{{ old('base_currency', 'INR') }}" maxlength="3"
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px;text-transform:uppercase">
-            </label>
+                @if($err('plan_id'))<small class="er">{{ $err('plan_id') }}</small>@endif</div>
+            <div class="xf @if($err('country')) bad @endif"><label for="f-country">Country (ISO 2)</label>
+                <input class="xin" id="f-country" type="text" name="country" value="{{ old('country', 'IN') }}" maxlength="2" autocomplete="off">
+                @if($err('country'))<small class="er">{{ $err('country') }}</small>@endif</div>
+            <div class="xf @if($err('base_currency')) bad @endif"><label for="f-cur">Currency (ISO 3)</label>
+                <input class="xin" id="f-cur" type="text" name="base_currency" value="{{ old('base_currency', 'INR') }}" maxlength="3" autocomplete="off">
+                @if($err('base_currency'))<small class="er">{{ $err('base_currency') }}</small>@endif</div>
+        </div>
+        <div class="xg3">
+            <div class="xf"><label for="f-tz">Time zone</label>
+                <select class="xin" id="f-tz" name="timezone">
+                    @foreach ($zones as $z)<option @selected(old('timezone', 'Asia/Kolkata') === $z)>{{ $z }}</option>@endforeach
+                </select></div>
+            <div class="xf"><label for="f-start">Start as</label>
+                <select class="xin" id="f-start" name="start_as">
+                    <option value="active" @selected($start === 'active')>Active</option>
+                    <option value="trial" @selected($start === 'trial')>Trial</option>
+                </select></div>
+            <div class="xf @if($err('trial_ends_on')) bad @endif"><label for="f-trial">Trial ends on</label>
+                <input class="xin" id="f-trial" type="date" name="trial_ends_on" value="{{ old('trial_ends_on', now()->addDays(14)->format('Y-m-d')) }}" @disabled($start !== 'trial')>
+                @if($err('trial_ends_on'))<small class="er">{{ $err('trial_ends_on') }}</small>@else<small>Only for trials.</small>@endif</div>
+        </div>
+        <div class="xg2">
+            <div class="xf @if($err('contact_email')) bad @endif"><label for="f-contact">Contact email</label>
+                <input class="xin" id="f-contact" type="email" name="contact_email" value="{{ old('contact_email') }}" placeholder="accounts@company.com" autocomplete="off">
+                @if($err('contact_email'))<small class="er">{{ $err('contact_email') }}</small>@endif</div>
+            <div class="xf @if($err('primary_color')) bad @endif"><label>Logo colour</label>
+                <input type="hidden" name="primary_color" value="{{ $color }}">
+                <div class="xswts">@foreach ($colors as $c)<button type="button" class="xswt {{ strcasecmp($color, $c) === 0 ? 'on' : '' }}" data-swatch="{{ $c }}" style="background:{{ $c }}" aria-label="Colour {{ $c }}"></button>@endforeach</div>
+                @if($err('primary_color'))<small class="er">{{ $err('primary_color') }}</small>@else<small>Companies can change this later in Branding.</small>@endif</div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Time zone</span>
-                <input type="text" name="timezone" value="{{ old('timezone', 'Asia/Kolkata') }}"
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Start as</span>
-                <select name="start_as" style="width:100%;height:42px;padding:0 10px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-                    <option value="active" @selected(old('start_as', 'active')==='active')>Active</option>
-                    <option value="trial"  @selected(old('start_as')==='trial')>Trial</option>
-                </select>
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Trial ends on</span>
-                <input type="date" name="trial_ends_on" value="{{ old('trial_ends_on', now()->addDays(14)->format('Y-m-d')) }}"
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-            </label>
+        <div class="xsep"></div>
+        <h4 class="xh4">First admin</h4>
+        <div class="xg2">
+            <div class="xf @if($err('first_admin_name')) bad @endif"><label for="f-an">Name</label>
+                <input class="xin" id="f-an" type="text" name="first_admin_name" value="{{ old('first_admin_name') }}" placeholder="Full name" required autocomplete="off">
+                @if($err('first_admin_name'))<small class="er">{{ $err('first_admin_name') }}</small>@endif</div>
+            <div class="xf @if($err('first_admin_email')) bad @endif"><label for="f-ae">Email</label>
+                <input class="xin" id="f-ae" type="email" name="first_admin_email" value="{{ old('first_admin_email') }}" placeholder="admin@company.com" required autocomplete="off">
+                @if($err('first_admin_email'))<small class="er">{{ $err('first_admin_email') }}</small>@endif</div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Contact email</span>
-                <input type="email" name="contact_email" value="{{ old('contact_email') }}"
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Primary color</span>
-                <input type="color" name="primary_color" value="{{ old('primary_color', '#5E8A3C') }}"
-                       style="width:60px;height:42px;padding:0;border:1px solid #E6E4EE;border-radius:10px">
-            </label>
-        </div>
-
-        <h2 style="font:600 16px 'Figtree';margin:24px 0 14px;padding-top:20px;border-top:1px solid #E6E4EE">First admin</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Name</span>
-                <input type="text" name="first_admin_name" value="{{ old('first_admin_name') }}" required
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-                @error('first_admin_name') <span style="color:#C2381B;font-size:12px">{{ $message }}</span> @enderror
-            </label>
-            <label>
-                <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Email</span>
-                <input type="email" name="first_admin_email" value="{{ old('first_admin_email') }}" required
-                       style="width:100%;height:42px;padding:0 14px;border:1px solid #E6E4EE;border-radius:10px;font-size:14px">
-                @error('first_admin_email') <span style="color:#C2381B;font-size:12px">{{ $message }}</span> @enderror
-            </label>
-        </div>
-
-        <div style="display:flex;gap:10px;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid #E6E4EE">
-            <button type="submit" style="background:var(--btn,#7FE0B9);color:var(--btntx,#0F3B2C);border:0;padding:11px 24px;border-radius:999px;font-weight:600;cursor:pointer">Create workspace</button>
-            <a href="{{ route('admin.dashboard') }}" style="color:#5F5D6E;text-decoration:none;font-weight:600;margin-left:8px">Cancel</a>
+        <div class="xrowb l">
+            <button type="submit" class="xb pri">@include('layouts._platform_icon', ['n' => 'check', 'w' => 2.1])<span>Create workspace</span></button>
+            <a href="{{ route('admin.workspaces') }}" class="xb">Cancel</a>
         </div>
     </form>
+
+    <aside class="xc xprev" data-ws-prev>
+        <small class="xlab">Preview</small>
+        <div class="xwho lg">
+            <span class="xlogo lg" data-p="logo">CO</span>
+            <span><b data-p="name">Company name</b><code class="xcode sm" data-p="addr">address</code></span>
+        </div>
+        <div class="xkv">
+            <div><span>Status</span><b><span class="xsd t-ok" data-p="status"><i></i>Active</span></b></div>
+            <div><span>Plan</span><b data-p="plan"></b></div>
+            <div><span>Region</span><b data-p="region"></b></div>
+            <div><span>Time zone</span><b data-p="tz"></b></div>
+            <div><span>First admin</span><b data-p="admin">-</b></div>
+        </div>
+        <ol class="xol">
+            <li>The workspace gets its own data space and default roles.</li>
+            <li>An invitation link is emailed to <span data-p="invite">the first admin</span>.</li>
+            <li>The admin sets a password and invites the team.</li>
+        </ol>
+    </aside>
+</div>
 @endsection

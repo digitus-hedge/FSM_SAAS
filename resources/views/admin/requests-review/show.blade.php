@@ -7,27 +7,27 @@
   .crumb a{color:var(--ink);text-decoration:underline}
   .page-h1{font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:6px}
   .sub-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
-  .sr-tag{background:#F0EFF5;color:#5A5869;padding:2px 10px;border-radius:999px;font-family:var(--font-display);font-weight:700;font-size:12px}
+  .sr-tag{background:var(--soft);color:var(--muted);padding:2px 10px;border-radius:999px;font-family:var(--font-display);font-weight:700;font-size:12px}
   .sub-txt{color:var(--ink);font-size:14px}
   .pills{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
   .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
-  .pill-pending{background:#E8E6EF;color:#5A5869}
+  .pill-pending{background:#E8E6EF;color:var(--muted)}
   .pill-progress{background:#EDE9FE;color:#5B3BB8}
-  .pill-review{background:#FFF4CC;color:#8A5A00}
-  .pill-completed{background:#DDF7F1;color:#00866F}
-  .pill-coverage{background:#F0EFF5;color:#5A5869}
+  .pill-review{background:var(--pop-amb-b);color:var(--pop-amb)}
+  .pill-completed{background:var(--green-soft);color:var(--green)}
+  .pill-coverage{background:var(--soft);color:var(--muted)}
   .pill-invoice-mandatory{background:#EDE9FE;color:#5B3BB8}
-  .pill-na{background:#F0EFF5;color:#777}
-  .pill-awaiting{background:#FFE8CC;color:#8A5A00}
+  .pill-na{background:var(--soft);color:var(--muted)}
+  .pill-awaiting{background:#FFE8CC;color:var(--pop-amb)}
   .pill-quoted{background:#EDE9FE;color:#5B3BB8}
-  .pill-accepted{background:#DDF7F1;color:#00866F}
-  .pill-cancelled{background:#FDECE7;color:#C2381B}
+  .pill-accepted{background:var(--green-soft);color:var(--green)}
+  .pill-cancelled{background:var(--red-soft);color:var(--red)}
 
-  .alert-amber{background:#FFF4E0;border:1px solid #F0D4A3;color:#8A5A00;padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:18px}
-  .alert-grey{background:#F0EFF5;border:1px solid #E6E4EE;color:#5A5869;padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:18px}
+  .alert-amber{background:#FFF4E0;border:1px solid #F0D4A3;color:var(--pop-amb);padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:18px}
+  .alert-grey{background:var(--soft);border:1px solid #E6E4EE;color:var(--muted);padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:18px}
 
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
   .card h2{font-family:var(--font-display);font-weight:800;font-size:17px;margin-bottom:14px}
   .card p{color:var(--muted);font-size:13.5px;margin-bottom:14px;line-height:1.5}
   .kv{display:grid;grid-template-columns:120px 1fr;gap:10px 20px;font-size:14px;margin-bottom:14px;align-items:center}
@@ -40,12 +40,12 @@
   .btn{display:inline-block;padding:10px 20px;border-radius:12px;font-weight:700;text-decoration:none;font-size:13.5px;cursor:pointer;border:0;font-family:inherit}
   .btn-primary{background:var(--amber);color:#fff}
   .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-outline{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
   .btn-outline:hover{background:var(--soft)}
-  .btn-outline-red{background:#fff;color:#C2381B;border:1px solid #F2C2C2}
-  .btn-outline-red:hover{background:#FDECE7}
+  .btn-outline-red{background:var(--surface);color:var(--red);border:1px solid var(--ln)}
+  .btn-outline-red:hover{background:var(--red-soft)}
 
-  .hist-row{padding:12px 0;border-bottom:1px solid #F2F1F6;font-size:13.5px}
+  .hist-row{padding:12px 0;border-bottom:1px solid var(--ln);font-size:13.5px}
   .hist-row:last-child{border-bottom:0}
   .hist-row .time{color:var(--muted);display:inline-block;min-width:110px}
   .history-empty{color:var(--muted);font-size:13.5px}

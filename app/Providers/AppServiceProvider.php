@@ -17,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Windows: a locked file must not break saving a compiled view (see Support\RetryingFilesystem).
+        $this->app->singleton('files', fn () => new \App\Support\RetryingFilesystem());
+
         // Dates given to a query are converted to the application time zone first (see Models\Concerns\AppTimezoneDates).
         \Illuminate\Database\Connection::resolverFor('mysql', fn ($connection, $database, $prefix, $config) => new \App\Support\AppTimezoneMySqlConnection($connection, $database, $prefix, $config));
 

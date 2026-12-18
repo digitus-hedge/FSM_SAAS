@@ -3,17 +3,17 @@
 
 @section('content')
 <style>
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;max-width:520px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:520px}
   h1{font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:4px}
   .sub{color:var(--muted);font-size:13.5px;margin-bottom:22px}
   .fld{margin-bottom:16px}
   .fld label{display:block;font-weight:700;font-family:var(--font-display);margin-bottom:6px}
   .req{color:var(--red)}
-  .fld input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#fff}
+  .fld input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--surface)}
   .hint{color:var(--muted);font-size:12px;margin-top:4px}
   .err{color:var(--red);font-size:12px;margin-top:4px}
   .btns{display:flex;gap:10px;margin-top:16px}
-  .btn{padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit}
+  .btn{padding:12px 22px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit}
   .btn-primary{background:var(--amber);color:#fff;border-color:var(--amber)}
 </style>
 

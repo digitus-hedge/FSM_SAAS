@@ -1,0 +1,11 @@
+Self-hosted fonts used by the sign-in pages (public/css/auth.css).
+Both are free under the SIL Open Font License, Version 1.1 (https://openfontlicense.org). Commercial use, embedding and self-hosting are allowed.
+The .woff2 files are Latin subsets of the released fonts.
+
+Poppins (poppins-600/700/800.woff2)
+  Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+
+DM Sans (dm-sans-400/500/600/700.woff2)
+  Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+The full licence text is at https://openfontlicense.org/open-font-license-official-text/

@@ -9,21 +9,21 @@
 <style>
   .qr-wrap{max-width:720px}
   .code-pill{display:inline-block;font-size:12.5px;font-weight:600;color:var(--amber);background:var(--yellow-soft);padding:5px 11px;border-radius:7px}
-  .qr-wrap h1{font-family:var(--font-display),sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px;color:#0F0F17}
+  .qr-wrap h1{font-family:var(--font-display),sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px;color:var(--ink)}
   .status{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
-  .status-ok{background:#E6F7EC;color:#1D7A3A}.status-warn{background:#FEF3C7;color:#92400E}
-  .status-off{background:#F2F1F6;color:#5F5D6E}.status-bad{background:#FDECE7;color:#C2381B}
-  .card{background:#fff;border:1px solid #E5E4EC;border-radius:14px;padding:22px;margin-top:18px}
+  .status-ok{background:var(--green-soft);color:var(--green)}.status-warn{background:var(--pop-amb-b);color:var(--pop-amb)}
+  .status-off{background:var(--soft);color:var(--muted)}.status-bad{background:var(--red-soft);color:var(--red)}
+  .card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;padding:22px;margin-top:18px}
   .card h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin:0 0 12px}
   .kv{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;font-size:14px}
-  .kv dt{color:#5F5D6E}.kv dd{margin:0;color:#0F0F17;font-weight:600}
+  .kv dt{color:var(--muted)}.kv dd{margin:0;color:var(--ink);font-weight:600}
   .alert-info{background:#F0F4FE;border:1px solid #D7E0FA;color:var(--amber);padding:12px 14px;border-radius:10px;margin-top:16px;font-size:13.5px}
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;border:1px solid #E5E4EC;background:#fff;color:#0F0F17;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;border:1px solid var(--ln);background:var(--surface);color:var(--ink);text-decoration:none}
   .btn:hover{border-color:#0F0F17}
-  .recent a{color:#0F0F17;text-decoration:none;font-weight:700}
-  .recent .row{padding:10px 0;border-bottom:1px solid #F2F1F6;font-size:13.5px}
+  .recent a{color:var(--ink);text-decoration:none;font-weight:700}
+  .recent .row{padding:10px 0;border-bottom:1px solid var(--ln);font-size:13.5px}
   .recent .row:last-child{border-bottom:0}
-  .muted{color:#5F5D6E}
+  .muted{color:var(--muted)}
 </style>
 
 <div class="qr-wrap">

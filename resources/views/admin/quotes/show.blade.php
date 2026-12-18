@@ -20,29 +20,29 @@
   h1.q{font-family:var(--font-display);font-size:28px;font-weight:800}
   .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-left:8px}
   .p-sent{background:#EDE9FE;color:#5B3BB8}
-  .p-draft{background:#F0EFF5;color:#5A5869}
-  .p-accepted{background:#DDF7F1;color:#00866F}
-  .p-rejected{background:#FDECE7;color:#C2381B}
-  .p-superseded{background:#F0EFF5;color:#777}
+  .p-draft{background:var(--soft);color:var(--muted)}
+  .p-accepted{background:var(--green-soft);color:var(--green)}
+  .p-rejected{background:var(--red-soft);color:var(--red)}
+  .p-superseded{background:var(--soft);color:var(--muted)}
   .sr-ref{font-size:14px;margin:4px 0 4px}
   .sr-ref a{color:var(--ink);text-decoration:underline;font-weight:700}
   .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
   .actions{display:flex;gap:8px}
-  .btn{padding:10px 18px;border-radius:10px;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+  .btn{padding:10px 18px;border-radius:10px;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
   .btn:hover{background:var(--soft)}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px}
-  .upload-banner{background:#DDF7F1;border:1px solid #B9EADD;border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px}
+  .upload-banner{background:var(--green-soft);border:1px solid #B9EADD;border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:14px}
   table.ln{width:100%;font-size:14px}
   table.ln th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:0 0 10px;border-bottom:1px solid var(--line)}
-  table.ln td{padding:14px 0;border-bottom:1px solid #F2F1F6}
+  table.ln td{padding:14px 0;border-bottom:1px solid var(--ln)}
   table.ln tr:last-child td{border:0}
   .totals{display:flex;justify-content:flex-end;margin-top:16px}
   .totals table{min-width:280px;font-size:14px}
   .totals td{padding:5px 0}
   .totals .big{font-family:var(--font-display);font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-top:10px}
-  .terms-box{background:#F8F7FB;border-radius:10px;padding:14px 16px;color:var(--ink);font-size:13.5px;margin-top:8px}
+  .terms-box{background:var(--fill2);border-radius:10px;padding:14px 16px;color:var(--ink);font-size:13.5px;margin-top:8px}
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-  .hist-row{padding:10px 0;border-bottom:1px solid #F2F1F6;font-size:13.5px}
+  .hist-row{padding:10px 0;border-bottom:1px solid var(--ln);font-size:13.5px}
   .hist-row:last-child{border:0}
   .hist-row .t{color:var(--muted);display:inline-block;min-width:80px}
   .hist-row .u{color:var(--muted)}
@@ -279,22 +279,22 @@ function openSendSheet() {
 @if ($tokens->isNotEmpty())
 <style>
   .sim-dock{position:fixed;right:20px;bottom:20px;display:flex;gap:8px;z-index:50}
-  .sim-dock button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700;font-family:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;display:inline-flex;gap:8px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .sim-dock button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700;font-family:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;display:inline-flex;gap:8px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.08)}
   .sim-dock button:hover{background:var(--soft)}
-  .sim-dock .count{background:#FFF4CC;color:#8A5A00;padding:1px 7px;border-radius:999px;font-size:11px}
+  .sim-dock .count{background:var(--pop-amb-b);color:var(--pop-amb);padding:1px 7px;border-radius:999px;font-size:11px}
 
-  .sim-panel{position:fixed;right:20px;bottom:70px;width:400px;height:640px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden;display:none;z-index:51;flex-direction:column}
+  .sim-panel{position:fixed;right:20px;bottom:70px;width:400px;height:640px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden;display:none;z-index:51;flex-direction:column}
   .sim-panel.open{display:flex}
-  .sim-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}
+  .sim-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
   .sim-head h3{font-family:var(--font-display);font-weight:800;font-size:15px}
   .sim-head .x{background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted);padding:0 8px}
   .sim-picker{padding:10px 14px;border-bottom:1px solid var(--line)}
   .sim-picker select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13.5px}
-  .sim-body{flex:1;background:#F0EFF5;overflow:hidden;padding:12px}
-  .sim-body iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff}
+  .sim-body{flex:1;background:var(--soft);overflow:hidden;padding:12px}
+  .sim-body iframe{width:100%;height:100%;border:0;border-radius:12px;background:var(--surface)}
 
-  .sim-msg{padding:14px 16px;background:#F0EFF5;flex:1;overflow-y:auto}
-  .sim-msg .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .sim-msg{padding:14px 16px;background:var(--soft);flex:1;overflow-y:auto}
+  .sim-msg .card{background:var(--surface);border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
   .sim-msg .ch{color:var(--muted);font-size:12px;margin-bottom:4px;display:flex;justify-content:space-between}
   .sim-msg .ch strong{color:var(--ink)}
   .sim-msg .ttl{font-family:var(--font-display);font-weight:800;font-size:14px;margin:6px 0}

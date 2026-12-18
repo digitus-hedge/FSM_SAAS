@@ -43,7 +43,7 @@
   }
 
   .btn-ghost {
-    background: #fff;
+    background:var(--surface);
     color: var(--ink);
     border-color: var(--line)
   }
@@ -53,7 +53,7 @@
   }
 
   .form-card {
-    background: #fff;
+    background:var(--surface);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 28px;
@@ -142,7 +142,7 @@
     padding: 10px 14px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: #FCFBF8;
+    background:var(--fill2);
     color: var(--ink);
     outline: none;
     transition: border .15s, background .15s;
@@ -153,13 +153,13 @@
   select.input:focus,
   textarea.input:focus {
     border-color: var(--yellow);
-    background: #fff;
+    background:var(--surface);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)
   }
 
   .input.has-error {
     border-color: var(--red);
-    background: #fff
+    background:var(--surface)
   }
 
   .input.upper {
@@ -188,7 +188,7 @@
     padding: 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #FCFBF8;
+    background:var(--fill2);
     cursor: pointer;
     transition: all .12s
   }
@@ -204,7 +204,7 @@
     height: 20px;
     border: 1.5px solid var(--line);
     border-radius: 5px;
-    background: #fff;
+    background:var(--surface);
     cursor: pointer;
     position: relative;
     flex-shrink: 0;
@@ -229,7 +229,7 @@
   }
 
   .flag-card:has(input:checked) {
-    background: #FFFCF2;
+    background:var(--pop-amb-b);
     border-color: var(--yellow)
   }
 
@@ -258,7 +258,7 @@
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #FCFBF8
+    background:var(--fill2)
   }
 
   .active-row input[type="checkbox"] {
@@ -268,7 +268,7 @@
     height: 18px;
     border: 1.5px solid var(--line);
     border-radius: 5px;
-    background: #fff;
+    background:var(--surface);
     cursor: pointer;
     position: relative;
     flex-shrink: 0

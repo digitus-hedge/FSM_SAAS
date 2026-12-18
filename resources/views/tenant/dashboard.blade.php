@@ -34,86 +34,168 @@
 <div class="dx">
 
   {{-- ============== HERO ============== --}}
-  <section class="card dx-hero">
-    <div class="l">
-      <div class="dx-eyebrow">{{ $tenant->name }} · Company report · <span>● Live</span></div>
-      <h1>{{ $greet }}, {{ $first }}</h1>
+  <section class="hz">
+    <i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i>
+    <div class="hz-in">
+      <div class="hz-l">
+        <div class="hz-cap"><span class="lv"></span><span>Live · {{ now($range->tz)->format('D, j M') }} · {{ $tenant->name }} · Company report</span></div>
+        <h1>{{ $greet }}, {{ $first }}</h1>
       <p id="needs-line">
-        @if ($needs['total'] > 0)
-          <b>{{ F::needsActionLine($needs['total']) }}</b>
-          {{ collect([$needs['to_approve'] ? $needs['to_approve'] . ' to approve' : null, $needs['contract_choice'] ? $needs['contract_choice'] . ' waiting for a contract choice' : null, $needs['to_review'] ? $needs['to_review'] . ' to review' : null])->filter()->implode(', ') }}.
-        @else
-          {{ F::needsActionLine(0) }}
-        @endif
-      </p>
-      <div class="dx-acts">
-        @if ($seesQueue)<a class="dx-b p" href="{{ route('admin.operations-queue.index') }}">Open operations queue</a>@endif
-        <a class="dx-b g" href="{{ $list() }}">All requests</a>
-        @if ($seesExpenses)<a class="dx-b g" href="{{ route('admin.expenses-review.index') }}">Expenses to review</a>@endif
+          @if ($needs['total'] > 0)
+            <b>{{ F::needsActionLine($needs['total']) }}</b>
+            {{ collect([$needs['to_approve'] ? $needs['to_approve'] . ' to approve' : null, $needs['contract_choice'] ? $needs['contract_choice'] . ' waiting for a contract choice' : null, $needs['to_review'] ? $needs['to_review'] . ' to review' : null])->filter()->implode(', ') }}.
+          @else
+            {{ F::needsActionLine(0) }}
+          @endif
+        </p>
+        <div class="hz-acts">
+          @if ($seesQueue)<a class="dx-b p" href="{{ route('admin.operations-queue.index') }}">Open operations queue</a>@endif
+          <a class="dx-b" href="{{ $list() }}">All requests</a>
+          @if ($seesExpenses)<a class="dx-b" href="{{ route('admin.expenses-review.index') }}">Expenses to review</a>@endif
+        </div>
       </div>
-    </div>
-    <div class="dx-glance">
-      <div class="t">This range <span>{{ $range->from->format('j M') }} – {{ $range->to->format('j M Y') }}</span></div>
-      <div class="g">
-        <div><div class="v tnum">{{ number_format($d['created']) }}</div><div class="k">created</div></div>
-        <div><div class="v tnum">{{ number_format($d['completed']) }}</div><div class="k">completed</div></div>
-        <div><div class="v tnum">{{ number_format($d['still_open']) }}</div><div class="k">still open</div></div>
-        <div><div class="v tnum">{{ $d['completion'] !== null ? $d['completion'] . '%' : '—' }}</div><div class="k">done</div></div>
+      <div class="hz-r">
+        @include('dashboard._range', ['inHero' => true])
+        <div class="hz-st" aria-label="This range">
+          <div><small>Created</small><b class="tnum">{{ number_format($d['created']) }}</b><em class="{{ ($d['deltas']['created']['good'] ?? true) ? '' : 'dn' }}">@if ($d['deltas']['created']){{ $d['deltas']['created']['up'] ? '▲' : '▼' }} {{ $d['deltas']['created']['text'] }}@endif</em></div>
+          <div><small>Completed</small><b class="tnum">{{ number_format($d['completed']) }}</b><em class="{{ ($d['deltas']['completed']['good'] ?? true) ? '' : 'dn' }}">@if ($d['deltas']['completed']){{ $d['deltas']['completed']['up'] ? '▲' : '▼' }} {{ $d['deltas']['completed']['text'] }}@endif</em></div>
+          <div><small>Still open</small><b class="tnum">{{ number_format($d['still_open']) }}</b><em></em></div>
+          <div><small>Done</small><b class="tnum">{{ $d['completion'] !== null ? $d['completion'] . '%' : '—' }}</b><em></em></div>
+        </div>
       </div>
     </div>
   </section>
-
-  {{-- ============== RANGE ============== --}}
-  @include('dashboard._range')
 
   {{-- ============== NOW: queues that need someone ============== --}}
-  <section class="dx-grid" aria-label="Now">
-    @include('dashboard._tile', ['label' => 'To approve', 'value' => number_format($needs['to_approve']), 'hint' => 'Pending, waiting for approval', 'href' => $list(['stage' => 'needs']), 'now' => true])
-    @include('dashboard._tile', ['label' => 'To review', 'value' => number_format($needs['to_review']), 'hint' => 'Pending QC review', 'href' => $list(['status' => 'pending_review']), 'now' => true])
-    @include('dashboard._tile', ['label' => 'Unassigned', 'value' => number_format($unassigned), 'hint' => 'Approved, no technician yet', 'href' => $list(['unassigned' => 1]), 'now' => true, 'tone' => $unassigned > 0 ? 'warn' : ''])
+  <section class="ns4" aria-label="Now">
+    <a class="nd {{ $needs['to_approve'] > 0 ? 'am' : 'ok' }}" href="{{ $list(['stage' => 'needs']) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <div><b class="tnum">{{ number_format($needs['to_approve']) }}</b><small title="Pending, waiting for approval">To approve</small></div>
+      <span class="go">Review<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="nd {{ $needs['to_review'] > 0 ? 'am' : 'ok' }}" href="{{ $list(['status' => 'pending_review']) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span>
+      <div><b class="tnum">{{ number_format($needs['to_review']) }}</b><small title="Pending QC review">To review</small></div>
+      <span class="go">Review<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="nd {{ $unassigned > 0 ? 'am' : 'ok' }}" href="{{ $list(['unassigned' => 1]) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+      <div><b class="tnum">{{ number_format($unassigned) }}</b><small title="Approved, no technician yet">Unassigned</small></div>
+      <span class="go">Assign<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
     @if ($needs['contract_choice'] > 0 || $needs['total'] === 0)
-      @include('dashboard._tile', ['label' => 'Contract choice', 'value' => number_format($needs['contract_choice']), 'hint' => 'Waiting for a contract choice', 'href' => $list(['choice' => 1]), 'now' => true])
+    <a class="nd {{ $needs['contract_choice'] > 0 ? 'am' : 'ok' }}" href="{{ $list(['choice' => 1]) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span>
+      <div><b class="tnum">{{ number_format($needs['contract_choice']) }}</b><small title="Waiting for a contract choice">Contract choice</small></div>
+      <span class="go">Choose<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
     @endif
-    @include('dashboard._tile', ['label' => 'SLA at risk', 'value' => number_format($d['at_risk']), 'hint' => '80% of the time used, not missed yet', 'href' => $list(['sla' => 'risk']), 'now' => true, 'tone' => $d['at_risk'] > 0 ? 'warn' : ''])
-    @include('dashboard._tile', ['label' => 'SLA breached today', 'value' => number_format($d['breached_today']), 'hint' => 'Due time passed today', 'href' => $list(['sla' => 'breached_today']), 'now' => true, 'tone' => $d['breached_today'] > 0 ? 'bad' : ''])
-  </section>
-
-  {{-- ============== KPI CARDS (range) ============== --}}
-  <section class="dx-kpis" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
-    @include('dashboard._tile', ['label' => 'Created', 'value' => number_format($d['created']), 'hint' => 'new in range', 'badge' => $d['deltas']['created'], 'days' => $days, 'href' => $list($rangeQ)])
-    @include('dashboard._tile', ['label' => 'Open requests', 'value' => number_format($openTotal), 'hint' => 'all open, as of now', 'href' => $list(['stage' => 'all']), 'now' => true])
-    @include('dashboard._tile', ['label' => 'Completed', 'value' => number_format($d['completed']), 'hint' => $d['completion'] !== null ? $d['completion'] . '% of created' : 'nothing created in range', 'badge' => $d['deltas']['completed'], 'days' => $days, 'href' => $list(['status' => 'completed'] + $doneQ)])
-    @include('dashboard._tile', ['label' => 'SLA met, resolution', 'value' => $pct($d['sla_resolution']), 'tone' => $toneFor($d['sla_resolution']['percent'] ?? null), 'hint' => $d['sla_resolution'] ? $d['sla_resolution']['met'] . ' met · ' . $d['sla_resolution']['missed'] . ' missed' : 'no tracked requests', 'badge' => $d['deltas']['sla'], 'days' => $days, 'href' => $list(['status' => 'completed'] + $doneQ)])
-    @include('dashboard._tile', ['label' => 'SLA met, response', 'value' => $pct($d['sla_response']), 'tone' => $toneFor($d['sla_response']['percent'] ?? null), 'hint' => $d['sla_response'] ? $d['sla_response']['met'] . ' met · ' . $d['sla_response']['missed'] . ' missed' : 'no tracked requests'])
-    @include('dashboard._tile', ['label' => 'First-time fix', 'value' => $d['first_time_fix'] ? $d['first_time_fix']['percent'] . '%' : null, 'hint' => $d['first_time_fix'] ? $d['first_time_fix']['first_time'] . ' of ' . $d['first_time_fix']['completed'] . ' completed' : 'nothing completed in range', 'badge' => $d['deltas']['first_fix'], 'days' => $days, 'href' => $list(['rework' => 1])])
-    @include('dashboard._tile', ['label' => 'Rework', 'value' => number_format($d['rework']), 'hint' => 'sent back for rework in range', 'href' => $list(['rework' => 1])])
+    <a class="nd {{ $d['at_risk'] > 0 ? 'am' : 'ok' }}" href="{{ $list(['sla' => 'risk']) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <div><b class="tnum">{{ number_format($d['at_risk']) }}</b><small title="80% of the time used, not missed yet">SLA at risk</small></div>
+      <span class="go">Open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="nd {{ $d['breached_today'] > 0 ? 'cr' : 'ok' }}" href="{{ $list(['sla' => 'breached_today']) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg></span>
+      <div><b class="tnum">{{ number_format($d['breached_today']) }}</b><small title="Due time passed today">SLA breached today</small></div>
+      <span class="go">Open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
   </section>
 
   {{-- ============== MONEY (Company Admin) ============== --}}
   @if ($d['money'])
-    @php $m = $d['money']; @endphp
-    <section class="dx-grid" id="dx-money">
-      @include('dashboard._tile', ['label' => 'Invoiced', 'value' => $m['currency'] . ' ' . $m['invoiced'], 'hint' => 'issued in range, not draft or void', 'href' => route('admin.invoices.index')])
-      @include('dashboard._tile', ['label' => 'Collected', 'value' => $m['currency'] . ' ' . $m['received'], 'hint' => 'payments received in range', 'href' => route('admin.payments.index')])
-      @include('dashboard._tile', ['label' => 'Overdue invoices', 'value' => $m['currency'] . ' ' . $m['overdue'], 'hint' => $m['overdue_count'] . ' ' . \Illuminate\Support\Str::plural('invoice', $m['overdue_count']) . ' past due', 'href' => route('admin.aging.index'), 'now' => true, 'tone' => $m['overdue_count'] > 0 ? 'warn' : ''])
+    @php
+      $m = $d['money'];
+      $collectedPct = (float) $m['raw']['invoiced'] > 0 ? min(100, round((float) $m['raw']['received'] / (float) $m['raw']['invoiced'] * 100)) : 0;
+    @endphp
+    <section class="k4" id="dx-money">
+      <a class="kc4" href="{{ route('admin.invoices.index') }}">
+        <div class="l">Invoiced · {{ $days }} {{ \Illuminate\Support\Str::plural('day', $days) }}</div>
+        <div class="v tnum">{{ $m['currency'] }} {{ $m['invoiced'] }}</div>
+        <div class="prg"><i style="width:{{ $collectedPct }}%"></i></div>
+        <div class="f"><span>Collected <b>{{ $m['currency'] }} {{ $m['received'] }}</b></span><span>{{ $collectedPct }}%</span></div>
+      </a>
+      <a class="kc4" href="{{ route('admin.payments.index') }}">
+        <div class="l">Collected</div>
+        <div class="v tnum">{{ $m['currency'] }} {{ $m['received'] }}</div>
+        <div class="f"><span>payments received in range</span></div>
+      </a>
+      <a class="kc4" href="{{ route('admin.aging.index') }}">
+        <div class="l">Overdue invoices <span class="dx-now">Now</span></div>
+        <div class="v tnum {{ $m['overdue_count'] > 0 ? 'warn' : '' }}">{{ $m['currency'] }} {{ $m['overdue'] }}</div>
+        <div class="f"><span>{{ $m['overdue_count'] }} {{ \Illuminate\Support\Str::plural('invoice', $m['overdue_count']) }} past due</span></div>
+      </a>
     </section>
     @if ($m['converted'])
       <div style="color:var(--muted);font-size:12.5px;margin:-4px 2px 4px">Converted at each document's rate.</div>
     @endif
   @endif
 
-  {{-- ============== TIMES AND FEEDBACK ============== --}}
-  <section class="dx-grid">
+  {{-- ============== KPI CARDS (range) ============== --}}
+  <section class="k4">
+    @php
+      $ringPct = fn ($s) => $s ? max(0, min(100, (float) $s['percent'])) : 0;
+      $circ = 2 * M_PI * 30;
+    @endphp
+    {{-- SLA met, resolution --}}
+    <a class="kc4 rw" href="{{ $list(['status' => 'completed'] + $doneQ) }}">
+      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_resolution']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_resolution'] ? $d['sla_resolution']['percent'] . '%' : '—' }}</text></svg>
+      <div>
+        <div class="l">SLA met, resolution</div>
+        @if ($d['sla_resolution'])
+          <div class="v2 tnum">{{ $d['sla_resolution']['met'] }} met · {{ $d['sla_resolution']['missed'] }} missed</div>
+          <div class="f">@if ($d['deltas']['sla'])<span class="dlt {{ $d['deltas']['sla']['good'] ? 'u' : 'd' }}" title="Compared with the previous {{ $days }} days">{{ $d['deltas']['sla']['up'] ? '▲' : '▼' }} {{ $d['deltas']['sla']['text'] }}</span>@endif</div>
+        @else
+          <div class="v2">No data yet</div>
+          <div class="f"><span>no tracked requests</span></div>
+        @endif
+      </div>
+    </a>
+    {{-- SLA met, response --}}
+    <div class="kc4 rw" >
+      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_response']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_response'] ? $d['sla_response']['percent'] . '%' : '—' }}</text></svg>
+      <div>
+        <div class="l">SLA met, response</div>
+        @if ($d['sla_response'])
+          <div class="v2 tnum">{{ $d['sla_response']['met'] }} met · {{ $d['sla_response']['missed'] }} missed</div>
+          <div class="f"></div>
+        @else
+          <div class="v2">No data yet</div>
+          <div class="f"><span>no tracked requests</span></div>
+        @endif
+      </div>
+    </div>
+    @php $fb = $d['feedback']; @endphp
+    <a class="kc4" href="{{ $list(['feedback' => 1]) }}">
+      <div class="l">Client feedback</div>
+      @if ($fb && $fb['stars'] !== null)
+        <div class="v tnum">{{ number_format($fb['stars'], 1) }} stars</div>
+        <div class="stars" aria-hidden="true">
+          @for ($i = 1; $i <= 5; $i++)
+            <svg viewBox="0 0 24 24" fill="{{ $i <= round($fb['stars']) ? 'var(--c1)' : 'var(--soft)' }}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+          @endfor
+        </div>
+      @else
+        <div class="v2 nodata dx-nodata">No data yet</div>
+      @endif
+      <div class="f"><span>{{ $fb ? $fb['stars_count'] . ' ' . \Illuminate\Support\Str::plural('rating', $fb['stars_count']) . ($fb['nps'] !== null ? ' · NPS ' . $fb['nps'] : '') : 'No ratings yet' }}</span></div>
+    </a>
+  </section>
+
+  <section class="k6">
+    @include('dashboard._tile', ['label' => 'Created', 'value' => number_format($d['created']), 'hint' => 'new in range', 'badge' => $d['deltas']['created'], 'days' => $days, 'href' => $list($rangeQ)])
+    @include('dashboard._tile', ['label' => 'Open requests', 'value' => number_format($openTotal), 'hint' => 'all open, as of now', 'href' => $list(['stage' => 'all']), 'now' => true])
+    @include('dashboard._tile', ['label' => 'Completed', 'value' => number_format($d['completed']), 'hint' => $d['completion'] !== null ? $d['completion'] . '% of created' : 'nothing created in range', 'badge' => $d['deltas']['completed'], 'days' => $days, 'href' => $list(['status' => 'completed'] + $doneQ)])
+    @include('dashboard._tile', ['label' => 'First-time fix', 'value' => $d['first_time_fix'] ? $d['first_time_fix']['percent'] . '%' : null, 'hint' => $d['first_time_fix'] ? $d['first_time_fix']['first_time'] . ' of ' . $d['first_time_fix']['completed'] . ' completed' : 'nothing completed in range', 'badge' => $d['deltas']['first_fix'], 'days' => $days, 'href' => $list(['rework' => 1])])
+    @include('dashboard._tile', ['label' => 'Rework', 'value' => number_format($d['rework']), 'hint' => 'sent back for rework in range', 'href' => $list(['rework' => 1])])
     @include('dashboard._tile', ['label' => 'Response time', 'value' => $fmt($d['times']['response']), 'hint' => 'median, ' . $avg($d['times']['response']), 'badge' => $d['deltas']['response'], 'days' => $days])
     @include('dashboard._tile', ['label' => 'Resolution time', 'value' => $fmt($d['times']['resolution']), 'hint' => 'median, ' . $avg($d['times']['resolution'])])
     @include('dashboard._tile', ['label' => 'Review time', 'value' => $d['times']['review'] ? F::minutes($d['times']['review']['median']) : null, 'hint' => 'created to approved, median'])
-    @php $fb = $d['feedback']; @endphp
-    @include('dashboard._tile', ['label' => 'Client feedback', 'value' => ($fb && $fb['stars'] !== null) ? number_format($fb['stars'], 1) . ' stars' : null, 'hint' => $fb ? $fb['stars_count'] . ' ' . \Illuminate\Support\Str::plural('rating', $fb['stars_count']) . ($fb['nps'] !== null ? ' · NPS ' . $fb['nps'] : '') : 'No ratings yet', 'href' => $list(['feedback' => 1])])
   </section>
 
   {{-- ============== STATUS + TREND ============== --}}
-  <section class="dx-two">
-    <div class="card dx-pad">
+  <section class="dg2">
+    <div class="dc2 c4x" style="order:2">
       <h3 class="dx-h3">Open requests by status <span class="dx-now">Now</span></h3>
       <div class="dx-sub">{{ number_format($openTotal) }} open</div>
       @if ($open->isEmpty())
@@ -130,23 +212,24 @@
       @endif
     </div>
 
-    <div class="card dx-pad">
+    <div class="dc2 c8x" style="order:1">
       <div class="dx-head">
         <div><h3 class="dx-h3" id="trend-title">Requests per month</h3><div class="dx-sub" id="trend-sub">Created and completed, last 12 months</div></div>
-        <div class="dx-seg" role="group" aria-label="Chart interval">
+        <div class="segd" role="group" aria-label="Chart interval">
           <button type="button" class="on" data-k="monthly">Monthly</button>
           <button type="button" data-k="weekly">Weekly</button>
         </div>
       </div>
-      <div class="dx-chartwrap"><canvas id="trend-chart" aria-label="Requests created and completed per month or week"></canvas></div>
+      <div class="chartwrap"><canvas id="trend-chart" aria-label="Requests created and completed per month or week"></canvas></div>
+      <div class="vlg"><span><i style="background:var(--c2)"></i>Created</span><span><i style="background:var(--c1)"></i>Completed</span></div>
     </div>
   </section>
 
   {{-- ============== SLA BY PRIORITY ============== --}}
-  <section class="card dx-pad">
+  <section class="dc2">
     <div class="dx-head">
       <div><h3 class="dx-h3">SLA met by priority</h3><div class="dx-sub">Resolution target, completed in range plus open requests already past it</div></div>
-      <span style="background:var(--green-soft);color:var(--green);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600">{{ $d['sla_resolution'] ? $d['sla_resolution']['percent'] . '% overall' : 'No data yet' }}</span>
+      <span class="dlt u" style="padding:4px 12px;font-size:12px">{{ $d['sla_resolution'] ? $d['sla_resolution']['percent'] . '% overall' : 'No data yet' }}</span>
     </div>
     <div class="dx-prio">
       @foreach ($d['sla_by_priority'] as $p => $r)
@@ -158,9 +241,86 @@
     </div>
   </section>
 
+  {{-- ============== TECHNICIANS NOW, AGEING ============== --}}
+  <section class="dg2">
+    <div class="dc2 {{ $d['ageing'] ? 'c8x' : '' }}" style="{{ $d['ageing'] ? '' : 'grid-column:span 12' }}">
+      <h3 class="dx-h3">Technicians now <span class="dx-now">Now</span></h3>
+      <div class="dx-sub">Current request, progress to its due time and the next job</div>
+      @if (empty($d['technicians']))
+        <div class="dx-empty">Nothing to show.</div>
+      @else
+        <div class="tb">
+          @foreach ($d['technicians'] as $t)
+            <div class="tr">
+              <span class="av">{{ collect(preg_split('/\s+/', trim($t['name'])))->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</span>
+              <div class="who"><b>{{ $t['name'] }}</b><small><i class="dot {{ $t['tone'] }}"></i>{{ $t['state'] }}</small></div>
+              <div class="job">
+                @if ($t['sr'])
+                  <a href="{{ route('service-requests.show', $t['sr']['id']) }}"><b>{{ $t['sr']['number'] }} {{ \Illuminate\Support\Str::limit($t['sr']['title'], 22) }}</b></a>
+                  <small>{{ $t['sr']['when'] }}</small>
+                  <span class="pb"><i class="{{ $t['tone'] }}" style="width:{{ $t['pct'] }}%"></i></span>
+                @else
+                  <small>No open job</small>
+                @endif
+              </div>
+              <span class="nx">{{ $t['next'] ? 'Next: ' . $t['next'] : '' }}</span>
+            </div>
+          @endforeach
+        </div>
+      @endif
+    </div>
+    @if ($d['ageing'])
+    <div class="dc2 c4x">
+      <h3 class="dx-h3">Invoice ageing</h3>
+      <div class="dx-sub">Unpaid balance by days past due</div>
+      <div class="ag">
+        @foreach ($d['ageing']['bands'] as $b)
+          <div class="r"><span>{{ $b['label'] }}</span><span class="b"><i style="width:{{ $b['pct'] }}%"></i></span><b class="tnum">{{ $d['ageing']['currency'] }} {{ $b['amount'] }}</b></div>
+        @endforeach
+      </div>
+      <div class="agf"><span>Oldest unpaid</span><b><a href="{{ route('admin.invoices.show', $d['ageing']['oldest']['id']) }}" style="color:inherit">{{ $d['ageing']['oldest']['number'] }}</a> · {{ $d['ageing']['oldest']['days'] }} days past due</b></div>
+    </div>
+    @endif
+  </section>
+
+  {{-- ============== HEATMAP, WORK SHARE ============== --}}
+  <section class="dg2">
+    <div class="dc2 c6x">
+      <h3 class="dx-h3">When requests come in</h3>
+      <div class="dx-sub">Requests created in range, by day and time</div>
+      @if ($d['heatmap']['total'] === 0)
+        <div class="dx-empty">No data yet.</div>
+      @else
+        <div class="hm" style="grid-template-columns:34px repeat({{ count($d['heatmap']['slots']) }},1fr)">
+          <span></span>@foreach ($d['heatmap']['slots'] as $s)<em>{{ $s }}</em>@endforeach
+          @foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $di => $dn)
+            <em>{{ $dn }}</em>
+            @foreach ($d['heatmap']['grid'][$di] as $n)
+              <span class="c" style="--k:{{ $n / $d['heatmap']['max'] }}">{{ $n ?: '' }}</span>
+            @endforeach
+          @endforeach
+        </div>
+        @if ($d['heatmap']['busiest'])<div class="dx-sub" style="margin-top:10px">Busiest: <b>{{ $d['heatmap']['busiest'] }}</b></div>@endif
+      @endif
+    </div>
+    <div class="dc2 c6x">
+      <h3 class="dx-h3">Technician work share</h3>
+      <div class="dx-sub">Hours worked on completed requests, as a share of scheduled hours</div>
+      @if (empty($d['utilisation']))
+        <div class="dx-empty">No data yet.</div>
+      @else
+        <div class="dx-wl" style="margin-top:12px">
+          @foreach ($d['utilisation'] as $u)
+            <div class="r"><span class="n">{{ $u['name'] }}</span><span class="b"><i style="width:{{ $u['pct'] }}%"></i></span><b class="tnum">{{ $u['pct'] }}%</b></div>
+          @endforeach
+        </div>
+      @endif
+    </div>
+  </section>
+
   {{-- ============== WORKLOAD, TOP CLIENTS, CONTRACTS, USAGE ============== --}}
-  <section class="dx-two">
-    <div class="card dx-pad">
+  <section class="dg2">
+    <div class="dc2 c6x">
       <h3 class="dx-h3">Technician workload today <span class="dx-now">Now</span></h3>
       <div class="dx-sub">Booked time against each technician's day</div>
       @if (empty($d['workload']))
@@ -177,7 +337,7 @@
     </div>
 
     @if ($isCompanyAdmin)
-    <div class="card dx-pad">
+    <div class="dc2 c6x">
       <h3 class="dx-h3">Top clients</h3>
       <div class="dx-sub">Most requests created in range</div>
       @if (empty($d['top_clients']))
@@ -185,7 +345,7 @@
       @else
         <div class="dx-rows">
           @foreach ($d['top_clients'] as $c)
-            <a href="{{ $list(['client_id' => $c['id']] + $rangeQ) }}"><span>{{ $c['name'] }}</span><b class="tnum">{{ number_format($c['count']) }}</b></a>
+            <a href="{{ $list(['client_id' => $c['id']] + $rangeQ) }}"><span>{{ $c['name'] }}</span><b class="tnum">{{ number_format($c['count']) }} {{ $c['count'] === 1 ? 'job' : 'jobs' }}@if (! empty($c['revenue'])) · {{ $d['money']['currency'] ?? '' }} {{ number_format($c['revenue']) }}@endif</b></a>
           @endforeach
         </div>
       @endif
@@ -194,9 +354,9 @@
   </section>
 
   @if ($isCompanyAdmin)
-  <section class="dx-two">
+  <section class="dg2">
     @if (! empty($d['contracts_expiring']))
-    <div class="card dx-pad">
+    <div class="dc2 c6x">
       <h3 class="dx-h3">Contracts expiring in 90 days <span class="dx-now">Now</span></h3>
       <div class="vr" style="margin-top:10px"><span class="v tnum" style="font-size:28px;font-weight:700">{{ $d['contracts_expiring']['count'] }}</span></div>
       <div class="dx-rows">
@@ -205,7 +365,7 @@
       <div style="margin-top:14px"><a class="dx-b g" href="{{ route('admin.contracts.index', ['expiry' => 90]) }}">Open contracts</a></div>
     </div>
     @endif
-    <div class="card dx-pad">
+    <div class="dc2 c6x">
       <h3 class="dx-h3">Plan usage <span class="dx-now">Now</span></h3>
       <div class="dx-wl">
         @foreach ($d['usage'] as $u)
@@ -233,7 +393,7 @@
     wrap.appendChild(s);
     const c = getComputedStyle(s).color; s.remove(); return c;
   }
-  function palette() { return { created: col('--bar2'), done: col('--bar'), muted: col('--muted'), line: col('--ln'), ink: col('--ink') }; }
+  function palette() { return { created: col('--c2'), done: col('--c1'), muted: col('--muted'), line: col('--ln'), ink: col('--ink') }; }
   let p = palette(), key = 'monthly';
   const chart = new Chart(cv, {
     type: 'bar',
@@ -245,10 +405,10 @@
       scales: { x: { grid: { display: false }, border: { color: p.line }, ticks: { color: p.muted, font: { size: 12 }, maxRotation: 0 } }, y: { display: false, beginAtZero: true, ticks: { precision: 0 } } } }
   });
   const titles = { monthly: ['Requests per month', 'Created and completed, last 12 months'], weekly: ['Requests per week', 'Created and completed, last 12 weeks'] };
-  document.querySelectorAll('.dx-seg button').forEach(function (b) {
+  document.querySelectorAll('.segd button').forEach(function (b) {
     b.addEventListener('click', function () {
       key = b.dataset.k;
-      document.querySelectorAll('.dx-seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.segd button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.getElementById('trend-title').textContent = titles[key][0];
       document.getElementById('trend-sub').textContent = titles[key][1];
       chart.data.labels = T[key].labels;

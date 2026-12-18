@@ -45,7 +45,16 @@ class ProjectSitesController extends Controller
         ->paginate($perPage)
         ->withQueryString();
 
+    $assetCount = \App\Models\Asset::whereIn('project_site_id', $sites->pluck('id'))->selectRaw('project_site_id, COUNT(*) as n')->groupBy('project_site_id')->pluck('n', 'project_site_id');
+
     return view('admin.sites.index', [
+        'assetCount'     => $assetCount,
+        'counts'         => [
+            'all'      => ProjectSite::count(),
+            'active'   => ProjectSite::where('is_active', true)->count(),
+            'inactive' => ProjectSite::where('is_active', false)->count(),
+            'assets'   => \App\Models\Asset::count(),
+        ],
         'sites'          => $sites,
         'perPage'        => $perPage,
         'perPageOptions' => $this->perPageOptions,

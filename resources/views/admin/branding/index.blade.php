@@ -2,10 +2,10 @@
 @section('title', 'Branding')
 @section('content')
 <style>
-  .brand-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;max-width:520px}
+  .brand-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;max-width:520px}
   .brand-field{margin-bottom:18px}
   .brand-field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
-  .brand-field select{width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
+  .brand-field select{width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:var(--surface)}
   .color-row{display:flex;align-items:center;gap:12px}
   .color-row input[type=color]{width:52px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px}
   .color-row input[type=text]{flex:1;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}

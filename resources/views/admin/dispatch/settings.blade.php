@@ -6,7 +6,7 @@
   .dsp-wrap{max-width:640px}
   .dsp-wrap h1{margin:0 0 4px;font-size:22px}
   .dsp-wrap > p{margin:0 0 16px;color:var(--muted);font-size:13px}
-  .dsp-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+  .dsp-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
   .dsp-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
   .dsp-row:last-of-type{border-bottom:0}
   .dsp-row label{font-size:13px;font-weight:600}

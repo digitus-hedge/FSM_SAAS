@@ -11,10 +11,10 @@
   .btn{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans';font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
   .btn-primary{background:var(--yellow);color:var(--ink)}
   .btn-primary:hover{background:#F0B700}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
   .btn-ghost:hover{background:var(--soft)}
 
-  .form-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;}
+  .form-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;}
 
   .section{margin-bottom:24px}
   .section:last-of-type{margin-bottom:0}
@@ -29,11 +29,11 @@
 
   .input{
     width:100%;font-family:'DM Sans';font-size:13px;padding:10px 14px;border-radius:10px;
-    border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
   }
   .input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,198,26,.15)}
 
-  .field.has-error .input{border-color:var(--red);background:#FFF7F7}
+  .field.has-error .input{border-color:var(--red);background:var(--red-soft)}
   .err-inline{display:block;font-size:11px;color:var(--red);margin-top:5px;font-weight:500}
 
   .form-actions{

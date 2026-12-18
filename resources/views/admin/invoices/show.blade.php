@@ -7,7 +7,7 @@
 <style>
 .crumb{color:var(--muted);font-size:13px;margin-bottom:10px}
 .crumb a{color:var(--ink);text-decoration:none;font-weight:600}
-.hero{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:20px}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:20px}
 .hero h1{font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:2px}
 .hero .meta{color:var(--muted);font-size:13px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
 .hero .meta b{color:var(--ink);font-weight:600}
@@ -16,10 +16,10 @@
 .hero-totals .big-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
 .hero-totals .bal{color:var(--amber);font-weight:700;margin-top:10px;font-size:14px}
 .hero-totals .bal.paid{color:var(--green)}
-.action-bar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.action-bar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cols{display:grid;grid-template-columns:1fr 320px;gap:16px}
 @media (max-width:900px){.cols{grid-template-columns:1fr}}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
 .panel-h{padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--font-display);font-weight:700;font-size:14px}
 .panel-b{padding:16px 18px}
 .lines{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -47,13 +47,13 @@
 .btn.blue{background:var(--amber);color:#fff}
 .btn.blue:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle}
-.p-draft{background:#F0EFF5;color:#5A5869}
+.p-draft{background:var(--soft);color:var(--muted)}
 .p-pending_approval{background:#EDE9FE;color:#5B3BB8}
 .p-approved{background:#E3EBF4;color:#2B5A8C}
-.p-sent,.p-partially_paid{background:#FFF4CC;color:#8A5A00}
-.p-paid{background:#DDF7F1;color:#00866F}
-.p-overdue{background:#FDECE7;color:#C2381B}
-.p-written_off,.p-void{background:#F0EFF5;color:#777;text-decoration:line-through}
+.p-sent,.p-partially_paid{background:var(--pop-amb-b);color:var(--pop-amb)}
+.p-paid{background:var(--green-soft);color:var(--green)}
+.p-overdue{background:var(--red-soft);color:var(--red)}
+.p-written_off,.p-void{background:var(--soft);color:var(--muted);text-decoration:line-through}
 </style>
 
 <div class="crumb"><a href="{{ route('admin.invoices.index') }}">Invoices</a> / {{ $invoice->invoice_number }}</div>
@@ -405,6 +405,6 @@ function openReverse(paymentId, paymentNumber) {
   .swal2-input-label{text-align:left !important;font-weight:700 !important;font-size:13px !important;color:#1B1A24 !important;margin-top:14px !important}
   .swal2-textarea{border:1.5px solid var(--yellow) !important;border-radius:10px !important;font-family:inherit !important;font-size:14px !important;padding:12px 14px !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent) !important}
   .swal2-actions{justify-content:flex-end !important;margin-top:18px !important}
-  .swal2-cancel.swal2-styled{background:#fff !important;color:#1B1A24 !important;border:1px solid #E6E4EE !important;border-radius:999px !important;padding:10px 22px !important;font-weight:600 !important}
+  .swal2-cancel.swal2-styled{background:var(--surface) !important;color:#1B1A24 !important;border:1px solid #E6E4EE !important;border-radius:999px !important;padding:10px 22px !important;font-weight:600 !important}
 </style>
 @endsection

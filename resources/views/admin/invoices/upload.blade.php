@@ -5,7 +5,7 @@
 .wrap{max-width:640px}
 .page-h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:6px}
 .page-sub{color:var(--muted);font-size:14px;margin-bottom:20px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
 .fld{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 .fld label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .fld input,.fld textarea{height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px}

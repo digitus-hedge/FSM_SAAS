@@ -125,8 +125,14 @@ class CompanyBoard
 
         $board['money'] = DashboardAccess::seesMoneyCards($user) ? $this->money->forPeriod($tenant, $from, $to) : null;
 
+        $x = new BoardExtras();
+        $board['heatmap']      = $x->heatmap($tid, $tz, $from, $to);
+        $board['technicians']  = $x->technicians($tenant, $tz);
+        $board['utilisation']  = $x->utilisation($tenant, $tz, $from, $to);
+        $board['ageing']       = $board['money'] ? $x->ageing($tenant) : null;
+
         if (DashboardAccess::isCompanyAdmin($user)) {
-            $board['top_clients']         = $this->topClients($tid, $from, $to);
+            $board['top_clients']         = $x->clientsWithMoney($tid, $this->topClients($tid, $from, $to), $from, $to, (bool) $board['money']);
             $board['contracts_expiring']  = $tenant->hasFeature('contracts') ? $this->contractsExpiring($tid, $tz) : null;
             $board['usage']               = $this->usage($tenant);
         }

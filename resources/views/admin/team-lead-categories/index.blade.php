@@ -8,7 +8,7 @@
   .page-h1{font-family:var(--font-display);font-size:26px;font-weight:800;margin-bottom:6px}
   .sub-txt{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:24px;max-width:560px}
 
-  .tlc-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
+  .tlc-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
   .tlc-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
   .tlc-avatar{width:38px;height:38px;border-radius:50%;background:var(--yellow-soft);color:var(--amber);font-weight:700;font-size:13.5px;font-family:var(--font-display);display:flex;align-items:center;justify-content:center;flex-shrink:0}
   .tlc-name{font-family:var(--font-display);font-weight:800;font-size:15.5px;line-height:1.2}
@@ -25,7 +25,7 @@
   .btn-primary{display:inline-block;padding:9px 18px;border-radius:12px;background:var(--amber);color:#fff;font-weight:700;font-size:13px;border:0;cursor:pointer;font-family:var(--font-body)}
   .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
 
-  .tlc-empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:36px 24px;text-align:center;color:var(--muted);font-size:13.5px}
+  .tlc-empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:36px 24px;text-align:center;color:var(--muted);font-size:13.5px}
 </style>
 
 <div class="crumb"><a href="{{ route('admin.dashboard') }}">Master data</a> / Team Lead categories</div>

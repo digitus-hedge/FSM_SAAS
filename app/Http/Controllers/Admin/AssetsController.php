@@ -12,6 +12,7 @@ use App\Services\Audit\AuditLogger;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AssetsController extends Controller
 {
@@ -49,7 +50,26 @@ class AssetsController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        $ids = $assets->pluck('id');
+        $lastService = \App\Models\ServiceRequest::whereIn('primary_asset_id', $ids)->where('status', 'completed')
+            ->selectRaw('primary_asset_id, MAX(completed_at) as d')->groupBy('primary_asset_id')->pluck('d', 'primary_asset_id');
+        $tid = (int) auth()->user()->tenant_id;
+        $dueSoon = Schema::hasTable('pm_schedule_assets')
+            ? DB::table('pm_schedule_assets as pa')->join('pm_schedules as ps', 'ps.id', '=', 'pa.pm_schedule_id')
+                ->where('ps.tenant_id', $tid)->where('ps.status', 'active')->where('ps.next_due_date', '<=', today()->addDays(30))
+                ->distinct()->count('pa.asset_id')
+            : null;
+
         return view('admin.assets.index', [
+            'lastService'    => $lastService,
+            'counts'         => [
+                'all'      => Asset::count(),
+                'active'   => Asset::where('status', 'active')->count(),
+                'under_repair' => Asset::where('status', 'under_repair')->count(),
+                'inactive' => Asset::where('status', 'inactive')->count(),
+                'decommissioned' => Asset::where('status', 'decommissioned')->count(),
+                'due'      => $dueSoon,
+            ],
             'assets'         => $assets,
             'perPage'        => $perPage,
             'perPageOptions' => $this->perPageOptions,

@@ -11,10 +11,10 @@
   .btn{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans';font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
   .btn-primary{background:var(--yellow);color:var(--ink)}
   .btn-primary:hover{background:#F0B700}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
   .btn-ghost:hover{background:var(--soft)}
 
-  .form-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;}
+  .form-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;}
 
   .section{margin-bottom:28px}
   .section:last-of-type{margin-bottom:0}
@@ -32,14 +32,14 @@
 
   .input, .textarea, .select{
     width:100%;font-family:'DM Sans';font-size:13px;padding:10px 14px;border-radius:10px;
-    border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
   }
   .input:focus, .textarea:focus, .select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,198,26,.15)}
   .textarea{min-height:90px;resize:vertical;font-family:inherit}
 
   .select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 
-  .field.has-error .input, .field.has-error .textarea, .field.has-error .select{border-color:var(--red);background:#FFF7F7}
+  .field.has-error .input, .field.has-error .textarea, .field.has-error .select{border-color:var(--red);background:var(--red-soft)}
   .err-inline{display:block;font-size:11px;color:var(--red);margin-top:5px;font-weight:500}
 
   .form-actions{

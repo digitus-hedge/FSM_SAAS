@@ -23,7 +23,7 @@ return [
         // root and console paths of path mode
         'auth', 'logout', 'two-factor', 'profile', 'invitation', 'up', 'i', 'q', 'sanctum',
         // public/ and build output
-        'storage', 'build', 'js', 'css', 'vendor', 'images', 'favicon.ico', 'robots.txt', 'index.php',
+        'storage', 'build', 'js', 'css', 'vendor', 'images', 'fonts', 'brand', 'favicon.ico', 'robots.txt', 'index.php',
     ],
 
     // Session cookies in path mode: one per company (path /{slug}), one for the console (path /admin), one for the root (path /).

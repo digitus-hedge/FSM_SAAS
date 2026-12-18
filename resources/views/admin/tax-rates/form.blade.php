@@ -12,10 +12,10 @@
   .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
   .btn-primary{background:var(--yellow);color:var(--ink)}
   .btn-primary:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
   .btn-ghost:hover{background:var(--soft)}
 
-  .form-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;margin:0 auto}
+  .form-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;margin:0 auto}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
   .field{display:flex;flex-direction:column;gap:6px}
   .field-wide{grid-column:span 2}
@@ -25,20 +25,20 @@
   .err{font-size:11px;color:var(--red);margin-top:2px;font-weight:500;display:flex;align-items:center;gap:4px}
   .err::before{content:'⚠';font-size:12px}
 
-  .input{font-family:var(--font-body);font-size:13px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#FCFBF8;color:var(--ink);outline:none;width:100%;transition:border .15s,background .15s}
-  .input:focus{border-color:var(--yellow);background:#fff;box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
-  .input.has-error{border-color:var(--red);background:#fff}
+  .input{font-family:var(--font-body);font-size:13px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--fill2);color:var(--ink);outline:none;width:100%;transition:border .15s,background .15s}
+  .input:focus{border-color:var(--yellow);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
+  .input.has-error{border-color:var(--red);background:var(--surface)}
 
   .rate-input{position:relative}
   .rate-input input{padding-right:36px;font-size:16px;font-weight:700}
   .rate-input::after{content:'%';position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;font-weight:600;pointer-events:none}
 
   .quick-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-  .quick-pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--muted);transition:all .12s}
+  .quick-pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--muted);transition:all .12s}
   .quick-pill:hover{border-color:var(--yellow);color:var(--amber)}
 
-  .check-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#FCFBF8}
-  .check-row input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;position:relative;flex-shrink:0}
+  .check-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--fill2)}
+  .check-row input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;background:var(--surface);cursor:pointer;position:relative;flex-shrink:0}
   .check-row input[type="checkbox"]:checked{background:var(--yellow);border-color:var(--yellow)}
   .check-row input[type="checkbox"]:checked::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
   .check-row label{font-size:13px;cursor:pointer;flex:1}

@@ -12,7 +12,7 @@
 .step.active{color:var(--ink)}
 .step.active .n{background:var(--ink);color:var(--yellow)}
 .step .arr{color:var(--subtle)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px}
 .panel h2{font:700 18px var(--font-display);margin-bottom:6px}
 .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:48px 24px;text-align:center;background:var(--soft);cursor:pointer}
 .drop:hover{border-color:var(--yellow);background:var(--yellow-soft)}

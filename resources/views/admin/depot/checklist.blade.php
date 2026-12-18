@@ -5,7 +5,7 @@
 @include('admin.partials._page')
 <style>
   .sec{font-weight:700;margin:14px 0 6px}
-  .chk-field{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+  .chk-field{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--surface)}
   .txt{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}
   .inp,.sel{padding:8px;border:1px solid var(--line);border-radius:8px}
   .sub,.muted{color:var(--muted);font-size:12px}

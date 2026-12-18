@@ -4,29 +4,29 @@
 @section('content')
 @php $plural = $plural ?? 'Assets'; @endphp
 <style>
-  .crumb{font-size:13px;color:#5F5D6E;margin-bottom:12px}
-  .crumb a{color:#0F0F17;text-decoration:underline}
+  .crumb{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .crumb a{color:var(--ink);text-decoration:underline}
   .page-h1{font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:6px}
-  .page-sub{color:#5F5D6E;font-size:14px;margin-bottom:22px}
+  .page-sub{color:var(--muted);font-size:14px;margin-bottom:22px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-  .stat{background:#fff;border:1px solid #E5E4EC;border-radius:14px;padding:16px 18px}
+  .stat{background:var(--surface);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
   .stat .v{font-family:var(--font-display);font-size:26px;font-weight:800}
-  .stat .l{font-size:12.5px;color:#5F5D6E;margin-top:2px}
-  .card{background:#fff;border:1px solid #E5E4EC;border-radius:16px;overflow:hidden;margin-bottom:14px}
+  .stat .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .card{background:var(--surface);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-bottom:14px}
   .tblwrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;min-width:900px;font-size:13.5px}
-  thead th{text-align:left;padding:12px 16px;font-weight:600;font-size:12.5px;color:#5F5D6E;background:#FAFAFC;border-bottom:1px solid #EEEDF3;white-space:nowrap}
-  tbody td{padding:12px 16px;border-bottom:1px solid #F2F1F6;vertical-align:top}
+  thead th{text-align:left;padding:12px 16px;font-weight:600;font-size:12.5px;color:var(--muted);background:var(--fill2);border-bottom:1px solid var(--ln);white-space:nowrap}
+  tbody td{padding:12px 16px;border-bottom:1px solid var(--ln);vertical-align:top}
   tbody tr:last-child td{border-bottom:0}
   .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px}
-  .p-ok{background:#E3F6EF;color:#00866F}.p-skip{background:#FFF4D6;color:#8A6100}.p-err{background:#FDECE7;color:#C2381B}
-  .msgs{color:#C2381B;font-size:12.5px}.msgs.skip{color:#8A6100}
+  .p-ok{background:#E3F6EF;color:var(--green)}.p-skip{background:#FFF4D6;color:#8A6100}.p-err{background:var(--red-soft);color:var(--red)}
+  .msgs{color:var(--red);font-size:12.5px}.msgs.skip{color:#8A6100}
   .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none}
   .btn-primary{background:var(--amber);color:#fff}
   .btn-primary:disabled{background:#B4B4B4;cursor:not-allowed}
-  .btn-ghost{background:#fff;color:#0F0F17;border-color:#E5E4EC}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--ln)}
   .formact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
-  .alert-err{background:#FDECE7;border:1px solid #F2C2C2;color:#C2381B;padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:13.5px}
+  .alert-err{background:var(--red-soft);border:1px solid var(--ln);color:var(--red);padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:13.5px}
   .alert-info{background:#F0F4FE;border:1px solid #D7E0FA;color:var(--amber);padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:13.5px}
   @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>

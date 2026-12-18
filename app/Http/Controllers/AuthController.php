@@ -106,7 +106,7 @@ class AuthController extends Controller
 
         if ($user->deactivated_at) {
             return back()->withErrors([
-                'identifier' => 'This account is turned off. Ask your company admin.',
+                'identifier' => 'This account is turned off. Contact your administrator.',
             ]);
         }
 
@@ -325,7 +325,7 @@ class AuthController extends Controller
         }
 
         if (! $user->isActive()) {
-            return back()->withErrors(['identifier' => 'This account is turned off or locked. Ask your company admin.']);
+            return back()->withErrors(['identifier' => 'This account is turned off. Contact your administrator.']);
         }
 
         \Illuminate\Support\Facades\Auth::guard('web')->login($user, $request->boolean('remember'));

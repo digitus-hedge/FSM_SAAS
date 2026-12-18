@@ -38,7 +38,9 @@ Route::prefix('admin')->middleware(['platform.host', 'auth:platform'])->name('pl
 });
 
 Route::middleware(['platform.host', 'auth:platform', 'platform.2fa'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/',                              [TenantController::class, 'index'])->name('dashboard');
+    Route::get('/',                              [\App\Http\Controllers\Platform\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/workspaces',                    [TenantController::class, 'index'])->name('workspaces');
+    Route::get('/audit',                         [\App\Http\Controllers\Platform\DashboardController::class, 'audit'])->name('audit');
     Route::get('/tenants/create',                [TenantController::class, 'create'])->name('tenants.create');
     Route::post('/tenants',                      [TenantController::class, 'store'])->name('tenants.store');
     Route::put('/platform/branding',             [\App\Http\Controllers\Platform\BrandingController::class, 'update'])->name('platform.branding.update');

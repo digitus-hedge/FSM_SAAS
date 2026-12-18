@@ -7,14 +7,14 @@
   $today = now($tenant->timezone ?: config('app.timezone'))->toDateString();
 @endphp
 <style>
-  .cr-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+  .cr-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
   .cr-card table{width:100%;border-collapse:collapse;font-size:13px}
-  .cr-card th{text-align:left;padding:12px 16px;font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;background:#FCFBF8;border-bottom:1px solid var(--line)}
+  .cr-card th{text-align:left;padding:12px 16px;font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:.06em;background:var(--fill2);border-bottom:1px solid var(--line)}
   .cr-card td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:middle}
   .cr-card tbody tr:first-child td{border-top:0}
-  .cr-btn{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+  .cr-btn{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}
   .cr-btn-primary{background:var(--yellow);border-color:var(--yellow)}
-  .cr-input{font-size:13px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;min-width:200px}
+  .cr-input{font-size:13px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);min-width:200px}
   .cr-muted{color:var(--muted);font-size:12px}
   .cr-err{color:var(--red);font-size:12px;margin-top:6px}
 </style>

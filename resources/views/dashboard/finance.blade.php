@@ -4,13 +4,11 @@
 @section('content')
 @include('dashboard._style')
 <div class="dx">
-  <section class="card dx-hero">
-    <div class="l">
-      <div class="dx-eyebrow">{{ $tenant->name }} · Finance</div>
+  <section class="hz"><i class="bl b1"></i><i class="bl b2"></i><div class="hz-in"><div class="hz-l">
+      <div class="hz-cap">{{ $tenant->name }} · Finance</div>
       <h1>Finance</h1>
       <p>Money figures in {{ $money['currency'] }}, the company's base currency.</p>
-    </div>
-  </section>
+    </div></div></section>
 
   @include('dashboard._range')
 

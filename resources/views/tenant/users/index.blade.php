@@ -31,7 +31,7 @@ function copyText(text, btn) {
   align-items:center;
   gap:7px;
   padding:9px 18px;
-  background:#fff;
+  background:var(--surface);
   color:var(--ink);
   border:1px solid var(--line);
   border-radius:10px;

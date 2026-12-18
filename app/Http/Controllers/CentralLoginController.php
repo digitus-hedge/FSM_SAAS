@@ -104,7 +104,7 @@ class CentralLoginController extends Controller
                 continue;
             }
             if ($u->deactivated_at) {
-                $reason ??= 'This account is turned off. Ask your company admin.';
+                $reason ??= 'This account is turned off. Contact your administrator.';
                 continue;
             }
             if (in_array($u->role?->code, self::CLIENT_CODES, true)) {

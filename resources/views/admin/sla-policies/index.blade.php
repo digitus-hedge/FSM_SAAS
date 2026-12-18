@@ -2,62 +2,58 @@
 @section('title', 'SLA policies')
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .page-head h1{font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink)}
-  .page-head p{color:var(--muted);font-size:14px;margin-top:6px;margin-bottom:22px;max-width:720px}
+  .grid-head,.grid-row{display:grid;gap:16px;align-items:center;grid-template-columns:var(--cols)}
+  .grid-head{padding:12px 20px 8px;font:600 9.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--subtle)}
+  .grid-row{padding:16px 20px;border-top:1px solid var(--ln)}
+  .grid-row:hover{background:var(--fill2)}
 
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:all .12s}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
+  .pri-name{font:700 13px var(--font-body);color:var(--ink)}
+  .pri-default{font:500 11.5px var(--font-body);color:var(--muted);margin-top:3px}
+  .pri-err{color:var(--red);font:600 11.5px/1.3 var(--font-body);margin-top:6px}
 
-  .cat-sel{appearance:none;font-family:var(--font-body);font-size:14px;font-weight:600;padding:10px 36px 10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-width:220px;margin-bottom:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+  .dhm{display:flex;align-items:center;gap:6px}
+  .dhm input{width:100%;min-width:0;max-width:64px;height:36px;border:1px solid var(--ln);border-radius:10px;background:var(--surface);padding:0 8px;text-align:center;font:500 13px var(--font-body);color:var(--ink);outline:0}
+  .dhm input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+  .dhm input.err{border-color:var(--red)}
+  .dhm input:disabled{background:var(--field);color:var(--subtle)}
+  .dhm .unit{color:var(--muted);font:600 12px var(--font-body)}
 
-  .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .bh-sub{display:block;max-width:200px}
 
-  .grid-head,.grid-row{display:grid;gap:16px;align-items:center}
-  .grid-head{padding:16px 24px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);background:var(--soft)}
-  .grid-row{padding:20px 24px;border-bottom:1px solid var(--line)}
-  .grid-row:last-of-type{border-bottom:0}
+  .foot-note{color:var(--muted);font:500 12px/1.5 var(--font-body);padding:14px 20px;border-top:1px solid var(--ln)}
+  .xfa{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--ln)}
 
-  .pri-name{font-weight:700;font-size:14px;color:var(--ink)}
-  .pri-default{font-size:12px;color:var(--muted);margin-top:3px}
-  .pri-err{color:var(--red);font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.3}
-
-  .dhm{display:flex;align-items:center;gap:8px}
-  .dhm input{font-family:var(--font-body);font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;width:64px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .12s}
-  .dhm input:focus{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 15%, transparent)}
-  .dhm input.err{border-color:var(--red);background:var(--red-soft)}
-  .dhm input:disabled{background:var(--soft);color:var(--subtle)}
-  .dhm .unit{color:var(--muted);font-size:13px;font-weight:600}
-
-  .bh-cell label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none}
-  .bh-cell input[type=checkbox]{appearance:none;width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;cursor:pointer;position:relative;flex-shrink:0;background:#fff;margin-top:1px}
-  .bh-cell input:checked{background:var(--amber);border-color:var(--amber)}
-  .bh-cell input:checked::after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .bh-cell .bh-ttl{font-weight:700;font-size:13.5px;color:var(--ink)}
-  .bh-cell .bh-sub{font-size:12px;color:var(--muted);margin-top:2px;display:block;max-width:180px;line-height:1.4}
-
-  .foot-note{color:var(--muted);font-size:13px;padding:20px 24px;border-top:1px solid var(--line);background:var(--soft)}
-  .actions{padding:16px 24px;background:#fff;border-top:1px solid var(--line)}
+  @media (max-width:900px){
+    .grid-head{display:none}
+    .grid-row{grid-template-columns:1fr;gap:12px}
+    .dhm::before{content:attr(data-label);flex:0 0 78px;color:var(--muted);font:600 11px var(--font-body);text-transform:uppercase;letter-spacing:.08em}
+    .dhm input{max-width:72px}
+  }
 </style>
 
-<div class="page-head">
-  <h1>SLA policies</h1>
-  <p>Response is met when the technician punches in on site. Resolution is met at the quality check.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>SLA policies</h1>
+    <div class="xsub">Response is met when the technician punches in on site. Resolution is met at the quality check.</div>
+  </div>
 </div>
 
 {{-- Category picker (reloads the grid) --}}
-<select class="cat-sel" onchange="window.location = '?category_id=' + this.value">
-  <option value="default" @selected($scope === 'default')>Company default</option>
-  @foreach ($categories as $c)
-    <option value="{{ $c->id }}" @selected((string) $scope === (string) $c->id)>{{ $c->name }} ({{ $c->code }})</option>
-  @endforeach
-</select>
+<div class="xbar">
+  <select class="xin" style="width:auto;min-width:240px" onchange="window.location = '?category_id=' + this.value" aria-label="Category">
+    <option value="default" @selected($scope === 'default')>Company default</option>
+    @foreach ($categories as $c)
+      <option value="{{ $c->id }}" @selected((string) $scope === (string) $c->id)>{{ $c->name }} ({{ $c->code }})</option>
+    @endforeach
+  </select>
+</div>
 
 @php
     $isCat = $categoryId !== null;
     // Columns differ between Company default (4 cols) and Category (5 cols with "Scope")
-    $gridCols = $isCat ? '240px 150px 1fr 1fr 160px' : '160px 1fr 1fr 180px';
+    $gridCols = $isCat ? '220px 140px 1fr 1fr 200px' : '160px 1fr 1fr 220px';
 
     // Pretty "Default: 1 hour / 4 hours" formatter
     $fmt = function ($mins) {
@@ -71,8 +67,8 @@
   @csrf
   <input type="hidden" name="category_id" value="{{ $categoryId }}">
 
-  <div class="card">
-    <div class="grid-head" style="grid-template-columns: {{ $gridCols }}">
+  <section class="xc" style="--cols: {{ $gridCols }}">
+    <div class="grid-head">
       <div>Priority</div>
       @if ($isCat) <div>Scope</div> @endif
       <div>Response</div>
@@ -94,7 +90,7 @@
         $err = $errors->first("rows.$key");
       @endphp
 
-      <div class="grid-row" style="grid-template-columns: {{ $gridCols }}">
+      <div class="grid-row">
         <div>
           <div class="pri-name">{{ $label }}</div>
           @if ($isCat)
@@ -104,45 +100,45 @@
         </div>
 
         @if ($isCat)
-          <div class="bh-cell">
-            <label>
+          <div>
+            <label class="xchk">
               <input type="hidden" name="rows[{{ $key }}][use_default]" value="0">
               <input type="checkbox" class="use-default" name="rows[{{ $key }}][use_default]" value="1" @checked($useD)>
-              <div class="bh-ttl">Use default</div>
+              <span><b>Use default</b></span>
             </label>
           </div>
         @endif
 
-        <div class="dhm">
-          <input type="number" name="rows[{{ $key }}][response_d]" min="0" max="365" value="{{ old("rows.$key.response_d", $rD) }}" class="val-input {{ $err ? 'err' : '' }}">
+        <div class="dhm" data-label="Response">
+          <input type="number" name="rows[{{ $key }}][response_d]" min="0" max="365" value="{{ old("rows.$key.response_d", $rD) }}" class="val-input {{ $err ? 'err' : '' }}" aria-label="Response days">
           <span class="unit">d</span>
-          <input type="number" name="rows[{{ $key }}][response_h]" min="0" max="23"  value="{{ old("rows.$key.response_h", $rH) }}"  class="val-input {{ $err ? 'err' : '' }}">
+          <input type="number" name="rows[{{ $key }}][response_h]" min="0" max="23"  value="{{ old("rows.$key.response_h", $rH) }}"  class="val-input {{ $err ? 'err' : '' }}" aria-label="Response hours">
           <span class="unit">h</span>
-          <input type="number" name="rows[{{ $key }}][response_m]" min="0" max="59"  value="{{ old("rows.$key.response_m", $rM) }}"  class="val-input {{ $err ? 'err' : '' }}">
+          <input type="number" name="rows[{{ $key }}][response_m]" min="0" max="59"  value="{{ old("rows.$key.response_m", $rM) }}"  class="val-input {{ $err ? 'err' : '' }}" aria-label="Response minutes">
           <span class="unit">m</span>
         </div>
 
-        <div class="dhm">
-          <input type="number" name="rows[{{ $key }}][resolution_d]" min="0" max="365" value="{{ old("rows.$key.resolution_d", $nD) }}" class="val-input {{ $err ? 'err' : '' }}">
+        <div class="dhm" data-label="Resolution">
+          <input type="number" name="rows[{{ $key }}][resolution_d]" min="0" max="365" value="{{ old("rows.$key.resolution_d", $nD) }}" class="val-input {{ $err ? 'err' : '' }}" aria-label="Resolution days">
           <span class="unit">d</span>
-          <input type="number" name="rows[{{ $key }}][resolution_h]" min="0" max="23"  value="{{ old("rows.$key.resolution_h", $nH) }}"  class="val-input {{ $err ? 'err' : '' }}">
+          <input type="number" name="rows[{{ $key }}][resolution_h]" min="0" max="23"  value="{{ old("rows.$key.resolution_h", $nH) }}"  class="val-input {{ $err ? 'err' : '' }}" aria-label="Resolution hours">
           <span class="unit">h</span>
-          <input type="number" name="rows[{{ $key }}][resolution_m]" min="0" max="59"  value="{{ old("rows.$key.resolution_m", $nM) }}"  class="val-input {{ $err ? 'err' : '' }}">
+          <input type="number" name="rows[{{ $key }}][resolution_m]" min="0" max="59"  value="{{ old("rows.$key.resolution_m", $nM) }}"  class="val-input {{ $err ? 'err' : '' }}" aria-label="Resolution minutes">
           <span class="unit">m</span>
         </div>
 
-        <div class="bh-cell">
-          <label>
+        <div>
+          <label class="xchk">
             <input type="hidden" name="rows[{{ $key }}][uses_business_hours]" value="0">
             <input type="checkbox" name="rows[{{ $key }}][uses_business_hours]" value="1"
                    @checked(old("rows.$key.uses_business_hours", $row['uses_business_hours']))
                    onchange="toggleHint(this)">
-            <div>
-              <div class="bh-ttl">Business hours</div>
-              <span class="bh-sub" style="display:{{ old("rows.$key.uses_business_hours", $row['uses_business_hours']) ? 'block' : 'none' }}">
+            <span>
+              <b>Business hours</b>
+              <small class="bh-sub" style="display:{{ old("rows.$key.uses_business_hours", $row['uses_business_hours']) ? 'block' : 'none' }}">
                 Only open time counts, so 1 day here means 24 open hours.
-              </span>
-            </div>
+              </small>
+            </span>
           </label>
         </div>
       </div>
@@ -152,10 +148,10 @@
       Contract SLAs, when they arrive, take priority over this table. A policy change affects only clocks that start afterwards.
     </div>
 
-    <div class="actions">
-      <button type="submit" class="btn btn-primary">Save</button>
+    <div class="xfa">
+      <button type="submit" class="xb pri">Save</button>
     </div>
-  </div>
+  </section>
 </form>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>

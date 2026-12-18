@@ -3,10 +3,10 @@
 @section('content')
 <style>
     .pagination-nav{display:flex;align-items:center;gap:4px;justify-content:flex-end}
-    .pagination-nav a,.pagination-nav span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;font-size:12px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:all .12s}
+    .pagination-nav a,.pagination-nav span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:all .12s}
     .pagination-nav a:hover{background:var(--soft)}
     .pagination-nav .is-active{background:var(--yellow);border-color:var(--yellow);cursor:default}
-    .pagination-nav .is-disabled{color:var(--subtle);background:#FCFBF8;pointer-events:none}
+    .pagination-nav .is-disabled{color:var(--subtle);background:var(--fill2);pointer-events:none}
     .pagination-nav .ellipsis{border:0;background:transparent;color:var(--subtle);min-width:20px}
 </style>
     <h1 style="font:700 24px var(--font-display);letter-spacing:-.3px;margin-bottom:6px">Audit trail</h1>

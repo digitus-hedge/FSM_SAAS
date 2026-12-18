@@ -7,7 +7,7 @@
   $mode = old('pdf_watermark_mode', $setting->pdf_watermark_mode ?: 'none');
 @endphp
 <style>
-  .dt-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;max-width:720px;margin-bottom:18px}
+  .dt-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:720px;margin-bottom:18px}
   .dt-card h2{font-size:16px;font-weight:700;margin-bottom:4px}
   .dt-card .help{font-size:12.5px;color:var(--muted);margin-bottom:14px}
   .dt-tpls{display:flex;gap:12px;flex-wrap:wrap}

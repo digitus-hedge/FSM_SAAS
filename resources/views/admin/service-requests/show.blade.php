@@ -16,7 +16,7 @@
   .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
   .btn-primary{background:var(--yellow);color:var(--ink)}
   .btn-primary:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
   .btn-ghost:hover{background:var(--soft)}
 
   .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
@@ -31,8 +31,8 @@
   .grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:flex-start}
   @media (max-width:960px){ .grid{grid-template-columns:1fr} }
 
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
-  .card-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);background:#FCFBF8}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+  .card-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--fill2)}
   .card-head svg{color:var(--amber);width:18px;height:18px;flex-shrink:0}
   .card-head h3{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0}
   .card-head .right{margin-left:auto}
@@ -60,7 +60,7 @@
   .warn-banner svg{flex-shrink:0;margin-top:1px}
 
   /* Action buttons */
-  .act-btn{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:all .12s;width:100%;background:#fff;color:var(--ink)}
+  .act-btn{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:all .12s;width:100%;background:var(--surface);color:var(--ink)}
   .act-btn svg{flex-shrink:0}
   .act-primary{background:var(--amber);color:#fff;border-color:var(--amber)}
   .act-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%);border-color:color-mix(in srgb, var(--amber) 85%, black 15%)}
@@ -73,12 +73,12 @@
   /* Modal */
   .modal-backdrop{position:fixed;inset:0;background:rgba(27,26,36,.42);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;backdrop-filter:blur(2px)}
   .modal-backdrop.show{display:flex}
-  .modal-card{background:#fff;border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.2);display:flex;flex-direction:column;max-height:90vh;overflow:hidden}
+  .modal-card{background:var(--surface);border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.2);display:flex;flex-direction:column;max-height:90vh;overflow:hidden}
   .modal-head{padding:24px 28px 10px}
   .modal-head h2{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);margin:0 0 4px}
   .modal-head p{font-size:12px;color:var(--muted);margin:0}
   .modal-body{padding:16px 28px;overflow-y:auto}
-  .modal-foot{padding:16px 28px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#FCFBF8}
+  .modal-foot{padding:16px 28px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:var(--fill2)}
 
   .field-group{display:flex;flex-direction:column}
   .field-lbl{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;letter-spacing:.02em}
@@ -86,18 +86,18 @@
   .field-lbl .opt{color:var(--subtle);font-weight:400;margin-left:4px}
 
   .radio-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);transition:all .12s;position:relative}
-  .radio-row:hover{border-color:#C7C3BF;background:#FDFCF9}
+  .radio-row:hover{border-color:#C7C3BF;background:var(--fill2)}
   .radio-row input{position:absolute;opacity:0;pointer-events:none}
   .radio-row .radio-dot{width:14px;height:14px;border:2px solid var(--line);border-radius:50%;flex-shrink:0;transition:all .12s}
   .radio-row:has(input:checked){border-color:var(--amber);background:var(--yellow-soft)}
   .radio-row input:checked ~ .radio-dot{border-color:var(--amber);background:var(--amber);box-shadow:inset 0 0 0 3px #fff}
 
-  .note-area{width:100%;font-family:var(--font-body);font-size:13px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;min-height:90px;resize:vertical;transition:border .15s}
+  .note-area{width:100%;font-family:var(--font-body);font-size:13px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;min-height:90px;resize:vertical;transition:border .15s}
   .note-area:focus{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
 
   .err-msg{color:var(--red);font-size:11px;font-weight:600;margin-top:4px}
 
-  .modal-select, .modal-input{width:100%;font-family:var(--font-body);font-size:13px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;transition:border .15s}
+  .modal-select, .modal-input{width:100%;font-family:var(--font-body);font-size:13px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s}
   .modal-select:focus, .modal-input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
   .modal-select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 
@@ -123,9 +123,9 @@
 
   /* Attachments grid */
   .att-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:12px}
-  .att-card{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transition:all .12s}
+  .att-card{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;transition:all .12s}
   .att-card:hover{border-color:#C7C3BF;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-  .att-thumb{aspect-ratio:4/3;background:#FCFBF8;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;text-decoration:none}
+  .att-thumb{aspect-ratio:4/3;background:var(--fill2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;text-decoration:none}
   .att-thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .att-pdf-ico{width:44px;height:52px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#991B1B;letter-spacing:.03em}
   .att-meta{padding:8px 10px;font-size:11px;line-height:1.3}
@@ -137,7 +137,7 @@
   .att-rm svg{width:12px;height:12px}
 
   /* Contracts */
-  .choice-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:16px}
+  .choice-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--pop-amb-b);border:1px solid #FCD34D;color:var(--pop-amb);padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:16px}
   .suggest-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px}
   .suggest-box .t{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:4px}
   .cand{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px}
