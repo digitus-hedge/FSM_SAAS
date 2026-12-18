@@ -57,10 +57,14 @@
       <div class="hz-r">
         @include('dashboard._range', ['inHero' => true])
         <div class="hz-st" aria-label="This range">
+          <div><small>Open now</small><b class="tnum">{{ number_format($openTotal) }}</b><em></em></div>
           <div><small>Created</small><b class="tnum">{{ number_format($d['created']) }}</b><em class="{{ ($d['deltas']['created']['good'] ?? true) ? '' : 'dn' }}">@if ($d['deltas']['created']){{ $d['deltas']['created']['up'] ? '▲' : '▼' }} {{ $d['deltas']['created']['text'] }}@endif</em></div>
           <div><small>Completed</small><b class="tnum">{{ number_format($d['completed']) }}</b><em class="{{ ($d['deltas']['completed']['good'] ?? true) ? '' : 'dn' }}">@if ($d['deltas']['completed']){{ $d['deltas']['completed']['up'] ? '▲' : '▼' }} {{ $d['deltas']['completed']['text'] }}@endif</em></div>
-          <div><small>Still open</small><b class="tnum">{{ number_format($d['still_open']) }}</b><em></em></div>
+          @if ($d['money'])
+          <div><small>Invoiced</small><b class="tnum">{{ $d['money']['invoiced'] }}</b><em>{{ $d['money']['currency'] }}</em></div>
+          @else
           <div><small>Done</small><b class="tnum">{{ $d['completion'] !== null ? $d['completion'] . '%' : '—' }}</b><em></em></div>
+          @endif
         </div>
       </div>
     </div>
@@ -100,43 +104,52 @@
       <div><b class="tnum">{{ number_format($d['breached_today']) }}</b><small title="Due time passed today">SLA breached today</small></div>
       <span class="go">Open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
     </a>
+    @if ($notInvoiced !== null)
+    <a class="nd {{ $notInvoiced > 0 ? 'bl' : 'ok' }}" href="{{ route('admin.invoices.index', ['tab' => 'toinvoice']) }}">
+      <span class="ni2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>
+      <div><b class="tnum">{{ number_format($notInvoiced) }} {{ $notInvoiced === 1 ? 'job' : 'jobs' }}</b><small title="Work done, no invoice yet">Not yet invoiced</small></div>
+      <span class="go">Invoice<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+    @endif
   </section>
 
-  {{-- ============== MONEY (Company Admin) ============== --}}
-  @if ($d['money'])
-    @php
-      $m = $d['money'];
-      $collectedPct = (float) $m['raw']['invoiced'] > 0 ? min(100, round((float) $m['raw']['received'] / (float) $m['raw']['invoiced'] * 100)) : 0;
-    @endphp
-    <section class="k4" id="dx-money">
-      <a class="kc4" href="{{ route('admin.invoices.index') }}">
-        <div class="l">Invoiced · {{ $days }} {{ \Illuminate\Support\Str::plural('day', $days) }}</div>
-        <div class="v tnum">{{ $m['currency'] }} {{ $m['invoiced'] }}</div>
-        <div class="prg"><i style="width:{{ $collectedPct }}%"></i></div>
-        <div class="f"><span>Collected <b>{{ $m['currency'] }} {{ $m['received'] }}</b></span><span>{{ $collectedPct }}%</span></div>
-      </a>
-      <a class="kc4" href="{{ route('admin.payments.index') }}">
-        <div class="l">Collected</div>
-        <div class="v tnum">{{ $m['currency'] }} {{ $m['received'] }}</div>
-        <div class="f"><span>payments received in range</span></div>
-      </a>
-      <a class="kc4" href="{{ route('admin.aging.index') }}">
-        <div class="l">Overdue invoices <span class="dx-now">Now</span></div>
-        <div class="v tnum {{ $m['overdue_count'] > 0 ? 'warn' : '' }}">{{ $m['currency'] }} {{ $m['overdue'] }}</div>
-        <div class="f"><span>{{ $m['overdue_count'] }} {{ \Illuminate\Support\Str::plural('invoice', $m['overdue_count']) }} past due</span></div>
-      </a>
-    </section>
-    @if ($m['converted'])
-      <div style="color:var(--muted);font-size:12.5px;margin:-4px 2px 4px">Converted at each document's rate.</div>
-    @endif
-  @endif
 
-  {{-- ============== KPI CARDS (range) ============== --}}
-  <section class="k4">
-    @php
-      $ringPct = fn ($s) => $s ? max(0, min(100, (float) $s['percent'])) : 0;
-      $circ = 2 * M_PI * 30;
-    @endphp
+  @php
+    $mb = $d['money_board'] ?? null;
+    $m  = $d['money'];
+    $ringPct = fn ($s) => $s ? max(0, min(100, (float) $s['percent'])) : 0;
+    $circ = 2 * M_PI * 30;
+    $ring = fn ($pct, $stroke) => '<svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="' . $stroke . '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' . round($circ * $pct / 100, 1) . ' ' . round($circ, 1) . '" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">' . ($pct === null ? '—' : rtrim(rtrim(number_format($pct, 1), '0'), '.') . '%') . '</text></svg>';
+    $collectedPct = $m && (float) $m['raw']['invoiced'] > 0 ? min(100, round((float) $m['raw']['received'] / (float) $m['raw']['invoiced'] * 100)) : 0;
+    $mq = $mb['quotes'] ?? null;
+  @endphp
+
+  {{-- ============== KPI ROW: invoiced, quote win rate, SLA, client rating ============== --}}
+  <section class="k4"@if ($m) id="dx-money"@endif>
+    @if ($m)
+    <a class="kc4" href="{{ route('admin.invoices.index') }}">
+      <div class="l">Invoiced · {{ $days }} {{ \Illuminate\Support\Str::plural('day', $days) }}</div>
+      <div class="v tnum">{{ $m['currency'] }} {{ $m['invoiced'] }}</div>
+      <div class="prg"><i style="width:{{ $collectedPct }}%"></i></div>
+      <div class="f"><span>Collected <b>{{ $m['currency'] }} {{ $m['received'] }}</b></span><span>{{ $collectedPct }}%</span></div>
+    </a>
+    @endif
+    @if ($mb)
+    <a class="kc4 rw" href="{{ route('admin.quotes.index') }}">
+      {!! $ring($mq['percent'] ?? 0, 'var(--c1)') !!}
+      <div>
+        <div class="l">Quote win rate</div>
+        @if ($mq)
+          <div class="v2 tnum">{{ $mq['won'] }} of {{ $mq['sent'] }} accepted</div>
+          <div class="f">@if ($mq['delta'])<span class="dlt {{ $mq['delta']['good'] ? 'u' : 'd' }}" title="Compared with the previous {{ $days }} days">{{ $mq['delta']['up'] ? '▲' : '▼' }} {{ $mq['delta']['text'] }}</span>@endif<span>quotes sent in range</span></div>
+        @else
+          <div class="v2">No data yet</div>
+          <div class="f"><span>no quotes sent in range</span></div>
+        @endif
+      </div>
+    </a>
+    @endif
+
     {{-- SLA met, resolution --}}
     <a class="kc4 rw" href="{{ $list(['status' => 'completed'] + $doneQ) }}">
       <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_resolution']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_resolution'] ? $d['sla_resolution']['percent'] . '%' : '—' }}</text></svg>
@@ -151,20 +164,6 @@
         @endif
       </div>
     </a>
-    {{-- SLA met, response --}}
-    <div class="kc4 rw" >
-      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_response']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_response'] ? $d['sla_response']['percent'] . '%' : '—' }}</text></svg>
-      <div>
-        <div class="l">SLA met, response</div>
-        @if ($d['sla_response'])
-          <div class="v2 tnum">{{ $d['sla_response']['met'] }} met · {{ $d['sla_response']['missed'] }} missed</div>
-          <div class="f"></div>
-        @else
-          <div class="v2">No data yet</div>
-          <div class="f"><span>no tracked requests</span></div>
-        @endif
-      </div>
-    </div>
     @php $fb = $d['feedback']; @endphp
     <a class="kc4" href="{{ $list(['feedback' => 1]) }}">
       <div class="l">Client feedback</div>
@@ -182,6 +181,56 @@
     </a>
   </section>
 
+
+  @if ($m)
+  <section class="k4">
+    <a class="kc4" href="{{ route('admin.payments.index') }}">
+      <div class="l">Collected</div>
+      <div class="v tnum">{{ $m['currency'] }} {{ $m['received'] }}</div>
+      <div class="f"><span>payments received in range</span></div>
+    </a>
+    <a class="kc4" href="{{ route('admin.aging.index') }}">
+      <div class="l">Overdue invoices <span class="dx-now">Now</span></div>
+      <div class="v tnum {{ $m['overdue_count'] > 0 ? 'warn' : '' }}">{{ $m['currency'] }} {{ $m['overdue'] }}</div>
+      <div class="f"><span>{{ $m['overdue_count'] }} {{ \Illuminate\Support\Str::plural('invoice', $m['overdue_count']) }} past due</span></div>
+    </a>
+    {{-- SLA met, response --}}
+    <div class="kc4 rw" >
+      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_response']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_response'] ? $d['sla_response']['percent'] . '%' : '—' }}</text></svg>
+      <div>
+        <div class="l">SLA met, response</div>
+        @if ($d['sla_response'])
+          <div class="v2 tnum">{{ $d['sla_response']['met'] }} met · {{ $d['sla_response']['missed'] }} missed</div>
+          <div class="f"></div>
+        @else
+          <div class="v2">No data yet</div>
+          <div class="f"><span>no tracked requests</span></div>
+        @endif
+      </div>
+    </div>
+  </section>
+  @if ($m['converted'])
+    <div style="color:var(--muted);font-size:12.5px;margin:-4px 2px 4px">Converted at each document's rate.</div>
+  @endif
+  @else
+  <section class="k4">
+    {{-- SLA met, response --}}
+    <div class="kc4 rw" >
+      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_response']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_response'] ? $d['sla_response']['percent'] . '%' : '—' }}</text></svg>
+      <div>
+        <div class="l">SLA met, response</div>
+        @if ($d['sla_response'])
+          <div class="v2 tnum">{{ $d['sla_response']['met'] }} met · {{ $d['sla_response']['missed'] }} missed</div>
+          <div class="f"></div>
+        @else
+          <div class="v2">No data yet</div>
+          <div class="f"><span>no tracked requests</span></div>
+        @endif
+      </div>
+    </div>
+  </section>
+  @endif
+
   <section class="k6">
     @include('dashboard._tile', ['label' => 'Created', 'value' => number_format($d['created']), 'hint' => 'new in range', 'badge' => $d['deltas']['created'], 'days' => $days, 'href' => $list($rangeQ)])
     @include('dashboard._tile', ['label' => 'Open requests', 'value' => number_format($openTotal), 'hint' => 'all open, as of now', 'href' => $list(['stage' => 'all']), 'now' => true])
@@ -193,9 +242,49 @@
     @include('dashboard._tile', ['label' => 'Review time', 'value' => $d['times']['review'] ? F::minutes($d['times']['review']['median']) : null, 'hint' => 'created to approved, median'])
   </section>
 
-  {{-- ============== STATUS + TREND ============== --}}
+  {{-- ============== REVENUE + FUNNEL (money roles), then the request cards ============== --}}
+  @if ($mb)
   <section class="dg2">
-    <div class="dc2 c4x" style="order:2">
+    <div class="dc2" style="grid-column:span 8">
+      <div class="dx-head">
+        <div><h3 class="dx-h3" id="rev-title">Revenue: invoiced and collected</h3><div class="dx-sub" id="rev-sub">{{ $mb['currency'] }}, last 12 months · {{ now($range->tz)->format('M') }} so far {{ number_format((float) \Illuminate\Support\Arr::last($mb['revenue']['monthly']['invoiced'])) }}</div></div>
+        <div class="segd" role="group" aria-label="Revenue interval" id="rev-seg">
+          <button type="button" class="on" data-k="monthly">Monthly</button>
+          <button type="button" data-k="weekly">Weekly</button>
+        </div>
+      </div>
+      <div class="chartwrap"><canvas id="rev-chart" aria-label="Revenue invoiced and collected per month or week"></canvas></div>
+      <div class="vlg"><span><i style="background:var(--c3)"></i>Invoiced</span><span><i style="background:var(--c1)"></i>Collected</span></div>
+    </div>
+    <div class="dc2" style="grid-column:span 4">
+      <div><h3 class="dx-h3">From request to payment</h3><div class="dx-sub">Requests created, {{ $days }} {{ \Illuminate\Support\Str::plural('day', $days) }}</div></div>
+      @if (! $mb['funnel'])
+        <div class="dx-empty">No data yet.</div>
+      @else
+        <div class="fz">
+          @foreach ($mb['funnel']['steps'] as $i => $s)
+            <div class="fzr"><span class="fzl">{{ $s['label'] }}</span><span class="fzb"><i style="width:{{ max(2, $s['width']) }}%;opacity:{{ 1 - $i * .1 }}"></i></span><b class="tnum">{{ number_format($s['count']) }}@if ($s['pct'] !== null)<em>{{ $s['pct'] }}%</em>@endif</b></div>
+          @endforeach
+        </div>
+        <div class="fzf"><span>Created to paid<b>{{ $mb['funnel']['end_to_end'] }}%</b></span>@if ($mb['funnel']['biggest_drop'])<span>Biggest drop<b>{{ $mb['funnel']['biggest_drop'] }}</b></span>@endif</div>
+      @endif
+    </div>
+  </section>
+  <section class="dg2">
+    <div class="dc2" style="grid-column:span 4">
+      <div class="dx-head">
+        <div><h3 class="dx-h3">Revenue leakage</h3><div class="dx-sub">Work done but not yet paid for</div></div>
+        <a class="dx-b" href="{{ route('admin.invoices.index', ['tab' => 'toinvoice']) }}">Review</a>
+      </div>
+      @if (! $mb['leakage']['has_any'])
+        <div class="dx-empty">Nothing to show.</div>
+      @else
+        <div class="lkt"><b class="tnum">{{ $m['currency'] }} {{ $mb['leakage']['total'] }}</b><span>at risk right now</span></div>
+        <div class="lkr"><i style="background:var(--pop-amb)"></i><div><b>Done, not invoiced</b><small>{{ $mb['leakage']['not_invoiced']['count'] }} {{ $mb['leakage']['not_invoiced']['count'] === 1 ? 'job' : 'jobs' }}@unless ($mb['leakage']['not_invoiced']['has_value']) · no accepted quote value @endunless</small></div><b class="lv tnum">{{ $mb['leakage']['not_invoiced']['has_value'] ? $m['currency'] . ' ' . $mb['leakage']['not_invoiced']['value'] : '—' }}</b></div>
+        <div class="lkr"><i style="background:var(--pop-red)"></i><div><b>Quotes expired, no reply</b><small>{{ $mb['leakage']['expired']['count'] }} {{ $mb['leakage']['expired']['count'] === 1 ? 'quote' : 'quotes' }} in range</small></div><b class="lv tnum">{{ $m['currency'] }} {{ $mb['leakage']['expired']['value'] }}</b></div>
+      @endif
+    </div>
+    <div class="dc2" style="grid-column:span {{ 4 }}">
       <h3 class="dx-h3">Open requests by status <span class="dx-now">Now</span></h3>
       <div class="dx-sub">{{ number_format($openTotal) }} open</div>
       @if ($open->isEmpty())
@@ -211,11 +300,10 @@
         </div>
       @endif
     </div>
-
-    <div class="dc2 c8x" style="order:1">
+    <div class="dc2" style="grid-column:span {{ 4 }}">
       <div class="dx-head">
         <div><h3 class="dx-h3" id="trend-title">Requests per month</h3><div class="dx-sub" id="trend-sub">Created and completed, last 12 months</div></div>
-        <div class="segd" role="group" aria-label="Chart interval">
+        <div class="segd" role="group" aria-label="Chart interval" id="trend-seg">
           <button type="button" class="on" data-k="monthly">Monthly</button>
           <button type="button" data-k="weekly">Weekly</button>
         </div>
@@ -224,26 +312,42 @@
       <div class="vlg"><span><i style="background:var(--c2)"></i>Created</span><span><i style="background:var(--c1)"></i>Completed</span></div>
     </div>
   </section>
-
-  {{-- ============== SLA BY PRIORITY ============== --}}
-  <section class="dc2">
-    <div class="dx-head">
-      <div><h3 class="dx-h3">SLA met by priority</h3><div class="dx-sub">Resolution target, completed in range plus open requests already past it</div></div>
-      <span class="dlt u" style="padding:4px 12px;font-size:12px">{{ $d['sla_resolution'] ? $d['sla_resolution']['percent'] . '% overall' : 'No data yet' }}</span>
-    </div>
-    <div class="dx-prio">
-      @foreach ($d['sla_by_priority'] as $p => $r)
-        <div>
-          <div class="r" title="{{ $r ? $r['met'] . ' met of ' . $r['total'] : 'No data yet' }}"><a href="{{ $list(['priority' => $p, 'status' => 'completed'] + $doneQ) }}" style="color:inherit;text-decoration:none">{{ ucfirst($p) }}</a><b class="tnum {{ $toneFor($r['percent'] ?? null) }}">{{ $r ? $r['percent'] . '%' : 'No data yet' }}</b></div>
-          <div class="dx-bar"><i style="width:{{ min(100, $r['percent'] ?? 0) }}%"></i></div>
+  @else
+  <section class="dg2">
+    <div class="dc2" style="grid-column:span {{ 8 }}">
+      <div class="dx-head">
+        <div><h3 class="dx-h3" id="trend-title">Requests per month</h3><div class="dx-sub" id="trend-sub">Created and completed, last 12 months</div></div>
+        <div class="segd" role="group" aria-label="Chart interval" id="trend-seg">
+          <button type="button" class="on" data-k="monthly">Monthly</button>
+          <button type="button" data-k="weekly">Weekly</button>
         </div>
-      @endforeach
+      </div>
+      <div class="chartwrap"><canvas id="trend-chart" aria-label="Requests created and completed per month or week"></canvas></div>
+      <div class="vlg"><span><i style="background:var(--c2)"></i>Created</span><span><i style="background:var(--c1)"></i>Completed</span></div>
+    </div>
+    <div class="dc2" style="grid-column:span {{ 4 }}">
+      <h3 class="dx-h3">Open requests by status <span class="dx-now">Now</span></h3>
+      <div class="dx-sub">{{ number_format($openTotal) }} open</div>
+      @if ($open->isEmpty())
+        <div class="dx-empty">Nothing to show.</div>
+      @else
+        <div class="dx-donut">
+          <div class="dx-ring" style="background:{{ $conic }}"><div class="in"><span class="n tnum">{{ number_format($openTotal) }}</span><small>open</small></div></div>
+          <div class="dx-leg">
+            @foreach ($open as $r)
+              <a href="{{ $list(['status' => $r['status']]) }}"><i style="background:{{ $statusColor[$r['label']] ?? 'var(--track)' }}"></i><span>{{ $r['label'] }}</span><b class="tnum">{{ number_format($r['count']) }}</b></a>
+            @endforeach
+          </div>
+        </div>
+      @endif
     </div>
   </section>
+  @endif
 
-  {{-- ============== TECHNICIANS NOW, AGEING ============== --}}
+
+  @php $hasAge = (bool) $d['ageing']; @endphp
   <section class="dg2">
-    <div class="dc2 {{ $d['ageing'] ? 'c8x' : '' }}" style="{{ $d['ageing'] ? '' : 'grid-column:span 12' }}">
+    <div class="dc2" style="grid-column:span {{ $hasAge ? 6 : 8 }}">
       <h3 class="dx-h3">Technicians now <span class="dx-now">Now</span></h3>
       <div class="dx-sub">Current request, progress to its due time and the next job</div>
       @if (empty($d['technicians']))
@@ -269,8 +373,22 @@
         </div>
       @endif
     </div>
-    @if ($d['ageing'])
-    <div class="dc2 c4x">
+    <div class="dc2" style="grid-column:span {{ $hasAge ? 3 : 4 }}">
+  <div class="dx-head">
+    <div><h3 class="dx-h3">SLA met by priority</h3><div class="dx-sub">Resolution target, completed in range plus open requests already past it</div></div>
+    <span class="dlt u" style="padding:4px 12px;font-size:12px">{{ $d['sla_resolution'] ? $d['sla_resolution']['percent'] . '% overall' : 'No data yet' }}</span>
+  </div>
+  <div class="dx-prio">
+    @foreach ($d['sla_by_priority'] as $p => $r)
+      <div>
+        <div class="r" title="{{ $r ? $r['met'] . ' met of ' . $r['total'] : 'No data yet' }}"><a href="{{ $list(['priority' => $p, 'status' => 'completed'] + $doneQ) }}" style="color:inherit;text-decoration:none">{{ ucfirst($p) }}</a><b class="tnum {{ $toneFor($r['percent'] ?? null) }}">{{ $r ? $r['percent'] . '%' : 'No data yet' }}</b></div>
+        <div class="dx-bar"><i style="width:{{ min(100, $r['percent'] ?? 0) }}%"></i></div>
+      </div>
+    @endforeach
+  </div>
+    </div>
+    @if ($hasAge)
+    <div class="dc2" style="grid-column:span {{ 3 }}">
       <h3 class="dx-h3">Invoice ageing</h3>
       <div class="dx-sub">Unpaid balance by days past due</div>
       <div class="ag">
@@ -283,9 +401,10 @@
     @endif
   </section>
 
-  {{-- ============== HEATMAP, WORK SHARE ============== --}}
+
+  @php $nD = 2 + ($isCompanyAdmin ? 1 : 0); $spD = intdiv(12, $nD); @endphp
   <section class="dg2">
-    <div class="dc2 c6x">
+    <div class="dc2" style="grid-column:span {{ $spD }}">
       <h3 class="dx-h3">When requests come in</h3>
       <div class="dx-sub">Requests created in range, by day and time</div>
       @if ($d['heatmap']['total'] === 0)
@@ -303,7 +422,7 @@
         @if ($d['heatmap']['busiest'])<div class="dx-sub" style="margin-top:10px">Busiest: <b>{{ $d['heatmap']['busiest'] }}</b></div>@endif
       @endif
     </div>
-    <div class="dc2 c6x">
+    <div class="dc2" style="grid-column:span {{ $spD }}">
       <h3 class="dx-h3">Technician work share</h3>
       <div class="dx-sub">Hours worked on completed requests, as a share of scheduled hours</div>
       @if (empty($d['utilisation']))
@@ -316,28 +435,8 @@
         </div>
       @endif
     </div>
-  </section>
-
-  {{-- ============== WORKLOAD, TOP CLIENTS, CONTRACTS, USAGE ============== --}}
-  <section class="dg2">
-    <div class="dc2 c6x">
-      <h3 class="dx-h3">Technician workload today <span class="dx-now">Now</span></h3>
-      <div class="dx-sub">Booked time against each technician's day</div>
-      @if (empty($d['workload']))
-        <div class="dx-empty">Nothing to show.</div>
-      @else
-        <div class="dx-wl">
-          @foreach (array_slice($d['workload'], 0, 8) as $w)
-            <div class="r"><span class="n">{{ $w['name'] }}</span><span class="b" title="{{ $w['percent'] }}%"><i class="{{ $w['band'] === 'green' ? '' : $w['band'] }}" style="width:{{ min(100, $w['percent']) }}%"></i></span><b class="tnum">{{ $w['jobs'] }} {{ $w['jobs'] === 1 ? 'job' : 'jobs' }}</b></div>
-          @endforeach
-        </div>
-        @if (count($d['workload']) > 8)<div class="dx-sub" style="margin-top:10px">and {{ count($d['workload']) - 8 }} more</div>@endif
-      @endif
-      <div style="margin-top:14px"><a class="dx-b g" href="{{ route('dispatch.workload') }}">Open dispatch</a></div>
-    </div>
-
     @if ($isCompanyAdmin)
-    <div class="dc2 c6x">
+    <div class="dc2" style="grid-column:span {{ $spD }}">
       <h3 class="dx-h3">Top clients</h3>
       <div class="dx-sub">Most requests created in range</div>
       @if (empty($d['top_clients']))
@@ -353,10 +452,26 @@
     @endif
   </section>
 
-  @if ($isCompanyAdmin)
+
+  @php $showContr = $isCompanyAdmin && ! empty($d['contracts_expiring']); $nE = 1 + ($isCompanyAdmin ? 1 : 0) + ($showContr ? 1 : 0); $spE = intdiv(12, $nE); @endphp
   <section class="dg2">
-    @if (! empty($d['contracts_expiring']))
-    <div class="dc2 c6x">
+    <div class="dc2" style="grid-column:span {{ $spE }}">
+      <h3 class="dx-h3">Technician workload today <span class="dx-now">Now</span></h3>
+      <div class="dx-sub">Booked time against each technician's day</div>
+      @if (empty($d['workload']))
+        <div class="dx-empty">Nothing to show.</div>
+      @else
+        <div class="dx-wl">
+          @foreach (array_slice($d['workload'], 0, 8) as $w)
+            <div class="r"><span class="n">{{ $w['name'] }}</span><span class="b" title="{{ $w['percent'] }}%"><i class="{{ $w['band'] === 'green' ? '' : $w['band'] }}" style="width:{{ min(100, $w['percent']) }}%"></i></span><b class="tnum">{{ $w['jobs'] }} {{ $w['jobs'] === 1 ? 'job' : 'jobs' }}</b></div>
+          @endforeach
+        </div>
+        @if (count($d['workload']) > 8)<div class="dx-sub" style="margin-top:10px">and {{ count($d['workload']) - 8 }} more</div>@endif
+      @endif
+      <div style="margin-top:14px"><a class="dx-b g" href="{{ route('dispatch.workload') }}">Open dispatch</a></div>
+    </div>
+    @if ($showContr)
+    <div class="dc2" style="grid-column:span {{ $spE }}">
       <h3 class="dx-h3">Contracts expiring in 90 days <span class="dx-now">Now</span></h3>
       <div class="vr" style="margin-top:10px"><span class="v tnum" style="font-size:28px;font-weight:700">{{ $d['contracts_expiring']['count'] }}</span></div>
       <div class="dx-rows">
@@ -365,7 +480,8 @@
       <div style="margin-top:14px"><a class="dx-b g" href="{{ route('admin.contracts.index', ['expiry' => 90]) }}">Open contracts</a></div>
     </div>
     @endif
-    <div class="dc2 c6x">
+    @if ($isCompanyAdmin)
+    <div class="dc2" style="grid-column:span {{ $spE }}">
       <h3 class="dx-h3">Plan usage <span class="dx-now">Now</span></h3>
       <div class="dx-wl">
         @foreach ($d['usage'] as $u)
@@ -374,10 +490,10 @@
       </div>
       <div style="margin-top:14px"><a class="dx-b g" href="{{ route('admin.usage.index') }}">Open usage</a></div>
     </div>
+    @endif
   </section>
-  @endif
 
-  <div class="dx-foot">Updated {{ now($range->tz)->format('H:i') }} company time. Figures are kept for 60 seconds. Queue counts are live.</div>
+  <div class="dx-foot">{{ $range->from->format('j M Y') }} – {{ $range->to->format('j M Y') }} · {{ $range->days() }} {{ \Illuminate\Support\Str::plural('day', $range->days()) }}. Updated {{ now($range->tz)->format('H:i') }} company time. Figures are kept for 60 seconds. Queue counts are live.</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -405,10 +521,10 @@
       scales: { x: { grid: { display: false }, border: { color: p.line }, ticks: { color: p.muted, font: { size: 12 }, maxRotation: 0 } }, y: { display: false, beginAtZero: true, ticks: { precision: 0 } } } }
   });
   const titles = { monthly: ['Requests per month', 'Created and completed, last 12 months'], weekly: ['Requests per week', 'Created and completed, last 12 weeks'] };
-  document.querySelectorAll('.segd button').forEach(function (b) {
+  document.querySelectorAll('#trend-seg button').forEach(function (b) {
     b.addEventListener('click', function () {
       key = b.dataset.k;
-      document.querySelectorAll('.segd button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('#trend-seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.getElementById('trend-title').textContent = titles[key][0];
       document.getElementById('trend-sub').textContent = titles[key][1];
       chart.data.labels = T[key].labels;
@@ -428,5 +544,54 @@
   });
 })();
 </script>
+
+@if ($mb)
+<script>
+(function () {
+  const cv = document.getElementById('rev-chart');
+  if (!cv || !window.Chart) return;
+  const R = @json($mb['revenue']);
+  const wrap = cv.parentElement;
+  function col(v) {
+    const s = document.createElement('span');
+    s.style.color = 'var(' + v + ')'; s.style.display = 'none';
+    wrap.appendChild(s);
+    const c = getComputedStyle(s).color; s.remove(); return c;
+  }
+  const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+  const full = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+  let p = { inv: col('--ink'), col: col('--c1'), muted: col('--muted'), line: col('--ln') }, key = 'monthly';
+  const chart = new Chart(cv, {
+    type: 'line',
+    data: { labels: R[key].labels, datasets: [
+      { label: 'Invoiced',  data: R[key].invoiced,  borderColor: p.inv, backgroundColor: 'rgba(120,120,130,.10)', fill: true, tension: .4, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2 },
+      { label: 'Collected', data: R[key].collected, borderColor: p.col, backgroundColor: 'transparent', tension: .4, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2 } ] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: (i) => R[key].full[i[0].dataIndex], label: (c) => c.dataset.label + ': {{ $mb['currency'] }} ' + full.format(c.parsed.y) } } },
+      scales: { x: { grid: { display: false }, border: { color: p.line }, ticks: { color: p.muted, font: { size: 12 }, maxRotation: 0 } },
+                y: { beginAtZero: true, grid: { color: p.line }, border: { display: false }, ticks: { color: p.muted, font: { size: 11 }, maxTicksLimit: 5, callback: (v) => compact.format(v) } } } }
+  });
+  const titles = { monthly: 'last 12 months', weekly: 'last 12 weeks' };
+  document.querySelectorAll('#rev-seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      key = b.dataset.k;
+      document.querySelectorAll('#rev-seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.getElementById('rev-sub').textContent = '{{ $mb['currency'] }}, ' + titles[key];
+      chart.data.labels = R[key].labels;
+      chart.data.datasets[0].data = R[key].invoiced;
+      chart.data.datasets[1].data = R[key].collected;
+      chart.update();
+    });
+  });
+  window.addEventListener('aw-theme', function () {
+    p = { inv: col('--ink'), col: col('--c1'), muted: col('--muted'), line: col('--ln') };
+    chart.data.datasets[0].borderColor = p.inv; chart.data.datasets[1].borderColor = p.col;
+    chart.options.scales.x.ticks.color = p.muted; chart.options.scales.y.ticks.color = p.muted;
+    chart.options.scales.x.border.color = p.line; chart.options.scales.y.grid.color = p.line;
+    chart.update();
+  });
+})();
+</script>
+@endif
 @include('tenant.partials._figures')
 @endsection

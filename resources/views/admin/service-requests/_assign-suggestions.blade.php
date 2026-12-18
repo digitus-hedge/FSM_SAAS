@@ -1,23 +1,23 @@
 {{-- Dispatch step 1: ranked technician suggestions inside the assign modal. Suggestion only; the dropdown below stays. --}}
 <style>
-  .sg-box{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
-  .sg-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#FAFAFB;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
+  .sg-box{border:1px solid var(--ln);border-radius:12px;margin-bottom:16px;overflow:hidden;background:var(--surface)}
+  .sg-head{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--fill2);border-bottom:1px solid var(--ln);font-size:12px;font-weight:600}
   .sg-head span{color:var(--muted);font-weight:400}
   .sg-list{max-height:230px;overflow:auto}
-  .sg-item{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 14px;font-family:var(--font-body)}
+  .sg-item{display:block;width:100%;text-align:left;background:var(--surface);border:0;border-bottom:1px solid var(--ln);padding:10px 14px;font-family:var(--font-body)}
   .sg-main{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;font-family:var(--font-body)}
   .sg-item:last-child{border-bottom:0}
-  .sg-item:hover{background:var(--yellow-soft)}
-  .sg-item.sel{background:var(--yellow-soft);box-shadow:inset 3px 0 0 var(--amber)}
+  .sg-item:hover{background:var(--fill)}
+  .sg-item.sel{background:var(--fill);box-shadow:inset 3px 0 0 var(--acc)}
   .sg-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
-  .sg-score{margin-left:auto;font-size:12px;font-weight:700;color:var(--amber)}
+  .sg-score{margin-left:auto;font-size:12px;font-weight:700;color:var(--acc)}
   .sg-pill{font-size:10px;font-weight:600;padding:1px 8px;border-radius:999px}
-  .sg-pill.green{background:var(--green-soft);color:var(--green)}
-  .sg-pill.amber{background:var(--yellow-soft);color:var(--amber)}
-  .sg-pill.red{background:var(--red-soft);color:var(--red)}
+  .sg-pill.green{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green)}
+  .sg-pill.amber{background:color-mix(in srgb,var(--amber) 14%,var(--surface));color:var(--amber)}
+  .sg-pill.red{background:color-mix(in srgb,var(--red) 12%,var(--surface));color:var(--red)}
   .sg-why{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
   .sg-jobs-btn{margin-top:6px;background:none;border:0;padding:0;font-size:11px;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;font-family:var(--font-body)}
-  .sg-jobs{margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+  .sg-jobs{margin-top:6px;border-top:1px dashed var(--ln);padding-top:6px}
   .sg-job{display:flex;gap:8px;font-size:11px;color:var(--muted);padding:2px 0;line-height:1.5}
   .sg-job b{color:var(--ink);font-weight:600}
   .sg-job.clash{color:var(--red)}

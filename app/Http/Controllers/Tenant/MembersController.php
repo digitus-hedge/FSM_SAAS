@@ -56,7 +56,17 @@ class MembersController extends Controller
         $roles = $scope->roles($tenant);
         $activeAdminCount = $this->activeAdminCount($tenant);
 
-        return view('tenant.users.index', compact('users', 'roles', 'activeAdminCount'));
+        // Counts for the stats line and the status tabs: the same people the list can show, before the filters.
+        $mine = fn () => $scope->scope(User::where('tenant_id', $tenant->id));
+        $counts = [
+            'all'         => $mine()->count(),
+            'active'      => $mine()->whereNull('deactivated_at')->count(),
+            'invited'     => $mine()->where('must_change_password', true)->whereNull('last_sign_in_at')->count(),
+            'deactivated' => $mine()->whereNotNull('deactivated_at')->count(),
+            'technicians' => $mine()->whereNull('deactivated_at')->whereHas('role', fn ($r) => $r->where('code', 'field_technician'))->count(),
+        ];
+
+        return view('tenant.users.index', compact('users', 'roles', 'activeAdminCount', 'counts'));
     }
 
     public function create()

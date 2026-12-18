@@ -13,83 +13,68 @@
   $canBuildInvoice = \App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'invoice.manage'); // Start invoice from this quote
 @endphp
 
+@include('layouts._page_ui')
+@php
+  $qTone = ['sent' => 't-amb', 'draft' => 't-mu', 'accepted' => 't-ok', 'rejected' => 't-cor', 'superseded' => 't-mu', 'expired' => 't-cor'];
+@endphp
 <style>
-  .crumb{color:var(--muted);font-size:13px;margin-bottom:4px}
-  .crumb a{color:var(--ink);text-decoration:underline}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:4px;flex-wrap:wrap}
-  h1.q{font-family:var(--font-display);font-size:28px;font-weight:800}
-  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-left:8px}
-  .p-sent{background:#EDE9FE;color:#5B3BB8}
-  .p-draft{background:var(--soft);color:var(--muted)}
-  .p-accepted{background:var(--green-soft);color:var(--green)}
-  .p-rejected{background:var(--red-soft);color:var(--red)}
-  .p-superseded{background:var(--soft);color:var(--muted)}
-  .sr-ref{font-size:14px;margin:4px 0 4px}
+  .xph h1 .xsd{margin-left:10px;vertical-align:middle;font-size:12.5px}
+  .sr-ref{font:500 13px var(--font-body);color:var(--ink);margin-top:4px}
   .sr-ref a{color:var(--ink);text-decoration:underline;font-weight:700}
-  .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
-  .actions{display:flex;gap:8px}
-  .btn{padding:10px 18px;border-radius:10px;font-weight:700;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
-  .btn:hover{background:var(--soft)}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px}
-  .upload-banner{background:var(--green-soft);border:1px solid #B9EADD;border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:14px}
-  table.ln{width:100%;font-size:14px}
-  table.ln th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:0 0 10px;border-bottom:1px solid var(--line)}
+  .card{padding:22px;margin-bottom:14px}
+  .upload-banner{background:color-mix(in srgb,var(--green) 12%,var(--surface));border-bottom:1px solid var(--ln);padding:14px 16px;display:flex;gap:10px;align-items:center;font:500 13px var(--font-body);color:var(--ink)}
+  table.ln{width:100%;font:500 13.5px var(--font-body)}
+  table.ln th{text-align:left;font:600 9.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.1em;padding:0 0 10px;border-bottom:1px solid var(--ln)}
   table.ln td{padding:14px 0;border-bottom:1px solid var(--ln)}
   table.ln tr:last-child td{border:0}
   .totals{display:flex;justify-content:flex-end;margin-top:16px}
-  .totals table{min-width:280px;font-size:14px}
+  .totals table{min-width:280px;font:500 13.5px var(--font-body)}
   .totals td{padding:5px 0}
-  .totals .big{font-family:var(--font-display);font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-top:10px}
-  .terms-box{background:var(--fill2);border-radius:10px;padding:14px 16px;color:var(--ink);font-size:13.5px;margin-top:8px}
+  .totals .big{font:800 16px var(--font-display);border-top:1px solid var(--ln);padding-top:10px}
+  .terms-box{background:var(--fill2);border-radius:10px;padding:14px 16px;color:var(--ink);font:500 13px var(--font-body);margin-top:8px}
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-  .hist-row{padding:10px 0;border-bottom:1px solid var(--ln);font-size:13.5px}
+  @media (max-width:720px){.grid-2{grid-template-columns:1fr}}
+  .hist-row{padding:10px 0;border-bottom:1px solid var(--ln);font:500 13px var(--font-body)}
   .hist-row:last-child{border:0}
   .hist-row .t{color:var(--muted);display:inline-block;min-width:80px}
   .hist-row .u{color:var(--muted)}
-
-  .btn.primary {
-    background: var(--amber);
-    color: #ffffff;
-    border-color: var(--amber);
-}
-
+  .ctitle{font:800 15px var(--font-display);color:var(--ink);margin-bottom:10px}
 </style>
 
-<div class="crumb"><a href="{{ route('admin.requests-review.index') }}">Quotes</a> / {{ $quote->quote_number }}</div>
-
-<div class="head">
-  <div>
-    <h1 class="q">{{ $quote->quote_number }}
-      <span class="pill p-{{ $quote->status }}">{{ ucfirst($quote->status) }}</span>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap"><a href="{{ route('admin.requests-review.index') }}" style="color:inherit;text-decoration:none">Quotes</a> / {{ $quote->quote_number }}</div>
+    <h1>{{ $quote->quote_number }}
+      <span class="xsd {{ $qTone[$quote->status] ?? 't-mu' }}"><i></i>{{ ucfirst($quote->status) }}</span>
     </h1>
     <div class="sr-ref">
       <a href="#">{{ $quote->serviceRequest?->sr_number }}</a>
       {{ $quote->serviceRequest?->title }}, {{ $quote->client?->name }}@if ($quote->serviceRequest?->site), {{ $quote->serviceRequest->site->name }}@endif
     </div>
     @if ($quote->valid_until)
-      <div class="sub">Valid until {{ $quote->valid_until->format('d M Y') }}</div>
+      <div class="xsub">Valid until {{ $quote->valid_until->format('d M Y') }}</div>
     @endif
   </div>
 
-<div class="actions">
+<div class="xacts">
 
   {{-- SENT / REJECTED / SUPERSEDED → Revise + Resend --}}
   @if ($canChange && in_array($quote->status, ['sent','rejected','superseded']))
     <form method="POST" action="{{ route('admin.quotes.revise', $quote) }}" style="margin:0">
       @csrf
-      <button type="submit" class="btn">Revise</button>
+      <button type="submit" class="xb">Revise</button>
     </form>
-    <button type="button" class="btn" onclick="openSendSheet()">Resend</button>
+    <button type="button" class="xb" onclick="openSendSheet()">Resend</button>
   @endif
 
   {{-- ACCEPTED → Start / View invoice --}}
   @if ($quote->status === 'accepted')
     @if ($srInvoice)
-      <a href="{{ route('admin.invoices.show', $srInvoice) }}" class="btn">
+      <a href="{{ route('admin.invoices.show', $srInvoice) }}" class="xb">
         View invoice {{ $srInvoice->invoice_number }}
       </a>
     @elseif ($canBuildInvoice)
-      <a href="{{ route('admin.invoices.build', $quote->service_request_id) }}" class="btn primary">
+      <a href="{{ route('admin.invoices.build', $quote->service_request_id) }}" class="xb pri">
         Start invoice from this quote
       </a>
     @endif
@@ -98,16 +83,16 @@
   {{-- DRAFT → Edit (builder only) + Send --}}
   @if ($canChange && $quote->status === 'draft')
     @if ($quote->source === 'builder')
-      <a href="{{ route('admin.quotes.edit', $quote) }}" class="btn">Edit</a>
+      <a href="{{ route('admin.quotes.edit', $quote) }}" class="xb">Edit</a>
     @endif
-    <button type="button" class="btn primary"
+    <button type="button" class="xb pri"
             onclick="openSendSheet()">
       Send
     </button>
   @endif
 
   {{-- DOWNLOAD PDF — always visible on every status --}}
-  <a href="{{ route('admin.quotes.pdf', $quote) }}" target="_blank" class="btn">
+  <a href="{{ route('admin.quotes.pdf', $quote) }}" target="_blank" class="xb">
     Download PDF
   </a>
 
@@ -117,8 +102,8 @@
 
 {{-- UPLOADED PDF BANNER --}}
 @if ($quote->source === 'uploaded_pdf' && $quote->pdfAttachment)
-  <div class="card" style="padding:0;overflow:hidden">
-    <div class="upload-banner" style="margin:0;border-radius:0;border:0;border-bottom:1px solid #B9EADD">
+  <div class="xc card" style="padding:0;overflow:hidden">
+    <div class="upload-banner">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       Uploaded document:
       <a href="{{ asset('storage/'.$quote->pdfAttachment->storage_path) }}" target="_blank" style="color:var(--ink);text-decoration:underline;font-weight:700">{{ $quote->pdfAttachment->original_name }}</a>.
@@ -128,17 +113,17 @@
       <table style="min-width:280px;font-size:14px">
         <tr><td style="color:var(--muted);padding:5px 0">Subtotal</td><td style="text-align:right;padding:5px 0">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($quote->subtotal, $quote->currency_code) }}</td></tr>
         <tr><td style="color:var(--muted);padding:5px 0">Tax included</td><td style="text-align:right;padding:5px 0">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($quote->tax_total, $quote->currency_code) }}</td></tr>
-        <tr><td style="font-family:var(--font-display);font-weight:800;border-top:1px solid var(--line);padding:10px 0">Total</td><td style="font-family:var(--font-display);font-weight:800;text-align:right;border-top:1px solid var(--line);padding:10px 0">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($quote->total, $quote->currency_code) }}</td></tr>
+        <tr><td style="font-family:var(--font-display);font-weight:800;border-top:1px solid var(--ln);padding:10px 0">Total</td><td style="font-family:var(--font-display);font-weight:800;text-align:right;border-top:1px solid var(--ln);padding:10px 0">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($quote->total, $quote->currency_code) }}</td></tr>
       </table>
     </div>
     @if ($quote->terms)
-      <div style="padding:0 22px 22px"><div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:8px">Terms</div><div class="terms-box">{{ $quote->terms }}</div></div>
+      <div style="padding:0 22px 22px"><div style="font:600 10.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">Terms</div><div class="terms-box">{{ $quote->terms }}</div></div>
     @endif
   </div>
 
 {{-- BUILDER LINES --}}
 @else
-  <div class="card">
+  <div class="xc card">
     <table class="ln">
       <thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Tax</th><th style="text-align:right">Total</th></tr></thead>
       <tbody>
@@ -170,25 +155,25 @@
       </table>
     </div>
     @if ($quote->terms)
-      <div style="margin-top:18px"><div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:8px">Terms</div><div class="terms-box">{{ $quote->terms }}</div></div>
+      <div style="margin-top:18px"><div style="font:600 10.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px">Terms</div><div class="terms-box">{{ $quote->terms }}</div></div>
     @endif
   </div>
 @endif
 
 <div class="grid-2">
-  <div class="card">
-    <div style="font-family:var(--font-display);font-weight:800;font-size:16px;margin-bottom:10px">Client response</div>
+  <div class="xc card">
+    <div class="ctitle">Client response</div>
     @if ($quote->responded_at)
       <div style="font-size:13.5px">{{ ucfirst($quote->status) }} by {{ $quote->responded_by_name }}, {{ $quote->responded_at->format('d M, H:i') }}</div>
     @else
       <div style="color:var(--muted)">No answer yet.</div>
     @endif
   </div>
-  <div class="card">
-    <div style="font-family:var(--font-display);font-weight:800;font-size:16px;margin-bottom:10px">Versions</div>
+  <div class="xc card">
+    <div class="ctitle">Versions</div>
     <div style="font-size:13.5px">
       <strong>{{ $quote->quote_number }}</strong>
-      <span class="pill p-{{ $quote->status }}">{{ ucfirst($quote->status) }}</span>
+      <span class="xsd {{ $qTone[$quote->status] ?? 't-mu' }}"><i></i>{{ ucfirst($quote->status) }}</span>
       <span style="color:var(--muted)">latest</span>
     </div>
     @if ($quote->previousVersion)
@@ -197,8 +182,8 @@
   </div>
 </div>
 
-<div class="card">
-  <div style="font-family:var(--font-display);font-weight:800;font-size:16px;margin-bottom:10px">History</div>
+<div class="xc card">
+  <div class="ctitle">History</div>
   @forelse ($quote->events as $ev)
     <div class="hist-row">
       <span class="t">{{ $ev->occurred_at->format('d M, H:i') }}</span>
@@ -229,7 +214,7 @@ function openSendSheet() {
     const disabled = (!c.whatsapp_number && !c.email) ? 'disabled' : '';
     const checked = (!disabled && i === 0) ? 'checked' : '';
     return `
-      <label style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #F2F1F6;cursor:pointer">
+      <label style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln);cursor:pointer">
         <input type="checkbox" name="recipients[]" value="${c.name}" ${checked} ${disabled} style="margin-top:3px;accent-color:var(--amber)">
         <div>
           <div style="font-weight:800;font-size:14.5px">${c.name}</div>
@@ -249,7 +234,7 @@ function openSendSheet() {
         <p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Choose who gets it. A new link replaces any link already sent.</p>
         ${rows || '<div style="color:var(--muted)">No contacts on file.</div>'}
         <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;font-weight:700;margin:16px 0 6px">Message</div>
-        <textarea name="message" style="width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13.5px;background:#F8F7FB">${msg}</textarea>
+        <textarea name="message" style="width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13.5px;background:var(--fill2)">${msg}</textarea>
       </form>
     `,
     showCancelButton: true, confirmButtonText: 'Send', cancelButtonText: 'Cancel',
@@ -267,7 +252,7 @@ function openSendSheet() {
   openSendSheet();
 @endif
 </script>
-<style>.swal-btn-primary-blue{background:var(--amber) !important;color:#fff !important}</style>
+<style>.swal-btn-primary-blue{background:var(--btn) !important;color:var(--btntx) !important}</style>
 
 
 

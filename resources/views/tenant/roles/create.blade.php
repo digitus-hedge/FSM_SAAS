@@ -1,36 +1,49 @@
 @extends('layouts.admin')
 @section('title', 'Custom role')
 @section('content')
-    <h1 style="font:700 24px var(--font-display);letter-spacing:-.3px;margin-bottom:6px">Custom role</h1>
-    <p style="color:var(--muted);margin-bottom:24px;font-size:14px">
-        Based on one standard role. You can edit its permissions after creating.
-    </p>
+@include('layouts._page_ui')
+<style>
+  .xform{padding:22px;max-width:560px}
+  .xform .xf{margin-bottom:16px}
+  .xfa{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:18px;margin-top:6px;border-top:1px solid var(--ln)}
+</style>
 
-    <form method="POST" action="{{ route('tenant.roles.store') }}"
-          style="max-width:520px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px">
-        @csrf
+<div class="xph">
+  <div class="xph-t">
+    <h1>Custom role</h1>
+    <div class="xsub">Based on one standard role. You can edit its permissions after creating.</div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('tenant.roles.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+  </div>
+</div>
 
-        <label style="display:block;margin-bottom:16px">
-            <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Name</span>
-            <input type="text" name="name" value="{{ old('name') }}" required
-                   style="width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-size:14px">
-            @error('name') <span style="color:var(--red);font-size:12px;display:block;margin-top:4px">{{ $message }}</span> @enderror
-        </label>
+<form method="POST" action="{{ route('tenant.roles.store') }}" class="xc xform">
+    @csrf
 
-        <label style="display:block;margin-bottom:16px">
-            <span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Based on</span>
-            <select name="based_on" required style="width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-size:14px">
-                <option value="">— choose a standard role —</option>
-                @foreach ($standardRoles as $r)
-                    <option value="{{ $r->code }}" @selected(old('based_on') === $r->code)>{{ $r->name }}</option>
-                @endforeach
-            </select>
-            @error('based_on') <span style="color:var(--red);font-size:12px;display:block;margin-top:4px">{{ $message }}</span> @enderror
-        </label>
+    <div class="xf">
+        <label for="role-name">Name</label>
+        <input type="text" id="role-name" name="name" value="{{ old('name') }}" required class="xin {{ $errors->has('name') ? 'bad' : '' }}">
+        @error('name') <small class="er">{{ $message }}</small> @enderror
+    </div>
 
-        <div style="display:flex;gap:10px;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
-            <button type="submit" style="background:var(--yellow);color:var(--ink);border:0;padding:11px 24px;border-radius:999px;font-weight:600;cursor:pointer">Create role</button>
-            <a href="{{ route('tenant.roles.index') }}" style="color:var(--muted);text-decoration:none;font-weight:600;margin-left:8px">Cancel</a>
-        </div>
-    </form>
+    <div class="xf">
+        <label for="role-based-on">Based on</label>
+        <select id="role-based-on" name="based_on" required class="xin {{ $errors->has('based_on') ? 'bad' : '' }}">
+            <option value="">— choose a standard role —</option>
+            @foreach ($standardRoles as $r)
+                <option value="{{ $r->code }}" @selected(old('based_on') === $r->code)>{{ $r->name }}</option>
+            @endforeach
+        </select>
+        @error('based_on') <small class="er">{{ $message }}</small> @enderror
+    </div>
+
+    <div class="xfa">
+        <a href="{{ route('tenant.roles.index') }}" class="xb">Cancel</a>
+        <button type="submit" class="xb pri">Create role</button>
+    </div>
+</form>
 @endsection

@@ -9,154 +9,88 @@
 @section('hide_layout_errors', true)
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .crumb{font-size:13px;color:var(--muted);margin-bottom:12px}
-  .crumb a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-  .crumb a:hover{color:var(--amber)}
-
-  .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-  .page-head h1{font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink)}
-  .meta-row{display:flex;gap:8px;align-items:center;margin-top:12px;margin-bottom:24px}
-  .code-pill{display:inline-block;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--amber);background:var(--yellow-soft);padding:5px 11px;border-radius:7px}
-  .status{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px}
-  .status-ok{background:var(--green-soft);color:var(--green)}
-  .status-off{background:var(--soft);color:var(--muted)}
-
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:all .12s}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--ln)}
-  .btn-ghost:hover{border-color:#0F0F17}
-  .btn-danger-out{background:var(--surface);color:var(--red);border-color:var(--ln)}
-  .btn-danger-out:hover{background:var(--red-soft);border-color:#C7372F}
-
-  /* Tabs */
-  .tabs{display:flex;gap:32px;border-bottom:1px solid var(--ln);margin-bottom:24px}
-  .tab-btn{background:none;border:0;padding:14px 0 16px;font-family:var(--font-display);font-size:16px;font-weight:600;color:var(--muted);cursor:pointer;position:relative;transition:color .12s}
-  .tab-btn:hover{color:var(--ink)}
-  .tab-btn.active{color:var(--ink)}
-  .tab-btn.active::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--amber);border-radius:2px}
-  .tab-count{font-size:12.5px;color:var(--subtle);font-weight:400;margin-left:4px}
-
+  .xb.dng{color:var(--red)}
+  .xb.dng:hover{background:color-mix(in srgb,var(--red) 8%,var(--surface))}
+  .xpill{display:inline-block;font:600 11.5px var(--font-body);color:var(--ink);background:var(--field);padding:3px 9px;border-radius:7px}
+  .xtabs{display:inline-flex;margin-bottom:16px}
+  .xtabs button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,20,40,.08)}
+  .xtabs .tab-count{font-weight:500;color:var(--subtle);margin-left:4px}
   .tabpane{display:none}
   .tabpane.active{display:block}
 
-  .card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;padding:24px;margin-bottom:16px}
+  .xform{padding:22px;max-width:760px}
+  .xf+.xf{margin-top:14px}
+  .xr2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .xr2 .xf+.xf{margin-top:0}
+  @media (max-width:640px){.xr2{grid-template-columns:1fr}}
+  textarea.xin{height:auto;min-height:88px;padding:10px 12px;resize:vertical}
+  .xfa{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:18px;margin-top:22px;border-top:1px solid var(--ln)}
 
-  .fld{margin-bottom:20px;display:flex;flex-direction:column}
-  .fld:last-child{margin-bottom:0}
-  .fld label{font-weight:600;font-size:14px;margin-bottom:8px;color:var(--ink)}
-  .req{color:var(--red)}
-  .inp,.sel,.txt{width:100%;font-family:var(--font-body);font-size:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;box-sizing:border-box}
-  .inp:focus,.sel:focus,.txt:focus{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 15%, transparent)}
-  .inp.err,.txt.err{border-color:#C7372F;background:var(--red-soft)}
-  .txt{min-height:88px;resize:vertical;font-family:inherit}
-  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
-  .errtxt{font-size:12.5px;color:var(--red);margin-top:6px;font-weight:600}
-
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  @media (max-width:720px){.two{grid-template-columns:1fr}}
-
-  .switch-row{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--fill2);border:1px solid var(--ln);border-radius:10px;cursor:pointer;margin-bottom:10px}
-  .switch-row input[type=checkbox]{appearance:none;width:18px;height:18px;border:1.5px solid var(--ln);border-radius:5px;cursor:pointer;position:relative;flex-shrink:0;margin-top:1px;background:var(--surface)}
-  .switch-row input:checked{background:var(--amber);border-color:var(--amber)}
-  .switch-row input:checked::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .switch-row .st{font-size:13.5px;font-weight:600;color:var(--ink)}
-  .switch-row .sd{font-size:12.5px;color:var(--muted);margin-top:2px}
-
-  .formact{display:flex;gap:10px;justify-content:flex-end;padding-top:20px;margin-top:8px;border-top:1px solid var(--ln)}
-
-  /* List rows (contacts/sites/users) */
-  .section-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:16px;flex-wrap:wrap}
-  .section-head h3{font-family:var(--font-display);font-size:17px;font-weight:700;margin:0;color:var(--ink)}
-  .section-head p{font-size:12.5px;color:var(--muted);margin:4px 0 0}
-
-  .list-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;background:var(--surface)}
-  .list-row.primary{border-color:var(--amber);background:color-mix(in srgb, var(--amber) 6%, white)}
-  .list-ini{width:36px;height:36px;border-radius:9px;background:var(--yellow-soft);color:var(--amber);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .list-main{flex:1;min-width:0}
-  .list-ttl{font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:8px}
-  .list-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
-  .list-badge{font-size:9px;font-weight:800;background:var(--amber);color:#fff;padding:2px 7px;border-radius:4px;letter-spacing:.04em}
-  .list-acts{display:flex;gap:14px}
-  .list-acts button,.list-acts a{background:0;border:0;padding:0;cursor:pointer;font-size:12.5px;font-weight:700;font-family:inherit;text-decoration:none}
-  .act-edit{color:var(--ink)}
-  .act-edit:hover{color:var(--amber)}
-  .act-del{color:var(--red)}
-
-  .empty-list{padding:48px 20px;text-align:center;color:var(--muted);font-size:13.5px;border:1px dashed var(--ln);border-radius:10px}
-  .empty-list strong{color:var(--ink)}
+  .xbarr{display:flex;justify-content:flex-end;padding:12px 14px;border-bottom:1px solid var(--ln)}
+  .xtbl tbody tr.clickable{cursor:pointer}
+  .xtbl .mu{color:var(--muted)}
+  .xtbl td{white-space:nowrap}
+  .xempty h4{font:700 14px var(--font-display);color:var(--ink);margin:0 0 4px}
+  .chip-sm{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .chip-ok-sm{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green)}
+  .chip-off-sm{background:color-mix(in srgb,var(--red) 10%,var(--surface));color:var(--red)}
+  .xmini{height:28px;padding:0 10px;font-size:12px}
 
   .swal-form{display:flex;flex-direction:column;gap:12px;text-align:left}
   .swal-form label{font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:4px;display:block}
   .swal-form input[type="text"],.swal-form input[type="email"]{font-family:var(--font-body);font-size:14px;padding:10px 13px;border-radius:9px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);width:100%;outline:none;box-sizing:border-box}
-  .swal-form input:focus{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 15%, transparent)}
+  .swal-form input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 15%, transparent)}
   .swal-form .check-row{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 0}
 </style>
 
-
-
-<style>
-  /* Add these to the existing <style> block */
-  .btn-mini{padding:6px 12px;font-size:12.5px;font-weight:700;border-radius:8px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);cursor:pointer;font-family:var(--font-body);white-space:nowrap}
-  .btn-mini:hover{border-color:#0F0F17}
-  .btn-mini-danger{padding:6px 12px;font-size:12.5px;font-weight:700;border-radius:8px;border:1px solid var(--ln);background:var(--surface);color:var(--red);cursor:pointer;font-family:var(--font-body);white-space:nowrap}
-  .btn-mini-danger:hover{background:var(--red-soft)}
-  .chip-sm{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:4px}
-  .chip-ok-sm{background:var(--green-soft);color:var(--green)}
-  .chip-warn{background:var(--pop-amb-b);color:var(--pop-amb)}
-
-  .tab-table{width:100%;border-collapse:collapse;min-width:800px;font-size:14px}
-  .tab-table thead th{text-align:left;padding:14px 20px;font-weight:600;font-size:13px;color:var(--muted);border-bottom:1px solid var(--ln);background:var(--fill2)}
-  .tab-table tbody td{padding:16px 20px;border-bottom:1px solid var(--ln);color:var(--ink);vertical-align:middle}
-  .tab-table tbody tr:last-child td{border-bottom:0}
-  .tab-table tbody tr.clickable{cursor:pointer}
-  .tab-table tbody tr.clickable:hover{background:var(--fill2)}
-  .table-head-bar{display:flex;justify-content:flex-end;padding:16px 20px;border-bottom:1px solid var(--ln);background:var(--surface)}
-</style>
-
-<div class="crumb">
-  <a href="{{ route('admin.clients.index') }}">Clients</a> / {{ $mode === 'create' ? 'New client' : $client->name }}
-</div>
-
-<div class="page-head">
-  <div style="flex:1">
+<div class="xph">
+  <div class="xph-t">
     <h1>{{ $mode === 'create' ? 'New client' : $client->name }}</h1>
     @if ($mode === 'edit')
-      <div class="meta-row">
-        <span class="code-pill">{{ $client->client_code }}</span>
+      <div class="xsub" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="xpill">{{ $client->client_code }}</span>
         @if ($client->is_active)
-          <span class="status status-ok">Active</span>
+          <span class="xsd t-ok"><i></i>Active</span>
         @else
-          <span class="status status-off">Inactive</span>
+          <span class="xsd t-mu"><i></i>Inactive</span>
         @endif
       </div>
+    @else
+      <div class="xsub"><a href="{{ route('admin.clients.index') }}" style="color:inherit">Clients</a> / New client</div>
     @endif
   </div>
-  @if ($mode === 'edit')
-    @if ($client->is_active)
-      <form method="POST" action="{{ route('admin.clients.suspend', $client) }}"
-            class="needs-confirm" style="margin:0"
-            data-confirm-title="Deactivate {{ $client->name }}?"
-            data-confirm-text="They will stop appearing in new service requests."
-            data-confirm-ok="Yes, deactivate" data-confirm-ok-color="red">
-        @csrf
-        <button class="btn btn-danger-out" type="submit">Deactivate</button>
-      </form>
-    @else
-      <form method="POST" action="{{ route('admin.clients.reactivate', $client) }}"
-            class="needs-confirm" style="margin:0"
-            data-confirm-title="Reactivate {{ $client->name }}?"
-            data-confirm-ok="Yes, reactivate" data-confirm-ok-color="green">
-        @csrf
-        <button class="btn btn-ghost" type="submit">Reactivate</button>
-      </form>
+  <div class="xacts">
+    <a href="{{ route('admin.clients.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+    @if ($mode === 'edit')
+      @if ($client->is_active)
+        <form method="POST" action="{{ route('admin.clients.suspend', $client) }}"
+              class="needs-confirm" style="margin:0"
+              data-confirm-title="Deactivate {{ $client->name }}?"
+              data-confirm-text="They will stop appearing in new service requests."
+              data-confirm-ok="Yes, deactivate" data-confirm-ok-color="red">
+          @csrf
+          <button class="xb dng" type="submit">Deactivate</button>
+        </form>
+      @else
+        <form method="POST" action="{{ route('admin.clients.reactivate', $client) }}"
+              class="needs-confirm" style="margin:0"
+              data-confirm-title="Reactivate {{ $client->name }}?"
+              data-confirm-ok="Yes, reactivate" data-confirm-ok-color="green">
+          @csrf
+          <button class="xb" type="submit">Reactivate</button>
+        </form>
+      @endif
     @endif
-  @endif
+  </div>
 </div>
 
 @if ($mode === 'edit')
-  <div class="tabs">
+  <div class="xtabs">
     <button type="button" class="tab-btn active" data-tab="details">Details</button>
     <button type="button" class="tab-btn" data-tab="contacts">
       Contacts <span class="tab-count">({{ $client->contacts->count() }})</span>
@@ -164,7 +98,6 @@
     <button type="button" class="tab-btn" data-tab="sites">
       Sites <span class="tab-count">({{ $client->sites_count ?? $client->sites->count() }})</span>
     </button>
-    <!-- <button type="button" class="tab-btn" data-tab="users">Client users</button> -->
   </div>
 @endif
 
@@ -172,110 +105,82 @@
 <div class="tabpane active" id="pane-details">
   <form method="POST"
         action="{{ $mode === 'create' ? route('admin.clients.store') : route('admin.clients.update', $client) }}"
-        novalidate>
+        novalidate class="xc xform">
     @csrf
     @if ($mode === 'edit') @method('PUT') @endif
 
-    <div class="card">
+    <div class="xf">
+      <label for="name">Name <span style="color:var(--red)">*</span></label>
+      <input id="name" name="name" value="{{ old('name', $client->name) }}" maxlength="180" required
+             class="xin @error('name') bad @enderror">
+      @error('name')<small class="er">{{ $message }}</small>@enderror
+    </div>
 
-      <div class="fld">
-        <label for="name">Name <span class="req">*</span></label>
-        <input id="name" name="name" value="{{ old('name', $client->name) }}" maxlength="180" required
-               class="inp @error('name') err @enderror">
-        @error('name')<div class="errtxt">{{ $message }}</div>@enderror
+    <div class="xf">
+      <label for="contact_person">Contact person</label>
+      <input id="contact_person" name="contact_person" value="{{ old('contact_person', $client->contact_person) }}"
+             maxlength="150" class="xin @error('contact_person') bad @enderror">
+      @error('contact_person')<small class="er">{{ $message }}</small>@enderror
+    </div>
+
+    <div class="xr2">
+      <div class="xf">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ old('email', $client->email) }}"
+               maxlength="190" class="xin @error('email') bad @enderror">
+        @error('email')<small class="er">{{ $message }}</small>@enderror
       </div>
-
-      <div class="fld">
-        <label for="contact_person">Contact person</label>
-          <input id="contact_person" name="contact_person" value="{{ old('contact_person', $client->contact_person) }}"
-                maxlength="150" class="inp @error('contact_person') err @enderror">
-          @error('contact_person')<div class="errtxt">{{ $message }}</div>@enderror
+      <div class="xf">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" name="phone" value="{{ old('phone', $client->phone) }}"
+               maxlength="40" inputmode="tel" pattern="[0-9+\-\s()]*"
+               class="xin @error('phone') bad @enderror"
+               oninput="this.value = this.value.replace(/[^0-9+\-\s()]/g, '')">
+        @error('phone')<small class="er">{{ $message }}</small>@enderror
       </div>
+    </div>
 
-      <div class="two">
-        <div class="fld">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" value="{{ old('email', $client->email) }}"
-                 maxlength="190" class="inp @error('email') err @enderror">
-          @error('email')<div class="errtxt">{{ $message }}</div>@enderror
-        </div>
-        <div class="fld">
-  <label for="phone">Phone</label>
-  <input type="tel" id="phone" name="phone" value="{{ old('phone', $client->phone) }}"
-         maxlength="40" inputmode="tel" pattern="[0-9+\-\s()]*"
-         class="inp @error('phone') err @enderror"
-         oninput="this.value = this.value.replace(/[^0-9+\-\s()]/g, '')">
-  @error('phone')<div class="errtxt">{{ $message }}</div>@enderror
-</div>
+    <div class="xr2">
+      <div class="xf">
+        <label for="tax_id">Tax ID (GSTIN / VAT)</label>
+        <input id="tax_id" name="tax_id" value="{{ old('tax_id', $client->tax_id) }}"
+               maxlength="60" class="xin @error('tax_id') bad @enderror">
+        @error('tax_id')<small class="er">{{ $message }}</small>@enderror
       </div>
-
-      <div class="two">
-        <div class="fld">
-          <label for="tax_id">Tax ID (GSTIN / VAT)</label>
-          <input id="tax_id" name="tax_id" value="{{ old('tax_id', $client->tax_id) }}"
-       maxlength="60" class="inp @error('tax_id') err @enderror">
-@error('tax_id')<div class="errtxt">{{ $message }}</div>@enderror
-        </div>
-        <div class="fld">
-          <label for="payment_terms_days">Payment terms (days) <span class="req">*</span></label>
-          <input type="number" id="payment_terms_days" name="payment_terms_days" min="0" max="365" required
-                 value="{{ old('payment_terms_days', $client->payment_terms_days ?? 30) }}"
-                 class="inp @error('payment_terms_days') err @enderror">
-        </div>
+      <div class="xf">
+        <label for="payment_terms_days">Payment terms (days) <span style="color:var(--red)">*</span></label>
+        <input type="number" id="payment_terms_days" name="payment_terms_days" min="0" max="365" required
+               value="{{ old('payment_terms_days', $client->payment_terms_days ?? 30) }}"
+               class="xin @error('payment_terms_days') bad @enderror">
       </div>
+    </div>
 
-      <div class="fld">
-        <label for="billing_address">Billing address</label>
-        <textarea id="billing_address" name="billing_address" rows="3" maxlength="1000"
-          class="txt @error('billing_address') err @enderror">{{ old('billing_address', $client->billing_address) }}</textarea>
-@error('billing_address')<div class="errtxt">{{ $message }}</div>@enderror
-      </div>
+    <div class="xf" style="margin-top:14px">
+      <label for="billing_address">Billing address</label>
+      <textarea id="billing_address" name="billing_address" rows="3" maxlength="1000"
+        class="xin @error('billing_address') bad @enderror">{{ old('billing_address', $client->billing_address) }}</textarea>
+      @error('billing_address')<small class="er">{{ $message }}</small>@enderror
+    </div>
 
-      <div class="fld">
-        <label for="notes">Internal notes</label>
-       <textarea id="notes" name="notes" rows="3" maxlength="2000"
-          class="txt @error('notes') err @enderror">{{ old('notes', $client->notes) }}</textarea>
-@error('notes')<div class="errtxt">{{ $message }}</div>@else
-  <div class="hint">Visible only to your team.</div>
-@enderror
-      </div>
+    <div class="xf" style="margin-top:14px">
+      <label for="notes">Internal notes</label>
+      <textarea id="notes" name="notes" rows="3" maxlength="2000"
+        class="xin @error('notes') bad @enderror">{{ old('notes', $client->notes) }}</textarea>
+      @error('notes')<small class="er">{{ $message }}</small>@else
+        <small>Visible only to your team.</small>
+      @enderror
+    </div>
 
-      <!-- <label class="switch-row" for="asset_visibility_enabled">
-        <input type="hidden" name="asset_visibility_enabled" value="0">
-        <input type="checkbox" name="asset_visibility_enabled" id="asset_visibility_enabled" value="1"
-               @checked(old('asset_visibility_enabled', $client->asset_visibility_enabled))>
-        <div>
-          <div class="st">Allow this client to view their assets in the portal</div>
-          <div class="sd">When enabled, client-portal users see the equipment list for this client.</div>
-        </div>
-      </label> -->
-
-      <!-- <label class="switch-row" for="is_active">
-        <input type="hidden" name="is_active" value="0">
-        <input type="checkbox" name="is_active" id="is_active" value="1"
-               @checked(old('is_active', $client->exists ? $client->is_active : true))>
-        <div>
-          <div class="st">Active</div>
-          <div class="sd">Inactive clients are hidden from the service-request dropdown.</div>
-        </div>
-      </label> -->
-
-      <div class="formact">
-        <a href="{{ route('admin.clients.index') }}" class="btn btn-ghost">Cancel</a>
-        <button type="submit" class="btn btn-primary">
-          {{ $mode === 'create' ? 'Create client' : 'Save changes' }}
-        </button>
-      </div>
+    <div class="xfa">
+      <a href="{{ route('admin.clients.index') }}" class="xb">Cancel</a>
+      <button type="submit" class="xb pri">
+        {{ $mode === 'create' ? 'Create client' : 'Save changes' }}
+      </button>
     </div>
   </form>
 </div>
 
 @if ($mode === 'edit')
-{{-- ========== CONTACTS TAB ========== --}}
-
-
-
-
 {{-- ========== CONTACTS TAB ========== --}}
 <div class="tabpane" id="pane-contacts">
 
@@ -288,21 +193,17 @@
   @endphp
 
   @if ($client->contacts->count() && $reachableCount === 0)
-    <div style="display:flex;align-items:flex-start;gap:10px;padding:14px 18px;background:#FFF7E6;border:1px solid #F5D6A3;border-radius:12px;margin-bottom:16px;font-size:13.5px;color:#8A5A00">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
+    <div class="xnote t-amb">
       <div><strong>No contact can receive messages for this client.</strong> Add a contact with an email or a WhatsApp number.</div>
     </div>
   @endif
 
-  <div class="card" style="padding:0">
-    <div class="table-head-bar">
-      <button type="button" class="btn btn-primary" onclick="openContactModal()">+ Add contact</button>
+  <div class="xc">
+    <div class="xbarr">
+      <button type="button" class="xb pri" onclick="openContactModal()">+ Add contact</button>
     </div>
-    <div class="tblwrap">
-      <table class="tab-table">
+    <div class="xc-t">
+      <table class="xtbl">
         <thead>
           <tr>
             <th>Name</th>
@@ -312,77 +213,72 @@
             <th>Sites</th>
             <th>Primary</th>
             <th>Status</th>
-            <th style="text-align:right">Actions</th>
+            <th class="r">Actions</th>
           </tr>
         </thead>
         <tbody>
           @forelse ($client->contacts as $contact)
             @php
-            $isActive  = $contact->is_active ?? true;
-    $hasOptOut = $contact->whatsapp_opt_out_at ?? false;
-    $hasConsent= !$hasOptOut && ($contact->whatsapp_opt_in_at ?? false);
+              $isActive  = $contact->is_active ?? true;
+              $hasOptOut = $contact->whatsapp_opt_out_at ?? false;
+              $hasConsent= !$hasOptOut && ($contact->whatsapp_opt_in_at ?? false);
             @endphp
             <tr style="{{ $isActive ? '' : 'opacity:.6' }}">
-              <td style="font-weight:700">{{ $contact->name }}</td>
-              <td style="color:#5F5D6E">{{ $contact->email ?? '' }}</td>
-              <td style="color:#5F5D6E">{{ $contact->phone ?? '' }}</td>
-              <td style="color:#5F5D6E">
+              <td class="b">{{ $contact->name }}</td>
+              <td class="mu">{{ $contact->email ?? '' }}</td>
+              <td class="mu">{{ $contact->phone ?? '' }}</td>
+              <td class="mu">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <span>{{ $contact->whatsapp_number ?? '' }}</span>
                   @if ($hasOptOut)
-  <span class="chip-sm" style="background:#FDE8E8;color:#B33636">
-    Opted out on {{ \Carbon\Carbon::parse($contact->whatsapp_opt_out_at)->format('j M Y') }}
-  </span>
-@elseif ($hasConsent)
-  <span class="chip-sm chip-ok-sm">
-    Agreed on {{ \Carbon\Carbon::parse($contact->whatsapp_opt_in_at)->format('j M Y') }}
-  </span>
-@endif
+                    <span class="chip-sm chip-off-sm">
+                      Opted out on {{ \Carbon\Carbon::parse($contact->whatsapp_opt_out_at)->format('j M Y') }}
+                    </span>
+                  @elseif ($hasConsent)
+                    <span class="chip-sm chip-ok-sm">
+                      Agreed on {{ \Carbon\Carbon::parse($contact->whatsapp_opt_in_at)->format('j M Y') }}
+                    </span>
+                  @endif
                 </div>
               </td>
-              <td style="color:#5F5D6E">
+              <td class="mu">
                 {{ ($contact->site_access_mode ?? 'all') === 'all'
                    ? 'All sites'
                    : (($contact->sites_count ?? ($contact->sites?->count() ?? 0)).' sites') }}
               </td>
-             {{-- Primary column — just the pill, no button --}}
-<td>
-  @if ($contact->is_primary)
-    <span class="code-pill">Primary</span>
-  @endif
-</td>
+              <td>
+                @if ($contact->is_primary)
+                  <span class="xpill">Primary</span>
+                @endif
+              </td>
+              <td>
+                @if ($isActive)
+                  <span class="xsd t-ok"><i></i>Active</span>
+                @else
+                  <span class="xsd t-mu"><i></i>Inactive</span>
+                @endif
+              </td>
+              <td>
+                <div class="xrow">
+                  <button type="button" class="xb xmini" onclick='openContactModal(@json($contact))'>Edit</button>
 
-{{-- Status column (unchanged) --}}
-<td>
-  @if ($isActive)
-    <span class="status status-ok">Active</span>
-  @else
-    <span class="status status-off">Inactive</span>
-  @endif
-</td>
+                  @if (!$contact->is_primary && $isActive)
+                    <button type="button" class="xb xmini"
+                      onclick='makePrimary({{ $contact->id }}, @json($contact->name))'>Make primary</button>
+                  @endif
 
-{{-- Actions — Edit | Make primary (if not primary) | Deactivate/Reactivate --}}
-<td>
-  <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap">
-    <button type="button" class="btn-mini" onclick='openContactModal(@json($contact))'>Edit</button>
-
-    @if (!$contact->is_primary && $isActive)
-      <button type="button" class="btn-mini"
-        onclick='makePrimary({{ $contact->id }}, @json($contact->name))'>Make primary</button>
-    @endif
-
-    @if ($isActive)
-      <button type="button" class="btn-mini-danger"
-              onclick='setContactActive({{ $contact->id }}, false, @json($contact->name))'>Deactivate</button>
-    @else
-      <button type="button" class="btn-mini"
-              onclick='setContactActive({{ $contact->id }}, true, @json($contact->name))'>Reactivate</button>
-    @endif
-  </div>
-</td>
+                  @if ($isActive)
+                    <button type="button" class="xb xmini dng"
+                            onclick='setContactActive({{ $contact->id }}, false, @json($contact->name))'>Deactivate</button>
+                  @else
+                    <button type="button" class="xb xmini"
+                            onclick='setContactActive({{ $contact->id }}, true, @json($contact->name))'>Reactivate</button>
+                  @endif
+                </div>
+              </td>
             </tr>
           @empty
-            <tr><td colspan="8" class="empty"><h4>No contacts yet</h4><p>Click + Add contact above.</p></td></tr>
+            <tr><td colspan="8" class="xempty"><h4>No contacts yet</h4><p>Click + Add contact above.</p></td></tr>
           @endforelse
         </tbody>
       </table>
@@ -394,57 +290,43 @@
 
 {{-- ========== SITES TAB ========== --}}
 <div class="tabpane" id="pane-sites">
-  <div class="card" style="padding:0">
-    <div class="table-head-bar">
-      <a href="{{ route('admin.sites.create', ['client_id' => $client->id, 'return_to' => 'client']) }}" class="btn btn-primary">+ Add site</a>
+  <div class="xc">
+    <div class="xbarr">
+      <a href="{{ route('admin.sites.create', ['client_id' => $client->id, 'return_to' => 'client']) }}" class="xb pri">+ Add site</a>
     </div>
-    <div class="tblwrap">
-      <table class="tab-table">
+    <div class="xc-t">
+      <table class="xtbl">
         <thead>
           <tr><th>Code</th><th>Name</th><th>Location</th><th>Status</th></tr>
         </thead>
         <tbody>
           @forelse ($client->sites as $site)
           <tr class="clickable" onclick="window.location='{{ route('admin.sites.edit', [$site, 'return_to' => 'client']) }}'">
-            <td><span class="code-pill">{{ $site->site_code ?? 'ST-'.str_pad($site->id, 4, '0', STR_PAD_LEFT) }}</span></td>
-            <td style="font-weight:700">{{ $site->name }}</td>
+            <td><span class="xpill">{{ $site->site_code ?? 'ST-'.str_pad($site->id, 4, '0', STR_PAD_LEFT) }}</span></td>
+            <td class="b">{{ $site->name }}</td>
             <td>
               @if ($site->gps_lat && $site->gps_lng)
-                <span class="status status-ok">Saved</span>
+                <span class="xsd t-ok"><i></i>Saved</span>
               @else
-                <span class="status chip-warn">Not set</span>
+                <span class="xsd t-amb"><i></i>Not set</span>
               @endif
             </td>
             <td>
               @if ($site->is_active ?? true)
-                <span class="status status-ok">Active</span>
+                <span class="xsd t-ok"><i></i>Active</span>
               @else
-                <span class="status status-off">Inactive</span>
+                <span class="xsd t-mu"><i></i>Inactive</span>
               @endif
             </td>
           </tr>
           @empty
-          <tr><td colspan="4" class="empty"><h4>No sites yet</h4><p>Click + Add site above.</p></td></tr>
+          <tr><td colspan="4" class="xempty"><h4>No sites yet</h4><p>Click + Add site above.</p></td></tr>
           @endforelse
         </tbody>
       </table>
     </div>
   </div>
 </div>
-
-{{-- ========== CLIENT USERS TAB ========== --}}
-<!-- <div class="tabpane" id="pane-users">
-  <div class="card">
-    <div class="section-head">
-      <div>
-        <h3>Client users</h3>
-        <p>People at {{ $client->name }} with portal access.</p>
-      </div>
-      <button type="button" class="btn btn-primary" disabled style="opacity:.5;cursor:not-allowed">+ Invite user</button>
-    </div>
-    <div class="empty-list">Client-portal users will appear here once the portal module is enabled.</div>
-  </div>
-</div> -->
 @endif
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>

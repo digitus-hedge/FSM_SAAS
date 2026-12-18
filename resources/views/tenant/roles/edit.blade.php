@@ -1,74 +1,72 @@
 @extends('layouts.admin')
 @section('title', $role->name . ' — permissions')
 @section('content')
+@include('layouts._page_ui')
 <style>
-.rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:4px}
-.rhead h1{font:700 26px var(--font-display);letter-spacing:-.4px;margin:0}
-.rhead .meta{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.rcode{color:var(--muted);font-size:12px;font-family:'JetBrains Mono',Consolas,monospace;background:var(--soft);padding:4px 10px;border-radius:6px}
-.badge-std{display:inline-flex;align-items:center;gap:5px;background:var(--yellow-soft);color:var(--amber);font-weight:600;font-size:11px;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
-.summary-chip{background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+.rmeta{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.rcode{color:var(--muted);font:500 12px Consolas,monospace;background:var(--field);padding:4px 10px;border-radius:6px}
+.summary-chip{background:var(--surface);border:1px solid var(--ln);padding:5px 14px;border-radius:999px;font:500 12.5px var(--font-body);color:var(--muted)}
 .summary-chip b{color:var(--ink);font-weight:700}
-.banner{background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:12px;margin:16px 0 20px;font-size:13px}
-.module{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
-.module summary{display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;list-style:none;user-select:none}
+.module{margin-bottom:14px;overflow:hidden}
+.module summary{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;user-select:none}
 .module summary::-webkit-details-marker{display:none}
-.module summary:hover{background:var(--soft)}
+.module summary:hover{background:var(--fill2)}
 .chev{width:14px;height:14px;color:var(--muted);transition:transform .18s ease}
 .module[open] > summary .chev{transform:rotate(90deg)}
-.mod-title{font:700 15px var(--font-display);flex:1}
-.mod-count{color:var(--muted);font-size:12px}.mod-count b{color:var(--ink);font-weight:700}
-.perms{border-top:1px solid var(--line)}
-.perm{display:grid;grid-template-columns:1fr auto;gap:16px;padding:14px 20px;border-top:1px solid var(--line);align-items:center}
+.mod-title{font:700 14px var(--font-display);color:var(--ink);flex:1}
+.mod-count{color:var(--muted);font:500 12px var(--font-body)}.mod-count b{color:var(--ink);font-weight:700}
+.perms{border-top:1px solid var(--ln)}
+.perm{display:grid;grid-template-columns:1fr auto;gap:16px;padding:13px 18px;border-top:1px solid var(--ln);align-items:center}
 .perm:first-child{border-top:none}
-.perm.changed{background:var(--yellow-soft)}
-.perm-key{font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
-.changed-dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px color-mix(in srgb, var(--yellow) 25%, transparent)}
-.perm-desc{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.45}
+.perm.changed{background:color-mix(in srgb,var(--amber) 10%,var(--surface))}
+.perm-key{font:600 12px Consolas,monospace;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.changed-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px color-mix(in srgb, var(--amber) 25%, transparent)}
+.perm-desc{color:var(--muted);font:500 12.5px/1.45 var(--font-body);margin-top:3px}
 .scope-tip{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--subtle);font-size:11px;margin-top:4px;cursor:help}
 .scope-tip svg{width:11px;height:11px}
 .scope-tip:hover{color:var(--muted)}
-.scope-tip .bubble{display:none;position:absolute;bottom:calc(100% + 4px);left:0;background:var(--ink);color:#FBFAF6;padding:7px 10px;border-radius:7px;font-size:11.5px;line-height:1.4;max-width:320px;width:max-content;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.12);font-family:var(--font-body)}
+.scope-tip .bubble{display:none;position:absolute;bottom:calc(100% + 4px);left:0;background:var(--ink);color:var(--surface);padding:7px 10px;border-radius:7px;font-size:11.5px;line-height:1.4;max-width:320px;width:max-content;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.12);font-family:var(--font-body)}
 .scope-tip:hover .bubble{display:block}
-.levels{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:999px}
+.levels{display:flex;gap:4px;background:var(--field);padding:3px;border-radius:999px}
 .level{padding:5px 11px;font-size:11.5px;font-weight:600;border:0;background:transparent;color:var(--muted);border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .12s}
 .level:hover:not(.active):not(.disabled){background:var(--surface);color:var(--ink)}
-.level.active{background:var(--ink);color:#FBFAF6}
-.level.active[data-lvl="none"]{background:var(--line);color:var(--muted)}
-.level.active[data-lvl="view_only"],.level.active[data-lvl="view_own"]{background:#2B5A8C;color:#fff}
-.level.active[data-lvl="edit_own"]{background:#8A5A00;color:#fff}
-.level.active[data-lvl="record_level"]{background:#CC6B2E;color:#fff}
-.level.active[data-lvl="full"]{background:#00866F;color:#fff}
-.level.active[data-lvl="grantable"]{background:var(--yellow);color:var(--ink)}
+.level.active{background:var(--ink);color:var(--surface)}
+.level.active[data-lvl="none"]{background:var(--ln);color:var(--muted)}
+.level.active[data-lvl="view_only"],.level.active[data-lvl="view_own"]{background:var(--muted);color:var(--surface)}
+.level.active[data-lvl="edit_own"],.level.active[data-lvl="record_level"]{background:var(--amber);color:var(--surface)}
+.level.active[data-lvl="full"]{background:var(--green);color:var(--surface)}
+.level.active[data-lvl="grantable"]{background:var(--btn);color:var(--btntx)}
 .level.disabled{color:var(--subtle);cursor:not-allowed;text-decoration:line-through;opacity:.5}
 #role-form{padding-bottom:80px}
-.savebar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:14px 20px;margin:0 -44px -48px;padding:16px 44px calc(16px + env(safe-area-inset-bottom, 0px));box-shadow:0 -4px 16px rgba(0,0,0,.04);display:flex;align-items:center;gap:12px;flex-wrap:wrap;z-index:5}
-.savebar .changes{color:var(--muted);font-size:13px;flex:1}
+.savebar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--ln);margin:0 -44px -48px;padding:14px 44px calc(14px + env(safe-area-inset-bottom, 0px));box-shadow:0 -4px 16px rgba(0,0,0,.04);display:flex;align-items:center;gap:8px;flex-wrap:wrap;z-index:5}
+.savebar .changes{color:var(--muted);font:500 13px var(--font-body);flex:1}
 .savebar .changes b{color:var(--ink);font-weight:700}
-.btn-y{background:var(--yellow);color:var(--ink);font-weight:700;font-size:13.5px;padding:11px 24px;border-radius:999px;border:0;cursor:pointer}
-.btn-y:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:13px;padding:10px 18px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn-ghost:hover{background:var(--soft)}
 @media (max-width:600px){.perm{grid-template-columns:1fr}.levels{overflow-x:auto}}
 </style>
 
-<div class="rhead">
-    <div>
+<div class="xph">
+    <div class="xph-t">
         <h1>{{ $role->name }}</h1>
-        <div class="meta">
+        <div class="rmeta">
             <span class="rcode">{{ $role->code }}</span>
             @if ($role->is_standard)
-                <span class="badge-std">● Standard role</span>
+                <span class="xsd t-amb"><i></i>Standard role</span>
             @else
-                <span class="badge-std" style="background:var(--soft);color:var(--muted)">● Custom · based on {{ $role->based_on_code }}</span>
+                <span class="xsd t-mu"><i></i>Custom · based on {{ $role->based_on_code }}</span>
             @endif
             <span class="summary-chip" id="summary-chip">—</span>
         </div>
     </div>
+    <div class="xacts">
+        <a href="{{ route('tenant.roles.index') }}" class="xb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Back</span>
+        </a>
+    </div>
 </div>
 
-<div class="banner">
-    <b>{{ $affectedUsers }}</b> user{{ $affectedUsers === 1 ? '' : 's' }} will be affected by changes to this role.
+<div class="xnote" style="--tc:var(--acc)">
+    <span><b>{{ $affectedUsers }}</b> user{{ $affectedUsers === 1 ? '' : 's' }} will be affected by changes to this role.</span>
 </div>
 
 <form method="POST" action="{{ route('tenant.roles.update', $role) }}" id="role-form">
@@ -76,7 +74,7 @@
     @method('PUT')
 
     @foreach ($permissions as $group => $groupPerms)
-    <details class="module" open>
+    <details class="xc module" open>
         <summary>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             <span class="mod-title">{{ $group }}</span>
@@ -129,10 +127,10 @@
     <div class="savebar">
         <div class="changes" id="changes-count">No unsaved changes</div>
         @if ($role->is_standard)
-            <button form="reset-form" type="submit" class="btn-ghost">Reset to signed defaults</button>
+            <button form="reset-form" type="submit" class="xb">Reset to signed defaults</button>
         @endif
-        <a href="{{ route('tenant.roles.index') }}" class="btn-ghost">Cancel</a>
-        <button type="submit" class="btn-y">Save permissions</button>
+        <a href="{{ route('tenant.roles.index') }}" class="xb">Cancel</a>
+        <button type="submit" class="xb pri">Save permissions</button>
     </div>
 </form>
 

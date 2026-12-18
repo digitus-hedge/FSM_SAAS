@@ -1,67 +1,71 @@
 @extends('layouts.admin')
 @section('title', 'Import users')
 @section('content')
+@include('layouts._page_ui')
 <style>
 .imp-wrap{max-width:960px}
-.imp-wrap h1{font:700 26px var(--font-display);letter-spacing:-.4px;margin-bottom:4px}
-.lede{color:var(--muted);margin-bottom:24px}
-.stepper{display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap}
-.step{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:600}
-.step .n{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.step.done .n{background:var(--green);color:#fff}
+.stepper{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;color:var(--muted);font:600 12.5px var(--font-body)}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--field);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700}
+.step.done .n{background:var(--green);color:var(--btntx)}
 .step.active{color:var(--ink)}
-.step.active .n{background:var(--ink);color:var(--yellow)}
+.step.active .n{background:var(--btn);color:var(--btntx)}
 .step .arr{color:var(--subtle)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px}
-.panel h2{font:700 18px var(--font-display);margin-bottom:6px}
-.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:48px 24px;text-align:center;background:var(--soft);cursor:pointer}
-.drop:hover{border-color:var(--yellow);background:var(--yellow-soft)}
-.drop svg{width:40px;height:40px;color:var(--muted);margin-bottom:12px}
-.drop .title{font-weight:700;font-size:15px;margin-bottom:4px}
-.drop .hint{color:var(--muted);font-size:13px;margin-bottom:14px}
+.panel{padding:24px}
+.panel h2{font:700 16px var(--font-display);color:var(--ink);margin:0 0 4px}
+.panel .lede{font:400 12.5px var(--font-body);color:var(--muted);margin:0 0 16px}
+.drop{display:block;border:2px dashed var(--ln);border-radius:14px;padding:44px 24px;text-align:center;background:var(--fill2);cursor:pointer}
+.drop:hover{border-color:var(--acc)}
+.drop svg{width:38px;height:38px;color:var(--muted);margin-bottom:10px}
+.drop .title{font:700 14px var(--font-body);color:var(--ink);margin-bottom:4px}
+.drop .hint{color:var(--muted);font:500 12.5px var(--font-body);margin-bottom:10px}
 .drop input{display:none}
-.help{margin-top:20px;background:var(--soft);border-radius:12px;padding:14px 18px}
-.help summary{cursor:pointer;font-weight:600;font-size:13px;list-style:none;display:flex;align-items:center;gap:8px}
+.help{margin-top:18px;background:var(--fill2);border-radius:12px;padding:12px 16px}
+.help summary{cursor:pointer;font:600 12.5px var(--font-body);color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
 .help summary::-webkit-details-marker{display:none}
 .help .chev{width:12px;height:12px;transition:transform .15s;color:var(--muted)}
 .help[open] .chev{transform:rotate(90deg)}
-.help .fields{margin-top:12px;font-size:13px;color:var(--muted);display:grid;grid-template-columns:150px 1fr;gap:6px 16px}
-.help .fields b{color:var(--ink);font-family:'JetBrains Mono',Consolas,monospace;font-size:12px}
-.help .sample{color:var(--amber);text-decoration:underline;font-size:12.5px;margin-left:auto}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-.stat{background:var(--soft);border-radius:12px;padding:14px 18px}
-.stat .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.stat .num{font:700 26px var(--font-display);margin-top:4px;line-height:1}
+.help .fields{margin-top:12px;font:500 12.5px var(--font-body);color:var(--muted);display:grid;grid-template-columns:150px 1fr;gap:6px 16px}
+.help .fields b{color:var(--ink);font-family:Consolas,monospace;font-size:12px}
+.help .sample{color:var(--acc);font-weight:700;text-decoration:none;font-size:12px;margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{background:var(--fill2);border:1px solid var(--ln);border-radius:12px;padding:12px 16px}
+.stat .lbl{font:600 10.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.1em}
+.stat .num{font:700 24px var(--font-display);margin-top:4px;line-height:1;color:var(--ink)}
 .stat.ok .num{color:var(--green)}
 .stat.err .num{color:var(--red)}
-.tbl{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.tbl thead th{text-align:left;background:var(--soft);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:10px 14px}
-.tbl tbody td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
-.tbl tr.err{background:var(--red-soft)}
 .tbl tr.ok td:first-child::before{content:"● ";color:var(--green)}
 .tbl tr.err td:first-child::before{content:"● ";color:var(--red)}
+.tbl td{vertical-align:top}
 .err-msg{color:var(--red);font-size:11.5px;margin-top:3px;font-weight:600}
-.role{font-family:'JetBrains Mono',Consolas,monospace;font-size:11.5px;background:var(--soft);padding:2px 8px;border-radius:5px;color:var(--amber);font-weight:600;display:inline-block}
-.skip-toggle{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 16px;background:var(--yellow-soft);border:1px solid var(--yellow);color:var(--amber);border-radius:10px;font-size:13px;font-weight:600}
+.role{font-family:Consolas,monospace;font-size:11.5px;background:var(--field);padding:2px 8px;border-radius:5px;color:var(--ink);font-weight:600;display:inline-block}
+.role.bad{background:color-mix(in srgb,var(--red) 12%,var(--surface));color:var(--red)}
+.skip-toggle{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 14px;background:color-mix(in srgb,var(--amber) 12%,var(--surface));border:1px solid var(--ln);border-left:3px solid var(--amber);color:var(--ink);border-radius:10px;font:600 12.5px var(--font-body)}
 .skip-toggle input{width:16px;height:16px}
-.actions{display:flex;gap:10px;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);justify-content:flex-end}
-.btn-y{background:var(--yellow);color:var(--ink);font:700 13.5px var(--font-body);padding:11px 24px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;display:inline-block}
-.btn-y:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:13px;padding:10px 18px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn-ghost:hover{background:var(--soft)}
-.result-icon{width:72px;height:72px;border-radius:50%;background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-.result-icon svg{width:36px;height:36px}
-.result h2{text-align:center;font-size:22px;margin-bottom:6px}
-.result .lede{text-align:center;margin-bottom:24px}
-.result-stats{display:flex;justify-content:center;gap:40px;margin-bottom:28px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--ln);justify-content:flex-end}
+.result-icon{width:68px;height:68px;border-radius:50%;background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.result-icon svg{width:32px;height:32px}
+.result h2{text-align:center;font-size:20px;margin-bottom:6px}
+.result .lede{text-align:center;margin-bottom:22px}
+.result-stats{display:flex;justify-content:center;gap:40px;margin-bottom:24px;flex-wrap:wrap}
 .result-stat{text-align:center}
-.result-stat .num{font:700 36px var(--font-display);line-height:1}
-.result-stat .lbl{font-size:12px;color:var(--muted);margin-top:4px;font-weight:600}
+.result-stat .num{font:700 34px var(--font-display);line-height:1}
+.result-stat .lbl{font:600 12px var(--font-body);color:var(--muted);margin-top:4px}
 </style>
 
 <div class="imp-wrap">
-<h1>Import users from CSV</h1>
-<p class="lede">Bulk-create staff and client users. Each gets an invitation email with a one-time link to set their password.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Import users from CSV</h1>
+    <div class="xsub">Bulk-create staff and client users. Each gets an invitation email with a one-time link to set their password.</div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('tenant.users.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back to users</span>
+    </a>
+  </div>
+</div>
 
 <div class="stepper">
     <div class="step {{ $step === 1 ? 'active' : ($step > 1 ? 'done' : '') }}"><span class="n">1</span>Upload</div>
@@ -72,12 +76,12 @@
 </div>
 
 @if ($step === 1)
-    <div class="panel">
+    <div class="xc panel">
         <h2>Upload a CSV file</h2>
         <p class="lede">Up to 500 rows at once. Larger files, split and upload in batches.</p>
 
         @if ($errors->any())
-            <div style="background:var(--red-soft);border:1px solid var(--red);color:color-mix(in srgb, var(--red) 75%, black 25%);padding:12px 16px;border-radius:10px;margin-bottom:16px">
+            <div class="xnote" style="--tc:var(--red);display:block">
                 @foreach ($errors->all() as $e) <div>{{ $e }}</div> @endforeach
             </div>
         @endif
@@ -110,7 +114,7 @@
     </div>
 
 @elseif ($step === 2)
-    <div class="panel">
+    <div class="xc panel">
         <h2>Preview &amp; fix</h2>
         <p class="lede">Review every row before creating accounts. Fix issues or skip bad rows.</p>
 
@@ -120,7 +124,7 @@
             <div class="stat err"><div class="lbl">With errors</div><div class="num">{{ $stats['errors'] }}</div></div>
         </div>
 
-        <table class="tbl">
+        <div class="xc-t" style="padding:0;margin-bottom:6px"><table class="xtbl tbl">
             <thead><tr><th>Row</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead>
             <tbody>
             @foreach ($rows as $r)
@@ -138,7 +142,7 @@
                     <td>{{ $r['data']['phone'] ?: '—' }}</td>
                     <td>
                         @if (! empty($r['data']['role']))
-                            <span class="role" style="{{ collect($r['errors'])->contains(fn($e) => str_contains($e, 'Role')) ? 'background:var(--red-soft);color:var(--red)' : '' }}">{{ $r['data']['role'] }}</span>
+                            <span class="role {{ collect($r['errors'])->contains(fn($e) => str_contains($e, 'Role')) ? 'bad' : '' }}">{{ $r['data']['role'] }}</span>
                         @else
                             <span class="err-msg">Missing role</span>
                         @endif
@@ -151,7 +155,7 @@
                 </tr>
             @endforeach
             </tbody>
-        </table>
+        </table></div>
 
         <form method="POST" action="{{ route('tenant.users.import.commit') }}">
             @csrf
@@ -163,8 +167,8 @@
             @endif
 
             <div class="actions">
-                <a href="{{ route('tenant.users.import.show') }}" class="btn-ghost">← Back</a>
-                <button type="submit" class="btn-y" @if ($stats['ready'] === 0) disabled @endif>
+                <a href="{{ route('tenant.users.import.show') }}" class="xb">← Back</a>
+                <button type="submit" class="xb pri" @if ($stats['ready'] === 0) disabled @endif>
                     Create {{ $stats['ready'] }} user{{ $stats['ready'] === 1 ? '' : 's' }} &amp; send invitations
                 </button>
             </div>
@@ -172,7 +176,7 @@
     </div>
 
 @elseif ($step === 3)
-    <div class="panel result">
+    <div class="xc panel result">
         <div class="result-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
@@ -189,8 +193,8 @@
         </div>
 
         <div class="actions" style="justify-content:center;border-top:0;padding-top:0">
-            <a href="{{ route('tenant.users.import.show') }}" class="btn-ghost">Import more</a>
-            <a href="{{ route('tenant.users.index') }}" class="btn-y">View users</a>
+            <a href="{{ route('tenant.users.import.show') }}" class="xb">Import more</a>
+            <a href="{{ route('tenant.users.index') }}" class="xb pri">View users</a>
         </div>
     </div>
 @endif
@@ -201,7 +205,7 @@
 const drop = document.querySelector('.drop');
 if (drop) {
     const input = document.getElementById('file-input');
-    ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor='var(--yellow)'; drop.style.background='var(--yellow-soft)'; }));
+    ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor='var(--acc)'; }));
     ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor=''; drop.style.background=''; }));
     drop.addEventListener('drop', e => {
         e.preventDefault();

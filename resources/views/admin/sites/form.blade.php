@@ -17,97 +17,63 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <style>
-  .crumb{font-size:13px;color:var(--muted);margin-bottom:12px}
-  .crumb a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-  .crumb a:hover{color:var(--amber)}
+  .xb.dng{color:var(--red)}
+  .xb.dng:hover{background:color-mix(in srgb,var(--red) 8%,var(--surface))}
+  .xb.sm{height:30px;padding:0 11px;font-size:12px}
+  .xpill{display:inline-block;font:600 11.5px var(--font-body);color:var(--ink);background:var(--field);padding:3px 9px;border-radius:7px}
 
-  .page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-  .page-head h1{font-family:var(--font-display),sans-serif;font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink)}
-  .meta-row{display:flex;gap:8px;align-items:center;margin-top:12px;margin-bottom:24px}
-  .code-pill{display:inline-block;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--amber);background:var(--yellow-soft);padding:5px 11px;border-radius:7px}
-  .status{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px}
-  .status-ok{background:var(--green-soft);color:var(--green)}
-  .status-off{background:var(--soft);color:var(--muted)}
-
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:all .12s;white-space:nowrap}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--ln)}
-  .btn-ghost:hover{border-color:#0F0F17}
-  .btn-danger-out{background:var(--surface);color:var(--red);border-color:var(--ln)}
-  .btn-danger-out:hover{background:var(--red-soft);border-color:#C7372F}
-  .btn-sm{padding:8px 14px;font-size:12.5px;border-radius:10px}
-
-  /* Two-column layout */
   .layout{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
   @media (max-width:960px){.layout{grid-template-columns:1fr}}
-
-  .card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;padding:24px}
-
-  .fld{margin-bottom:20px;display:flex;flex-direction:column}
-  .fld:last-child{margin-bottom:0}
-  .fld label{font-weight:600;font-size:14px;margin-bottom:8px;color:var(--ink)}
-  .req{color:var(--red)}
-  .inp,.sel,.txt{width:100%;font-family:var(--font-body);font-size:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;box-sizing:border-box}
-  .inp:focus,.sel:focus,.txt:focus{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 15%, transparent)}
-  .inp.err,.txt.err{border-color:#C7372F;background:var(--red-soft)}
-  .inp::placeholder,.txt::placeholder{color:var(--subtle)}
-  .txt{min-height:88px;resize:vertical;font-family:inherit}
-  .sel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
-  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
-  .errtxt{font-size:12.5px;color:var(--red);margin-top:6px;font-weight:600}
-
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .xcard{padding:22px}
+  .xcard .xf{margin-bottom:16px}
+  .xcard .xf:last-child{margin-bottom:0}
+  .xin::placeholder{color:var(--subtle)}
+  textarea.xin{height:auto;min-height:88px;padding:10px 12px;resize:vertical;font-family:var(--font-body)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media (max-width:600px){.two{grid-template-columns:1fr}}
 
-  /* Map block */
   .map-wrap{border:1px solid var(--ln);border-radius:12px;overflow:hidden}
-  #site-map{height:260px;width:100%;background:var(--soft)}
+  #site-map{height:260px;width:100%;background:var(--field)}
   .map-tools{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
   .paste-row{display:flex;gap:8px;margin-top:4px}
   .paste-row input{flex:1}
 
-  /* Plain checkbox row (not switch-row) */
-  .check-row{display:flex;align-items:flex-start;gap:10px;margin:4px 0 20px;cursor:pointer}
-  .check-row input[type=checkbox]{appearance:none;width:18px;height:18px;border:1.5px solid var(--ln);border-radius:5px;cursor:pointer;position:relative;flex-shrink:0;margin-top:1px;background:var(--surface)}
-  .check-row input:checked{background:var(--amber);border-color:var(--amber)}
-  .check-row input:checked::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .check-row .ck-ttl{font-size:13.5px;font-weight:700;color:var(--ink)}
-  .check-row .ck-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .xcard .xchk{margin:4px 0 16px}
+  .formact{display:flex;gap:8px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--ln);flex-wrap:wrap}
 
-  /* Form actions */
-  .formact{display:flex;gap:10px;align-items:center;margin-top:24px;flex-wrap:wrap}
-
-  /* Aside: People for this site */
-  .aside h3{font-family:var(--font-display);font-size:16px;font-weight:700;margin:0 0 16px;color:var(--ink);display:flex;align-items:center;gap:8px}
-  .aside h3 svg{color:var(--amber);width:18px;height:18px}
+  .aside h3{font:700 14px var(--font-display);margin:0 0 14px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .aside h3 svg{color:var(--acc);width:17px;height:17px}
   .person{padding:12px 0;border-bottom:1px solid var(--ln)}
   .person:last-of-type{border-bottom:0}
-  .person-name{font-weight:700;font-size:14px;color:var(--ink)}
-  .person-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
-  .aside-note{font-size:12.5px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.5}
-  .aside-empty{padding:20px 0;text-align:center;color:var(--muted);font-size:13px}
-
-  .proto-note{color:var(--muted);font-size:12.5px;margin-top:16px}
+  .person-name{font-weight:700;font-size:13px;color:var(--ink)}
+  .person-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .aside-note{font-size:12px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px solid var(--ln);line-height:1.5}
+  .aside-empty{padding:20px 0;text-align:center;color:var(--muted);font-size:12.5px}
 </style>
+@include('layouts._page_ui')
 
-<div class="crumb">
-  <a href="{{ route('admin.sites.index') }}">Sites</a> / {{ $mode === 'create' ? 'New site' : $site->name }}
-</div>
 
-<div class="page-head">
-  <div style="flex:1">
+<div class="xph">
+  <div class="xph-t">
     <h1>{{ $mode === 'create' ? 'New site' : $site->name }}</h1>
     @if ($mode === 'edit')
-      <div class="meta-row">
-        <span class="code-pill">{{ $site->site_code }}</span>
+      <div class="xsub" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="xpill">{{ $site->site_code }}</span>
         @if ($site->is_active)
-          <span class="status status-ok">Active</span>
+          <span class="xsd t-ok"><i></i>Active</span>
         @else
-          <span class="status status-off">Inactive</span>
+          <span class="xsd t-mu"><i></i>Inactive</span>
         @endif
       </div>
+    @else
+      <div class="xsub"><a href="{{ route('admin.sites.index') }}" style="color:inherit">Sites</a> / New site</div>
     @endif
+  </div>
+  <div class="xacts">
+    <a href="{{ route('admin.sites.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
   </div>
 </div>
 
@@ -121,21 +87,21 @@
     @if ($mode === 'edit') @method('PUT') @endif
     @if (request('return_to', old('return_to')) === 'client')<input type="hidden" name="return_to" value="client">@endif
 @if (\App\Models\Tenant::current()?->hasFeature('depot'))
-<div class="card" style="margin-bottom:12px"><div class="fld"><label for="site_type">Type of site</label>
-  <select id="site_type" name="site_type" class="sel">
+<div class="xc xcard" style="margin-bottom:12px"><div class="xf"><label for="site_type">Type of site</label>
+  <select id="site_type" name="site_type" class="xin">
     <option value="client_site" @selected(old('site_type', $site->site_type ?? 'client_site') === 'client_site')>Client site</option>
     <option value="tenant_workshop" @selected(old('site_type', $site->site_type ?? 'client_site') === 'tenant_workshop')>Our workshop (no client)</option>
-  </select><div class="hint">A workshop belongs to your company, not to a client.</div></div></div>
+  </select><small>A workshop belongs to your company, not to a client.</small></div></div>
 @else
 <input type="hidden" name="site_type"
        value="{{ old('site_type', $site->site_type ?? 'client_site') }}">
 @endif
-    <div class="card">
+    <div class="xc xcard">
 
       {{-- CLIENT --}}
-      <div class="fld">
-        <label for="client_id">Client <span class="req">*</span></label>
-        <select id="client_id" name="client_id" class="sel @error('client_id') err @enderror">
+      <div class="xf">
+        <label for="client_id">Client <span style="color:var(--red)">*</span></label>
+        <select id="client_id" name="client_id" class="xin @error('client_id') bad @enderror">
           <option value="">Choose a client</option>
           @foreach ($clients as $c)
             <option value="{{ $c->id }}" @selected((string) old('client_id', $site->client_id ?: request('client_id')) === (string) $c->id)>
@@ -143,56 +109,56 @@
             </option>
           @endforeach
         </select>
-        @error('client_id')<div class="errtxt">{{ $message }}</div>@enderror
+        @error('client_id')<small class="er">{{ $message }}</small>@enderror
       </div>
 
       {{-- NAME --}}
-      <div class="fld">
-        <label for="name">Name <span class="req">*</span></label>
+      <div class="xf">
+        <label for="name">Name <span style="color:var(--red)">*</span></label>
         <input id="name" name="name" value="{{ old('name', $site->name) }}" maxlength="180" required
-               class="inp @error('name') err @enderror">
-        @error('name')<div class="errtxt">{{ $message }}</div>@enderror
+               class="xin @error('name') bad @enderror">
+        @error('name')<small class="er">{{ $message }}</small>@enderror
       </div>
 
       {{-- ADDRESS --}}
-      <div class="fld">
+      <div class="xf">
         <label for="address">Address</label>
         <textarea id="address" name="address" rows="3" maxlength="1000"
-                  class="txt @error('address') err @enderror">{{ old('address', $site->address) }}</textarea>
-        @error('address')<div class="errtxt">{{ $message }}</div>@enderror
+                  class="xin @error('address') bad @enderror">{{ old('address', $site->address) }}</textarea>
+        @error('address')<small class="er">{{ $message }}</small>@enderror
       </div>
 
       {{-- CITY --}}
-      <div class="fld">
+      <div class="xf">
         <label for="city">City</label>
         <input id="city" name="city" value="{{ old('city', $site->city) }}" maxlength="100"
-               class="inp @error('city') err @enderror">
-        @error('city')<div class="errtxt">{{ $message }}</div>@enderror
+               class="xin @error('city') bad @enderror">
+        @error('city')<small class="er">{{ $message }}</small>@enderror
       </div>
 
       {{-- LOCATION (map) --}}
 
-      <!-- <div class="fld">
+      <!-- <div class="xf">
         <label>Location</label>
         <div class="map-wrap">
           <div id="site-map"></div>
         </div> -->
 
-        <div class="fld">
+        <div class="xf">
   <label>Location</label>
 
   {{-- PLACE SEARCH --}}
   <div style="position:relative;margin-bottom:10px">
-    <input type="text" id="place-search" class="inp"
+    <input type="text" id="place-search" class="xin"
            placeholder="Search a place, e.g. Bluewave Cafe Airport Road Dubai"
            autocomplete="off"
            style="padding-right:40px">
     <button type="button" id="place-search-btn"
-            style="position:absolute;right:6px;top:6px;background:var(--amber);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+            style="position:absolute;right:6px;top:6px;background:var(--btn);color:var(--btntx);border:0;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit">
       Search
     </button>
     <div id="place-results"
-         style="position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #E5E4EC;border-radius:10px;margin-top:4px;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:1000;display:none"></div>
+         style="position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--ln);border-radius:10px;margin-top:4px;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:1000;display:none"></div>
   </div>
 
   <div class="map-wrap">
@@ -201,100 +167,100 @@
 
 
 
-        <div class="hint" style="margin-top:10px;margin-bottom:6px">Click the map to drop a pin, drag it to fine-tune, or search a place above. The shaded circle shows the geofence radius technicians must be inside to check in.</div>
+        <div class="xnoteg" style="margin:10px 0 6px">Click the map to drop a pin, drag it to fine-tune, or search a place above. The shaded circle shows the geofence radius technicians must be inside to check in.</div>
         <div class="map-tools">
-          <button type="button" class="btn btn-ghost btn-sm" id="geo-locate">Find my location</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="geo-remove">Remove pin</button>
+          <button type="button" class="xb sm" id="geo-locate">Find my location</button>
+          <button type="button" class="xb sm" id="geo-remove">Remove pin</button>
         </div>
 
         <div class="two" style="gap:14px">
-          <div class="fld" style="margin-bottom:12px">
+          <div class="xf" style="margin-bottom:12px">
             <label for="lat">Latitude</label>
             <input type="number" id="lat" name="lat" step="0.0000001" min="-90" max="90"
-                   value="{{ old('lat', $site->lat) }}" class="inp @error('lat') err @enderror">
-            @error('lat')<div class="errtxt">{{ $message }}</div>@enderror
+                   value="{{ old('lat', $site->lat) }}" class="xin @error('lat') bad @enderror">
+            @error('lat')<small class="er">{{ $message }}</small>@enderror
           </div>
-          <div class="fld" style="margin-bottom:12px">
+          <div class="xf" style="margin-bottom:12px">
             <label for="lng">Longitude</label>
             <input type="number" id="lng" name="lng" step="0.0000001" min="-180" max="180"
-                   value="{{ old('lng', $site->lng) }}" class="inp @error('lng') err @enderror">
-            @error('lng')<div class="errtxt">{{ $message }}</div>@enderror
+                   value="{{ old('lng', $site->lng) }}" class="xin @error('lng') bad @enderror">
+            @error('lng')<small class="er">{{ $message }}</small>@enderror
           </div>
         </div>
         
         <div class="paste-row">
-          <input type="text" id="paste-coords" class="inp" placeholder="Paste coordinates, for example 25.2048, 55.2708">
-          <button type="button" class="btn btn-ghost btn-sm" id="paste-apply">Apply</button>
+          <input type="text" id="paste-coords" class="xin" placeholder="Paste coordinates, for example 25.2048, 55.2708">
+          <button type="button" class="xb sm" id="paste-apply">Apply</button>
         </div>
       </div>
 
       {{-- RADIUS --}}
-      <div class="fld">
-        <label for="geofence_radius_meters">Radius (metres) <span class="req">*</span></label>
+      <div class="xf">
+        <label for="geofence_radius_meters">Radius (metres) <span style="color:var(--red)">*</span></label>
         <input type="number" id="geofence_radius_meters" name="geofence_radius_meters"
                min="100" max="2000" step="10" required
                value="{{ old('geofence_radius_meters', $site->geofence_radius_meters ?? 250) }}"
-               class="inp @error('geofence_radius_meters') err @enderror">
-        @error('geofence_radius_meters')<div class="errtxt">{{ $message }}</div>@else
-          <div class="hint">
+               class="xin @error('geofence_radius_meters') bad @enderror">
+        @error('geofence_radius_meters')<small class="er">{{ $message }}</small>@else
+          <small>
             @if ($mode === 'edit')
               Phone GPS is often only accurate to 20 to 150 metres. A small radius can stop technicians punching in.
             @else
               Between 100 and 2,000 metres. The default is 250.
             @endif
-          </div>
+          </small>
         @enderror
       </div>
 
       {{-- ALWAYS ENFORCE GEOFENCE --}}
-      <label class="check-row" for="always_enforce_geofence">
+      <label class="xchk" for="always_enforce_geofence">
         <input type="hidden" name="always_enforce_geofence" value="0">
         <input type="checkbox" name="always_enforce_geofence" id="always_enforce_geofence" value="1"
                @checked(old('always_enforce_geofence', $site->always_enforce_geofence ?? false))>
-        <div>
-          <div class="ck-ttl">Always enforce geofence</div>
-          <div class="ck-sub">Needs a saved location.</div>
-        </div>
+        <span>
+          <b>Always enforce geofence</b>
+          <small>Needs a saved location.</small>
+        </span>
       </label>
 
       {{-- SITE CONTACT --}}
       <div class="two">
-        <div class="fld">
+        <div class="xf">
           <label for="contact_name">Site contact name</label>
           <input id="contact_name" name="contact_name" value="{{ old('contact_name', $site->contact_name) }}"
-                 maxlength="150" class="inp @error('contact_name') err @enderror">
-          @error('contact_name')<div class="errtxt">{{ $message }}</div>@enderror
+                 maxlength="150" class="xin @error('contact_name') bad @enderror">
+          @error('contact_name')<small class="er">{{ $message }}</small>@enderror
         </div>
-        <div class="fld">
+        <div class="xf">
           <label for="contact_phone">Site contact phone</label>
           <input type="tel" id="contact_phone" name="contact_phone" value="{{ old('contact_phone', $site->contact_phone) }}"
                  maxlength="40" placeholder="+971501234567" inputmode="tel" pattern="[0-9+\-\s()]*"
-                 class="inp @error('contact_phone') err @enderror"
+                 class="xin @error('contact_phone') bad @enderror"
                  oninput="this.value = this.value.replace(/[^0-9+\-\s()]/g, '')">
-          @error('contact_phone')<div class="errtxt">{{ $message }}</div>@enderror
+          @error('contact_phone')<small class="er">{{ $message }}</small>@enderror
         </div>
       </div>
 
       {{-- ACCESS INSTRUCTIONS --}}
-      <div class="fld">
+      <div class="xf">
         <label for="access_instructions">Access instructions</label>
         <textarea id="access_instructions" name="access_instructions" rows="4" maxlength="2000"
-                  class="txt @error('access_instructions') err @enderror">{{ old('access_instructions', $site->access_instructions) }}</textarea>
-        @error('access_instructions')<div class="errtxt">{{ $message }}</div>@else
-          <div class="hint">Shown to the technician on the job.</div>
+                  class="xin @error('access_instructions') bad @enderror">{{ old('access_instructions', $site->access_instructions) }}</textarea>
+        @error('access_instructions')<small class="er">{{ $message }}</small>@else
+          <small>Shown to the technician on the job.</small>
         @enderror
       </div>
 
       {{-- ACTIONS --}}
       <div class="formact">
         @if ($mode === 'create')
-          <button type="submit" class="btn btn-primary">Create site</button>
-          <a href="{{ route('admin.sites.index') }}" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="xb pri">Create site</button>
+          <a href="{{ route('admin.sites.index') }}" class="xb">Cancel</a>
         @else
-          <button type="submit" class="btn btn-primary">Save changes</button>
+          <button type="submit" class="xb pri">Save changes</button>
 
           @if ($site->is_active)
-            <button type="button" class="btn btn-danger-out" id="deactivate-btn">Deactivate</button>
+            <button type="button" class="xb dng" id="deactivate-btn">Deactivate</button>
             <form method="POST" action="{{ route('admin.sites.suspend', $site) }}"
                   class="needs-confirm" id="deactivate-form" style="display:none"
                   data-confirm-title="Deactivate {{ $site->name }}?"
@@ -303,7 +269,7 @@
               @csrf
             </form>
           @else
-            <button type="button" class="btn btn-ghost" id="reactivate-btn">Reactivate</button>
+            <button type="button" class="xb" id="reactivate-btn">Reactivate</button>
             <form method="POST" action="{{ route('admin.sites.reactivate', $site) }}"
                   class="needs-confirm" id="reactivate-form" style="display:none"
                   data-confirm-title="Reactivate {{ $site->name }}?"
@@ -312,7 +278,7 @@
             </form>
           @endif
 
-          <a href="{{ route('admin.sites.index') }}" class="btn btn-ghost">Cancel</a>
+          <a href="{{ route('admin.sites.index') }}" class="xb">Cancel</a>
         @endif
       </div>
     </div>
@@ -321,7 +287,7 @@
 
   {{-- RIGHT: People for this site --}}
   <aside class="aside">
-    <div class="card">
+    <div class="xc xcard">
       <h3>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>

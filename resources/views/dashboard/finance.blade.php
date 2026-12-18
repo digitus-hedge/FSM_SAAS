@@ -24,6 +24,6 @@
   @if ($money['converted'])
     <div style="color:var(--muted);font-size:12.5px;margin:-4px 2px 4px">Converted at each document's rate.</div>
   @endif
-  <div class="dx-foot">Updated {{ now($range->tz)->format('H:i') }} company time. Figures are kept for 60 seconds.</div>
+  <div class="dx-foot">{{ $range->from->format('j M Y') }} – {{ $range->to->format('j M Y') }} · {{ $range->days() }} {{ \Illuminate\Support\Str::plural('day', $range->days()) }}. Updated {{ now($range->tz)->format('H:i') }} company time. Figures are kept for 60 seconds.</div>
 </div>
 @endsection

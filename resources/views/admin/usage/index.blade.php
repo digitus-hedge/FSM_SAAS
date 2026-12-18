@@ -1,65 +1,76 @@
 @extends('layouts.admin')
+@section('title', 'Usage')
 
 @section('content')
-<div class="page-header">
-    <h1>Usage</h1>
-    <p class="text-muted">{{ $periodLabel }}</p>
+@include('layouts._page_ui')
+
+<div class="xph">
+    <div class="xph-t">
+        <div class="xcap">{{ $planName ? $planName . ' plan · ' : '' }}{{ $periodLabel }}</div>
+        <h1>Usage</h1>
+        <div class="xsub">How much of your plan this workspace is using.</div>
+    </div>
 </div>
 
 @foreach ($limits as $key => $row)
     @if ($row['warn_100'])
-        <div class="alert alert-danger">
-            You've reached 100% of your plan's {{ strtolower($row['label']) }} limit.
-            Nothing is blocked and work in progress continues — contact Aiywah to upgrade.
+        <div class="xnote t-cor">
+            <span>You've reached 100% of your plan's {{ strtolower($row['label']) }} limit.
+            Nothing is blocked and work in progress continues. Contact Aiywah to upgrade.</span>
         </div>
     @elseif ($row['warn_80'])
-        <div class="alert alert-warning">
-            You're at {{ $row['percent'] }}% of your plan's {{ strtolower($row['label']) }} limit.
+        <div class="xnote t-amb">
+            <span>You're at {{ $row['percent'] }}% of your plan's {{ strtolower($row['label']) }} limit.</span>
         </div>
     @endif
 @endforeach
 
-<div class="card">
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Limit</th>
-                <th>Used</th>
-                <th>Plan limit</th>
-                <th>% used</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($limits as $key => $row)
-                <tr>
-                    <td>{{ $row['label'] }}</td>
-                    <td>{{ $row['used'] }}{{ $key === 'storage' ? ' GB' : '' }}</td>
-                    <td>{{ $row['limit'] !== null ? $row['limit'] . ($key === 'storage' ? ' GB' : '') : 'No limit' }}</td>
-                    <td>
-                        @if ($row['percent'] === null)
-                            —
-                        @else
-                            <div class="progress">
-                                <div class="progress-bar {{ $row['percent'] >= 100 ? 'bg-danger' : ($row['percent'] >= 80 ? 'bg-warning' : 'bg-success') }}"
-                                     style="width: {{ min($row['percent'], 100) }}%"></div>
-                            </div>
-                            {{ $row['percent'] }}%
-                        @endif
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
+<section class="xc xc-l">
+    <div class="xwl">
+        @foreach ($limits as $key => $row)
+            @php
+                $unit = $key === 'storage' ? ' GB' : '';
+                $pct = $row['percent'];
+                $tone = $pct === null ? '' : ($pct >= 100 ? 't-cor' : ($pct >= 80 ? 't-amb' : 't-ok'));
+            @endphp
+            <div class="xwr">
+                <div class="nm">
+                    <b>{{ $row['label'] }}</b>
+                    <small>{{ $row['used'] }}{{ $unit }} of {{ $row['limit'] !== null ? $row['limit'] . $unit : 'no limit' }}</small>
+                </div>
+                <div class="br">
+                    @if ($pct === null)
+                        <i class="xbarm none"></i>
+                    @else
+                        <i class="xbarm {{ $tone }}"><i style="width: {{ min($pct, 100) }}%"></i></i>
+                    @endif
+                </div>
+                @if ($pct === null)
+                    <b class="pc mu">No limit</b>
+                @else
+                    <b class="pc">{{ rtrim(rtrim(number_format($pct, 1), '0'), '.') }}%</b>
+                @endif
+            </div>
+        @endforeach
+    </div>
+</section>
 
-<div class="card" style="margin-top: 1.5rem;">
-    <h3>Messages this month</h3>
-    <p class="text-muted">Not counted against any plan limit — shown for visibility only.</p>
-    <table class="table">
-        <tbody>
-            <tr><td>WhatsApp messages sent</td><td>{{ $whatsappCount }}</td></tr>
-            <tr><td>Email messages sent</td><td>{{ $emailCount }}</td></tr>
-        </tbody>
-    </table>
-</div>
+<section class="xc xc-l" style="margin-top:14px">
+    <div class="xch" style="padding-left:2px;padding-right:2px">
+        <div>
+            <h3>Messages this month</h3>
+            <small>Not counted against any plan limit. Shown for visibility only.</small>
+        </div>
+    </div>
+    <div class="xwl">
+        <div class="xwr" style="grid-template-columns:1fr auto">
+            <div class="nm"><b>WhatsApp messages sent</b></div>
+            <b class="pc">{{ number_format((int) $whatsappCount) }}</b>
+        </div>
+        <div class="xwr" style="grid-template-columns:1fr auto">
+            <div class="nm"><b>Email messages sent</b></div>
+            <b class="pc">{{ number_format((int) $emailCount) }}</b>
+        </div>
+    </div>
+</section>
 @endsection

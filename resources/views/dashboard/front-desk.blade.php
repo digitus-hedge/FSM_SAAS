@@ -48,6 +48,6 @@
       @endif
     </div>
   </section>
-  <div class="dx-foot">Updated {{ now($range->tz)->format('H:i') }} company time. Figures are kept for 60 seconds.</div>
+  <div class="dx-foot">{{ $range->from->format('j M Y') }} – {{ $range->to->format('j M Y') }} · {{ $range->days() }} {{ \Illuminate\Support\Str::plural('day', $range->days()) }}. Updated {{ now($range->tz)->format('H:i') }} company time. Figures are kept for 60 seconds.</div>
 </div>
 @endsection

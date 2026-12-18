@@ -162,7 +162,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
                     @if ($unreadTop > 0)<i class="dot"></i>@endif
                 </a>
             @endif
-            <span class="av4" title="{{ $u->name }}">{{ $myInit }}</span>
+            <button type="button" class="av4" id="pfBtn" title="{{ $u->name }}" aria-label="Your profile" aria-haspopup="dialog" aria-controls="pfBd">{{ $myInit }}</button>
         </div>
     </header>
 
@@ -209,6 +209,47 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
 @endif
 
 </div>
+
+{{-- profile popup, opened from the avatar in the top bar --}}
+@php
+    $pfRole  = $isPlatform ? ucfirst($u->platform_role ?? 'Admin') : ($u->role?->name ?? 'User');
+    $pfWhere = $isPlatform ? 'Platform console' : ($u->tenant?->name ?? 'Workspace');
+    $pfIcon  = fn ($d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg>';
+@endphp
+<div class="pf-bd" id="pfBd" hidden>
+    <div class="pf-card" role="dialog" aria-modal="true" aria-labelledby="pfName" tabindex="-1">
+        <button type="button" class="pf-x" id="pfClose" aria-label="Close">{!! $pfIcon('<path d="M18 6 6 18M6 6l12 12"/>') !!}</button>
+        <h2 id="pfName">{{ $u->name }}</h2>
+        <div class="pf-sub">{{ $pfRole }} · {{ $pfWhere }}</div>
+        <span class="pf-pill">{{ $pfRole }}</span>
+        @if ($u->email ?? $u->phone)<div class="pf-em">{{ $u->email ?? $u->phone }}</div>@endif
+        <nav class="pf-list" aria-label="Your account">
+            <a href="{{ route($isPlatform ? 'platform.two-factor.setup' : 'two-factor.setup') }}">{!! $pfIcon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>') !!}<span>Two-factor sign-in</span></a>
+            <a href="{{ route($isPlatform ? 'platform.profile.devices.index' : 'profile.devices.index') }}">{!! $pfIcon('<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>') !!}<span>Devices</span></a>
+            @if (! $isPlatform)
+                <a href="{{ route('notifications.preferences') }}">{!! $pfIcon('<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>') !!}<span>Notifications</span></a>
+            @endif
+            <form method="POST" action="{{ $isPlatform ? route('platform.logout') : route('logout') }}">
+                @csrf
+                <button type="submit" class="pf-out">{!! $pfIcon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>') !!}<span>Sign out</span></button>
+            </form>
+        </nav>
+    </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('pfBtn'), bd = document.getElementById('pfBd');
+  if (!btn || !bd) return;
+  var card = bd.querySelector('.pf-card');
+  function open() { bd.hidden = false; document.body.classList.add('pf-open'); btn.setAttribute('aria-expanded', 'true'); card.focus(); }
+  function close() { bd.hidden = true; document.body.classList.remove('pf-open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+  btn.addEventListener('click', open);
+  document.getElementById('pfClose').addEventListener('click', close);
+  bd.addEventListener('click', function (e) { if (e.target === bd) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bd.hidden) close(); });
+})();
+</script>
 
 <script>
 (function () {

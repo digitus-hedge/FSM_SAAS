@@ -2,39 +2,36 @@
 @section('title', 'Team Lead categories')
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .crumb{color:var(--muted);font-size:13px;margin-bottom:4px}
-  .crumb a{color:var(--ink);text-decoration:underline}
-  .page-h1{font-family:var(--font-display);font-size:26px;font-weight:800;margin-bottom:6px}
-  .sub-txt{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:24px;max-width:560px}
+  .tlc-card{padding:16px 18px;margin-bottom:12px}
+  .tlc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .tlc-avatar{width:36px;height:36px;border-radius:50%;background:var(--field);color:var(--ink);border:1px solid var(--ln);font:700 12.5px var(--font-display);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tlc-name{font:700 14px var(--font-display);color:var(--ink);line-height:1.2}
+  .tlc-sub{color:var(--muted);font:500 11.5px var(--font-body);margin-top:1px}
+  .tlc-count{margin-left:auto;font:600 11.5px var(--font-body);color:var(--subtle);white-space:nowrap}
 
-  .tlc-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:14px}
-  .tlc-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-  .tlc-avatar{width:38px;height:38px;border-radius:50%;background:var(--yellow-soft);color:var(--amber);font-weight:700;font-size:13.5px;font-family:var(--font-display);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .tlc-name{font-family:var(--font-display);font-weight:800;font-size:15.5px;line-height:1.2}
-  .tlc-sub{color:var(--muted);font-size:12.5px;margin-top:1px}
-  .tlc-count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
-
-  .tlc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .tlc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   .tlc-chip{position:relative}
   .tlc-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-  .tlc-chip span{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:500;transition:background .12s,border-color .12s,color .12s}
-  .tlc-chip input:checked + span{background:var(--yellow-soft);border-color:#F0D98C;color:var(--amber);font-weight:700}
-  .tlc-chip input:focus-visible + span{outline:2px solid var(--amber);outline-offset:1px}
-
-  .btn-primary{display:inline-block;padding:9px 18px;border-radius:12px;background:var(--amber);color:#fff;font-weight:700;font-size:13px;border:0;cursor:pointer;font-family:var(--font-body)}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-
-  .tlc-empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:36px 24px;text-align:center;color:var(--muted);font-size:13.5px}
+  .tlc-chip span{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);font:500 12.5px var(--font-body);transition:background .12s,border-color .12s}
+  .tlc-chip input:checked + span{background:var(--btn);border-color:transparent;color:var(--btntx);font-weight:700}
+  .tlc-chip input:focus-visible + span{outline:2px solid var(--acc);outline-offset:1px}
 </style>
 
-<div class="crumb"><a href="{{ route('admin.dashboard') }}">Master data</a> / Team Lead categories</div>
-<h1 class="page-h1">Team Lead categories</h1>
-<p class="sub-txt">Pick which service categories each Team Lead covers. A new request in that category is routed straight to them for approval.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Team Lead categories</h1>
+    <div class="xsub">Pick which service categories each Team Lead covers. A new request in that category is routed straight to them for approval.</div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('admin.dashboard') }}" class="xb">Master data</a>
+  </div>
+</div>
 
 @forelse ($teamLeads as $teamLead)
   @php $checkedCount = $teamLead->coveredCategories->count(); @endphp
-  <div class="tlc-card">
+  <section class="xc tlc-card">
     <div class="tlc-head">
       <span class="tlc-avatar">{{ strtoupper(substr($teamLead->name, 0, 2)) }}</span>
       <div>
@@ -55,10 +52,10 @@
           </label>
         @endforeach
       </div>
-      <button type="submit" class="btn-primary">Save</button>
+      <button type="submit" class="xb pri">Save</button>
     </form>
-  </div>
+  </section>
 @empty
-  <div class="tlc-empty">No Team Leads found for this company yet. Add one under People &amp; access → Users.</div>
+  <section class="xc"><div class="xempty">No Team Leads found for this company yet. Add one under People &amp; access → Users.</div></section>
 @endforelse
 @endsection

@@ -1,77 +1,134 @@
 @extends('layouts.admin')
 @section('title', $invoice->invoice_number)
 @section('content')
+@include('layouts._page_ui')
 @php
   $currencyCode = strtoupper($invoice->currency_code ?: $base);
+  $invTone = [
+    'draft' => 't-mu', 'pending_approval' => 't-amb', 'approved' => 't-ok', 'sent' => 't-amb', 'partially_paid' => 't-amb',
+    'paid' => 't-ok', 'overdue' => 't-cor', 'written_off' => 't-mu', 'void' => 't-mu',
+  ];
 @endphp
 <style>
-.crumb{color:var(--muted);font-size:13px;margin-bottom:10px}
-.crumb a{color:var(--ink);text-decoration:none;font-weight:600}
-.hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto;gap:20px}
-.hero h1{font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:2px}
-.hero .meta{color:var(--muted);font-size:13px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
-.hero .meta b{color:var(--ink);font-weight:600}
-.hero-totals{text-align:right;min-width:180px}
-.hero-totals .big{font-family:var(--font-display);font-size:28px;font-weight:800;line-height:1.1}
-.hero-totals .big-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
-.hero-totals .bal{color:var(--amber);font-weight:700;margin-top:10px;font-size:14px}
-.hero-totals .bal.paid{color:var(--green)}
-.action-bar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xph h1 .xsd{margin-left:10px;vertical-align:middle;font-size:12.5px}
+.xb.danger{background:var(--red);color:#fff;border-color:transparent}
+.xb.danger:hover{filter:brightness(.95)}
+.xmeta{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:4px;font:500 12.5px var(--font-body);color:var(--muted)}
+.xmeta b{color:var(--ink);font-weight:600}
+.xsum{display:grid;grid-template-columns:1fr auto;gap:20px;padding:20px 22px;margin-bottom:16px}
+.xsum-t{text-align:right;min-width:180px}
+.xsum-t .big{font:800 26px/1.1 var(--font-display);color:var(--ink)}
+.xsum-t .big-lbl{font:600 10.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px}
+.xsum-t .bal{color:var(--amber);font:700 14px var(--font-body);margin-top:10px}
+.xsum-t .bal.paid{color:var(--green)}
 .cols{display:grid;grid-template-columns:1fr 320px;gap:16px}
-@media (max-width:900px){.cols{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
-.panel-h{padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--font-display);font-weight:700;font-size:14px}
-.panel-b{padding:16px 18px}
-.lines{width:100%;border-collapse:collapse;font-size:13.5px}
-.lines th{text-align:left;padding:10px 16px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:#F5F4FA;font-weight:700}
-.lines td{padding:12px 16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.cols{grid-template-columns:1fr;}.xsum{grid-template-columns:1fr}.xsum-t{text-align:left}}
+.panel{margin-bottom:16px;overflow:hidden}
+.panel-h{padding:14px 18px 10px;font:700 14px var(--font-display);color:var(--ink)}
+.panel-b{padding:6px 18px 16px}
+.lines{width:100%;border-collapse:collapse;font:500 13px var(--font-body)}
+.lines th{text-align:left;padding:8px 16px;font:600 9.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.1em;background:var(--fill2)}
+.lines td{padding:11px 16px;border-top:1px solid var(--ln);font-variant-numeric:tabular-nums;color:var(--ink)}
 .lines .r{text-align:right}
-.tot-row{display:flex;justify-content:space-between;padding:8px 18px;font-size:14px;font-variant-numeric:tabular-nums}
-.tot-row.sub{border-top:1px solid var(--line);padding-top:12px}
-.tot-row.tot{font-family:var(--font-display);font-weight:800;font-size:17px;border-top:2px solid var(--ink);padding:14px 18px;margin-top:4px}
+.tot-row{display:flex;justify-content:space-between;padding:8px 18px;font:500 13.5px var(--font-body);font-variant-numeric:tabular-nums}
+.tot-row.sub{border-top:1px solid var(--ln);padding-top:12px}
+.tot-row.tot{font:800 16px var(--font-display);border-top:2px solid var(--ink);padding:14px 18px;margin-top:4px}
 .tot-row.pay{color:var(--green)}
 .tot-row.bal{color:var(--amber);font-weight:700}
-.pay-tbl{width:100%;border-collapse:collapse;font-size:13px}
-.pay-tbl th{text-align:left;padding:10px 16px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;background:#F5F4FA}
-.pay-tbl td{padding:11px 16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pay-tbl{width:100%;border-collapse:collapse;font:500 12.5px var(--font-body)}
+.pay-tbl th{text-align:left;padding:8px 16px;color:var(--subtle);font:600 9.5px var(--font-body);text-transform:uppercase;letter-spacing:.1em;background:var(--fill2)}
+.pay-tbl td{padding:10px 16px;border-top:1px solid var(--ln);font-variant-numeric:tabular-nums;color:var(--ink)}
 .pay-tbl .r{text-align:right}
 .pay-reversed{color:var(--muted);text-decoration:line-through}
-.ev{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;font-size:13px}
-.ev:first-child{border-top:0}
-.ev .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);margin-top:6px;flex-shrink:0}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);font-weight:700;font-size:13px;padding:9px 18px;border-radius:999px;border:0;cursor:pointer;font-family:inherit;text-decoration:none}
-.btn:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
-.btn.ghost:hover{background:#F5F4FA}
-.btn.danger{background:var(--red);color:#fff}
-.btn.blue{background:var(--amber);color:#fff}
-.btn.blue:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;vertical-align:middle}
-.p-draft{background:var(--soft);color:var(--muted)}
-.p-pending_approval{background:#EDE9FE;color:#5B3BB8}
-.p-approved{background:#E3EBF4;color:#2B5A8C}
-.p-sent,.p-partially_paid{background:var(--pop-amb-b);color:var(--pop-amb)}
-.p-paid{background:var(--green-soft);color:var(--green)}
-.p-overdue{background:var(--red-soft);color:var(--red)}
-.p-written_off,.p-void{background:var(--soft);color:var(--muted);text-decoration:line-through}
+.ev{padding:11px 18px;border-top:1px solid var(--ln);display:flex;gap:10px;font:500 12.5px var(--font-body);color:var(--ink)}
+.panel-h + .ev{border-top:0}
+.ev .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);margin-top:6px;flex-shrink:0}
+.xmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:20px}
+.xmodal-c{background:var(--surface);color:var(--ink);border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.xmodal-l{font:600 12px var(--font-body);color:var(--ink)}
 </style>
 
-<div class="crumb"><a href="{{ route('admin.invoices.index') }}">Invoices</a> / {{ $invoice->invoice_number }}</div>
-
-<div class="hero">
-  <div>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap"><a href="{{ route('admin.invoices.index') }}" style="color:inherit;text-decoration:none">Invoices</a></div>
     <h1>{{ $invoice->invoice_number }}
-      <span class="pill p-{{ $invoice->status }}">{{ ucfirst(str_replace('_',' ',$invoice->status)) }}</span>
+      <span class="xsd {{ $invTone[$invoice->status] ?? 't-mu' }}"><i></i>{{ ucfirst(str_replace('_',' ',$invoice->status)) }}</span>
     </h1>
-    <div class="meta"><div><b>{{ $invoice->serviceRequest?->sr_number }}</b> · {{ $invoice->serviceRequest?->title ?? '—' }}</div></div>
-    <div class="meta">
+    <div class="xsub"><b style="color:var(--ink);font-weight:600">{{ $invoice->serviceRequest?->sr_number }}</b> · {{ $invoice->serviceRequest?->title ?? '—' }}</div>
+  </div>
+
+  <div class="xacts">
+@if ($invoice->status === 'draft')
+    <a href="{{ route('admin.invoices.edit', $invoice) }}" class="xb pri">Edit</a>
+    <form method="POST" action="{{ route('admin.invoices.submit', $invoice) }}" style="display:inline">@csrf
+      <button class="xb">Submit for approval</button>
+    </form>
+  @endif
+
+  @if ($invoice->status === 'pending_approval')
+    <form method="POST" action="{{ route('admin.invoices.approve', $invoice) }}" style="display:inline">@csrf
+      <button class="xb pri">Approve</button>
+    </form>
+
+    <button type="button" class="xb" onclick="openSendBack()">Send back</button>
+    <form id="sendback-form" method="POST" action="{{ route('admin.invoices.send-back', $invoice) }}" style="display:none">
+      @csrf
+      <input type="hidden" name="reason" id="sendback-reason">
+    </form>
+  @endif
+
+  @if ($invoice->status === 'approved')
+    <form method="POST" action="{{ route('admin.invoices.send', $invoice) }}" style="display:inline">@csrf
+      @foreach (($invoice->client?->contacts ?? []) as $c)
+        <input type="hidden" name="recipients[]" value="{{ $c->name }}">
+      @endforeach
+      <button class="xb pri">Send to client</button>
+    </form>
+  @endif
+
+  @if (in_array($invoice->status, ['sent','partially_paid','overdue']))
+    <button class="xb pri" onclick="document.getElementById('pay-modal').style.display='flex'">Record payment</button>
+    <button type="button" class="xb" onclick="openWriteOff()">Write off balance</button>
+    <form id="writeoff-form" method="POST" action="{{ route('admin.invoices.write-off', $invoice) }}" style="display:none">
+      @csrf
+      <input type="hidden" name="reason" id="writeoff-reason">
+    </form>
+    <form method="POST" action="{{ route('admin.invoices.send', $invoice) }}" style="display:inline">@csrf
+      @foreach (($invoice->client?->contacts ?? []) as $c)
+        <input type="hidden" name="recipients[]" value="{{ $c->name }}">
+      @endforeach
+      <button class="xb">Resend</button>
+    </form>
+  @endif
+
+  @if ($invoice->status === 'written_off')
+    <form method="POST" action="{{ route('admin.invoices.undo-write-off', $invoice) }}" style="display:inline">@csrf
+      <button class="xb">Undo write-off</button>
+    </form>
+  @endif
+
+  <a href="{{ route('admin.invoices.pdf', $invoice) }}" class="xb" target="_blank">Download PDF</a>
+
+  @if ($invoice->status !== 'void')
+    <button type="button" class="xb danger" onclick="openVoid()">Void</button>
+    <form id="void-form" method="POST" action="{{ route('admin.invoices.void', $invoice) }}" style="display:none">
+      @csrf
+      <input type="hidden" name="reason" id="void-reason">
+    </form>
+  @endif
+  </div>
+</div>
+
+<div class="xc xsum">
+  <div>
+    <div class="xmeta">
       <div><b>{{ $invoice->client?->name }}</b></div>
       @if ($invoice->due_date)<div>Due <b>{{ $invoice->due_date->format('d M Y') }}</b></div>@endif
       @if ($invoice->issued_at)<div>Issued {{ $invoice->issued_at->format('d M Y') }}</div>@endif
       @if ($invoice->legal_invoice_number)<div>Legal # {{ $invoice->legal_invoice_number }}</div>@endif
     </div>
   </div>
-  <div class="hero-totals">
+  <div class="xsum-t">
     <div class="big-lbl">Total</div>
     <div class="big">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($invoice->total, $invoice->currency_code) }}</div>
     @if ($currencyCode !== $base)
@@ -86,72 +143,9 @@
   </div>
 </div>
 
-<div class="action-bar">
-  @if ($invoice->status === 'draft')
-    <a href="{{ route('admin.invoices.edit', $invoice) }}" class="btn">Edit</a>
-    <form method="POST" action="{{ route('admin.invoices.submit', $invoice) }}" style="display:inline">@csrf
-      <button class="btn ghost">Submit for approval</button>
-    </form>
-  @endif
-
-  @if ($invoice->status === 'pending_approval')
-    <form method="POST" action="{{ route('admin.invoices.approve', $invoice) }}" style="display:inline">@csrf
-      <button class="btn">Approve</button>
-    </form>
-
-    <button type="button" class="btn ghost" onclick="openSendBack()">Send back</button>
-    <form id="sendback-form" method="POST" action="{{ route('admin.invoices.send-back', $invoice) }}" style="display:none">
-      @csrf
-      <input type="hidden" name="reason" id="sendback-reason">
-    </form>
-  @endif
-
-  @if ($invoice->status === 'approved')
-    <form method="POST" action="{{ route('admin.invoices.send', $invoice) }}" style="display:inline">@csrf
-      @foreach (($invoice->client?->contacts ?? []) as $c)
-        <input type="hidden" name="recipients[]" value="{{ $c->name }}">
-      @endforeach
-      <button class="btn blue">Send to client</button>
-    </form>
-  @endif
-
-  @if (in_array($invoice->status, ['sent','partially_paid','overdue']))
-    <button class="btn blue" onclick="document.getElementById('pay-modal').style.display='flex'">Record payment</button>
-    <button type="button" class="btn ghost" onclick="openWriteOff()">Write off balance</button>
-    <form id="writeoff-form" method="POST" action="{{ route('admin.invoices.write-off', $invoice) }}" style="display:none">
-      @csrf
-      <input type="hidden" name="reason" id="writeoff-reason">
-    </form>
-    <form method="POST" action="{{ route('admin.invoices.send', $invoice) }}" style="display:inline">@csrf
-      @foreach (($invoice->client?->contacts ?? []) as $c)
-        <input type="hidden" name="recipients[]" value="{{ $c->name }}">
-      @endforeach
-      <button class="btn ghost">Resend</button>
-    </form>
-  @endif
-
-  @if ($invoice->status === 'written_off')
-    <form method="POST" action="{{ route('admin.invoices.undo-write-off', $invoice) }}" style="display:inline">@csrf
-      <button class="btn ghost">Undo write-off</button>
-    </form>
-  @endif
-
-  <a href="{{ route('admin.invoices.pdf', $invoice) }}" class="btn ghost" target="_blank">Download PDF</a>
-
-  @if ($invoice->status !== 'void')
-    <span style="margin-left:auto"></span>
-
-    <button type="button" class="btn danger" onclick="openVoid()">Void</button>
-    <form id="void-form" method="POST" action="{{ route('admin.invoices.void', $invoice) }}" style="display:none">
-      @csrf
-      <input type="hidden" name="reason" id="void-reason">
-    </form>
-  @endif
-</div>
-
 <div class="cols">
   <div>
-    <div class="panel">
+    <div class="xc panel">
       <div class="panel-h">Line items</div>
       <table class="lines">
         <thead><tr><th>#</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Tax</th><th class="r">Line total</th></tr></thead>
@@ -181,7 +175,7 @@
       </div>
     </div>
 
-    <div class="panel">
+    <div class="xc panel">
       <div class="panel-h">Payments</div>
       @if ($invoice->payments->isEmpty())
         <div style="padding:36px 20px;text-align:center;color:var(--muted);font-size:13px">No payments recorded yet.</div>
@@ -200,7 +194,7 @@
                 </td>
                 <td style="text-align:right">
                   @if (! $p->reversed_at)
-                    <button type="button" class="btn ghost" style="padding:4px 10px;font-size:11px" onclick="openReverse({{ $p->id }}, '{{ $p->payment_number }}')">Reverse</button>
+                    <button type="button" class="xb" style="height:28px;padding:0 10px;font-size:11px" onclick="openReverse({{ $p->id }}, '{{ $p->payment_number }}')">Reverse</button>
                     <form id="reverse-form-{{ $p->id }}" method="POST" action="{{ route('admin.invoices.payment.reverse', $p) }}" style="display:none">
                       @csrf
                       <input type="hidden" name="reason" id="reverse-reason-{{ $p->id }}">
@@ -217,7 +211,7 @@
     @include('admin.invoices._reminders', ['invoice' => $invoice, 'reminders' => $reminders])
 
     @if ($invoice->notes)
-      <div class="panel">
+      <div class="xc panel">
         <div class="panel-h">Notes</div>
         <div class="panel-b" style="font-size:13.5px;color:var(--muted);white-space:pre-line">{{ $invoice->notes }}</div>
       </div>
@@ -225,7 +219,7 @@
   </div>
 
   <div>
-    <div class="panel">
+    <div class="xc panel">
       <div class="panel-h">Event log</div>
       @foreach ($invoice->events as $e)
         <div class="ev"><div class="dot"></div>
@@ -242,35 +236,35 @@
 </div>
 
 <!-- Payment modal -->
-<div id="pay-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:20px">
-  <div style="background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto">
-    <div style="padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
-      <h2 style="font-family:var(--font-display);font-size:17px;font-weight:800">Record payment · {{ $invoice->invoice_number }}</h2>
-      <button onclick="document.getElementById('pay-modal').style.display='none'" style="background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)">×</button>
+<div id="pay-modal" class="xmodal">
+  <div class="xmodal-c">
+    <div style="padding:18px 24px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font:800 17px var(--font-display);margin:0;color:var(--ink)">Record payment · {{ $invoice->invoice_number }}</h2>
+      <button onclick="document.getElementById('pay-modal').style.display='none'" style="background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)" aria-label="Close">×</button>
     </div>
     <form method="POST" action="{{ route('admin.invoices.payment', $invoice) }}">
       @csrf
       <div style="padding:20px 24px">
-        <div style="padding:12px 14px;background:#F5F4FA;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between">
-          <div><div style="color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase">Balance due</div><div style="font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--amber)">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($invoice->balance, $invoice->currency_code) }}</div></div>
+        <div style="padding:12px 14px;background:var(--fill2);border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between">
+          <div><div class="xcap" style="margin:0">Balance due</div><div style="font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--amber)">{{ $currencyCode }} {{ \App\Services\Currency\Money::format($invoice->balance, $invoice->currency_code) }}</div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-          <div><label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Amount in {{ $currencyCode }} *</label><input type="number" step="{{ 1 / (10 ** \App\Services\Currency\Money::decimals($invoice->currency_code)) }}" min="0" name="amount" id="pay-amount" value="{{ \App\Services\Currency\Money::round($invoice->balance, $invoice->currency_code) }}" required style="width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:700;text-align:right;margin-top:4px">
+          <div><label class="xmodal-l">Amount in {{ $currencyCode }} *</label><input type="number" step="{{ 1 / (10 ** \App\Services\Currency\Money::decimals($invoice->currency_code)) }}" min="0" name="amount" id="pay-amount" value="{{ \App\Services\Currency\Money::round($invoice->balance, $invoice->currency_code) }}" required class="xin" style="font-weight:700;text-align:right;margin-top:4px">
             @if ($currencyCode !== $base)
               <div id="pay-base-line" style="color:var(--muted);font-size:12.5px;margin-top:6px" data-rate="{{ rtrim(rtrim(number_format((float) $invoice->exchange_rate, 8, '.', ''), '0'), '.') }}" data-dec="{{ \App\Services\Currency\Money::decimals($base) }}"></div>
             @endif</div>
-          <div><label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Received *</label><input type="date" name="received_at" value="{{ now()->format('Y-m-d') }}" required style="width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin-top:4px"></div>
+          <div><label class="xmodal-l">Received *</label><input type="date" name="received_at" value="{{ now()->format('Y-m-d') }}" required class="xin" style="margin-top:4px"></div>
         </div>
-        <div style="margin-bottom:14px"><label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Method *</label>
-          <select name="method" required style="width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin-top:4px">
+        <div style="margin-bottom:14px"><label class="xmodal-l">Method *</label>
+          <select name="method" required class="xin" style="margin-top:4px">
             <option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="cheque">Cheque</option><option value="card">Card</option><option value="other">Other</option>
           </select></div>
-        <div style="margin-bottom:14px"><label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Reference</label><input name="reference" placeholder="UTR, cheque #, receipt ref" style="width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin-top:4px"></div>
-        <div><label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase">Internal note</label><textarea name="note" style="width:100%;min-height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;margin-top:4px"></textarea></div>
+        <div style="margin-bottom:14px"><label class="xmodal-l">Reference</label><input name="reference" placeholder="UTR, cheque #, receipt ref" class="xin" style="margin-top:4px"></div>
+        <div><label class="xmodal-l">Internal note</label><textarea name="note" class="xin" style="min-height:60px;height:auto;padding:10px 12px;margin-top:4px"></textarea></div>
       </div>
-      <div style="padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end">
-        <button type="button" class="btn ghost" onclick="document.getElementById('pay-modal').style.display='none'">Cancel</button>
-        <button type="submit" class="btn blue">Record payment</button>
+      <div style="padding:14px 24px;border-top:1px solid var(--ln);display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="xb" onclick="document.getElementById('pay-modal').style.display='none'">Cancel</button>
+        <button type="submit" class="xb pri">Record payment</button>
       </div>
     </form>
   </div>
@@ -299,7 +293,7 @@ const INV_NUMBER = @json($invoice->invoice_number);
 function openSendBack() {
   Swal.fire({
     title: 'Send back',
-    html: '<div style="color:#5F5D6E;font-size:13.5px;margin-bottom:4px">Finance will see the reason.</div>',
+    html: '<div style="color:var(--muted);font-size:13.5px;margin-bottom:4px">Finance will see the reason.</div>',
     input: 'textarea',
     inputLabel: 'Reason',
     inputPlaceholder: '',
@@ -324,7 +318,7 @@ function openWriteOff() {
   Swal.fire({
     icon: 'warning',
     title: 'Write off balance',
-    html: '<div style="color:#5F5D6E;font-size:13.5px;margin-bottom:4px">The remaining balance will be marked as written off.</div>',
+    html: '<div style="color:var(--muted);font-size:13.5px;margin-bottom:4px">The remaining balance will be marked as written off.</div>',
     input: 'textarea',
     inputLabel: 'Reason',
     inputPlaceholder: 'e.g. Client declared bankruptcy',
@@ -374,7 +368,7 @@ function openReverse(paymentId, paymentNumber) {
   Swal.fire({
     icon: 'warning',
     title: 'Reverse ' + paymentNumber,
-    html: '<div style="color:#5F5D6E;font-size:13.5px;margin-bottom:4px">The payment will be marked as reversed and the invoice balance will go back up.</div>',
+    html: '<div style="color:var(--muted);font-size:13.5px;margin-bottom:4px">The payment will be marked as reversed and the invoice balance will go back up.</div>',
     input: 'textarea',
     inputLabel: 'Reason',
     inputPlaceholder: 'e.g. Bounced cheque',
@@ -396,15 +390,15 @@ function openReverse(paymentId, paymentNumber) {
 </script>
 
 <style>
-  .swal-btn-blue{background:var(--amber) !important;color:#fff !important;border-radius:999px !important;padding:10px 22px !important;font-weight:700 !important}
-  .swal-btn-amber{background:color-mix(in srgb, var(--yellow) 85%, black 15%) !important;color:var(--ink) !important;border-radius:999px !important;padding:10px 22px !important;font-weight:700 !important}
-  .swal-btn-red{background:var(--red) !important;color:#fff !important;border-radius:999px !important;padding:10px 22px !important;font-weight:700 !important}
+  .swal-btn-blue{background:var(--btn) !important;color:var(--btntx) !important;border-radius:10px !important;padding:10px 22px !important;font-weight:700 !important}
+  .swal-btn-amber{background:var(--amber) !important;color:#fff !important;border-radius:10px !important;padding:10px 22px !important;font-weight:700 !important}
+  .swal-btn-red{background:var(--red) !important;color:#fff !important;border-radius:10px !important;padding:10px 22px !important;font-weight:700 !important}
   .swal2-popup{border-radius:16px !important;padding:24px !important}
   .swal2-title{font-family:var(--font-display),sans-serif !important;font-weight:800 !important;font-size:19px !important;text-align:left !important;padding:0 0 2px !important}
   .swal2-html-container{text-align:left !important;padding:0 !important;margin-top:0 !important}
-  .swal2-input-label{text-align:left !important;font-weight:700 !important;font-size:13px !important;color:#1B1A24 !important;margin-top:14px !important}
-  .swal2-textarea{border:1.5px solid var(--yellow) !important;border-radius:10px !important;font-family:inherit !important;font-size:14px !important;padding:12px 14px !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent) !important}
+  .swal2-input-label{text-align:left !important;font-weight:700 !important;font-size:13px !important;color:var(--ink) !important;margin-top:14px !important}
+  .swal2-textarea{border:1.5px solid var(--acc) !important;border-radius:10px !important;font-family:inherit !important;font-size:14px !important;padding:12px 14px !important;box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 15%, transparent) !important}
   .swal2-actions{justify-content:flex-end !important;margin-top:18px !important}
-  .swal2-cancel.swal2-styled{background:var(--surface) !important;color:#1B1A24 !important;border:1px solid #E6E4EE !important;border-radius:999px !important;padding:10px 22px !important;font-weight:600 !important}
+  .swal2-cancel.swal2-styled{background:var(--surface) !important;color:var(--ink) !important;border:1px solid var(--ln) !important;border-radius:10px !important;padding:10px 22px !important;font-weight:600 !important}
 </style>
 @endsection

@@ -87,7 +87,51 @@
   .xchk b{display:block;font:600 12.5px var(--font-body);color:var(--ink)}
   .xchk small{display:block;font:500 11.5px/1.4 var(--font-body);color:var(--muted);margin-top:2px}
 
+  /* page caption and usage rows */
+  .xcap{font:600 10.5px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);margin-bottom:5px}
+  .xc-l{padding:4px 14px}
+  .xch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 0}
+  .xch h3{font:700 14px var(--font-display);margin:0;color:var(--ink)}
+  .xch small{display:block;font:500 11.5px var(--font-body);color:var(--muted);margin-top:2px}
+  .xwl{display:flex;flex-direction:column}
+  .xwr{display:grid;grid-template-columns:240px 1fr 52px;gap:14px;align-items:center;padding:10px 2px;border-top:1px solid var(--ln)}
+  .xwr:first-child{border-top:0}
+  .xwr .nm b{display:block;font:600 13px var(--font-body);color:var(--ink)}
+  .xwr .nm small{font:500 11.5px var(--font-body);color:var(--muted)}
+  .xwr .pc{text-align:right;font:700 13px var(--font-display);color:var(--ink)}
+  .xwr .pc.mu{color:var(--subtle);font-weight:500}
+  .xbarm{display:block;height:8px;border-radius:4px;background:var(--field);overflow:hidden;width:100%}
+  .xbarm>i{display:block;height:100%;border-radius:4px;background:var(--tc,var(--green))}
+  .xbarm.none{background:transparent;border:1px dashed var(--ln)}
+  .xnote{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:12px;border:1px solid var(--ln);font:500 12.5px/1.45 var(--font-body);color:var(--ink);margin-bottom:12px;background:var(--surface);border-left:3px solid var(--tc)}
+
+  /* settings form: label and hint on the left, the control on the right */
+  .xsf{display:flex;flex-direction:column}
+  .xfr{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--ln)}
+  .xfr:first-child{border-top:0;padding-top:2px}
+  .xfr>label{font:600 13px var(--font-body);color:var(--ink)}
+  .xfr>label small{display:block;font:500 11.5px var(--font-body);color:var(--muted);margin-top:2px}
+  .xfr .xin{max-width:420px}
+  .xfr .xerr{grid-column:2;color:var(--red);font:600 12px var(--font-body);margin-top:-4px}
+  .xgrp{font:600 10.5px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);padding:12px 0 2px;border-top:1px solid var(--ln)}
+  .xgrp:first-child{border-top:0;padding-top:2px}
+  .xok{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green);border-radius:10px;padding:8px 12px;font:600 12.5px var(--font-body);margin:0 0 12px}
+
+  /* toggle switch on a real checkbox: <label class="xtg"><input type="checkbox" ...><i></i></label> */
+  .xtg{position:relative;display:inline-block;width:40px;height:23px;flex:none;cursor:pointer}
+  .xtg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .xtg i{position:absolute;inset:0;border-radius:12px;background:var(--field);border:1px solid var(--ln);transition:background .15s}
+  .xtg i::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+  .xtg input:checked+i{background:var(--btn);border-color:transparent}
+  .xtg input:checked+i::after{left:19px}
+  .xtg input:focus-visible+i{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+  .xnoteg{font:500 12px/1.5 var(--font-body);color:var(--muted);margin:12px 2px 0;max-width:72ch}
+
   @media (max-width:720px){
+    .xfr{grid-template-columns:1fr;gap:6px}
+    .xfr .xerr{grid-column:1}
+    .xwr{grid-template-columns:1fr 52px}
+    .xwr .br{grid-column:1 / -1;grid-row:2}
     .xph{flex-direction:column;align-items:stretch}
     .xacts{justify-content:flex-start}
     .xsrch{min-width:0;flex:1 1 100%}

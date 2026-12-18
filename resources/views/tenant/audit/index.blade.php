@@ -1,86 +1,91 @@
 @extends('layouts.admin')
 @section('title', 'Audit trail')
 @section('content')
+@include('layouts._page_ui')
 <style>
-    .pagination-nav{display:flex;align-items:center;gap:4px;justify-content:flex-end}
-    .pagination-nav a,.pagination-nav span{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:all .12s}
-    .pagination-nav a:hover{background:var(--soft)}
-    .pagination-nav .is-active{background:var(--yellow);border-color:var(--yellow);cursor:default}
-    .pagination-nav .is-disabled{color:var(--subtle);background:var(--fill2);pointer-events:none}
-    .pagination-nav .ellipsis{border:0;background:transparent;color:var(--subtle);min-width:20px}
+  .xfilt select,.xfilt input[type=date]{height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--surface);color:var(--ink);font:500 12.5px var(--font-body)}
+  .xpre{background:var(--field);padding:10px;border-radius:8px;font:400 11px Consolas,monospace;white-space:pre-wrap;margin:8px 0 0;max-width:420px;overflow-x:auto;text-align:left}
+  .xmono{font:500 12px Consolas,monospace}
 </style>
-    <h1 style="font:700 24px var(--font-display);letter-spacing:-.3px;margin-bottom:6px">Audit trail</h1>
-    <p style="color:var(--muted);margin-bottom:20px">Every change to users, roles, and company state. Read-only, kept for 3 years.</p>
 
-    <form method="GET" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <input type="date" name="from" value="{{ request('from') }}" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
-        <input type="date" name="to" value="{{ request('to') }}" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
-        <select name="actor" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
-            <option value="">All people</option>
-            @foreach ($actors as $a)
-                <option value="{{ $a->id }}" @selected((int) request('actor') === $a->id)>{{ $a->name }}</option>
-            @endforeach
-        </select>
-        <select name="action" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
-            <option value="">All actions</option>
-            @foreach ($actionGroups as $prefix => $label)
-                <option value="{{ $prefix }}." @selected(request('action') === $prefix.'.')>{{ $label }}</option>
-            @endforeach
-        </select>
-        <select name="item" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
-            <option value="">All items</option>
-            <option value="User"       @selected(request('item') === 'User')>Users</option>
-            <option value="Role"       @selected(request('item') === 'Role')>Roles</option>
-            <option value="Tenant"     @selected(request('item') === 'Tenant')>Company</option>
-        </select>
-        <button type="submit" style="background:var(--yellow);color:var(--ink);border:0;padding:9px 18px;border-radius:999px;font-weight:600;cursor:pointer">Filter</button>
-    </form>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Audit trail</h1>
+    <div class="xsub">Every change to users, roles, and company state. Read-only, kept for 3 years.</div>
+  </div>
+</div>
 
-    <div style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse;font-size:13px">
-            <thead style="background:var(--soft);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em">
-                <tr>
-                    <th style="text-align:left;padding:12px 16px;font-weight:600">When</th>
-                    <th style="text-align:left;padding:12px 16px;font-weight:600">Who</th>
-                    <th style="text-align:left;padding:12px 16px;font-weight:600">What</th>
-                    <th style="text-align:left;padding:12px 16px;font-weight:600">Item</th>
-                    <th style="text-align:left;padding:12px 16px;font-weight:600">From</th>
-                    <th style="padding:12px 16px"></th>
-                </tr>
-            </thead>
+<div class="xbar">
+  <form method="GET" class="xfilt">
+    <input type="date" name="from" value="{{ request('from') }}" aria-label="From">
+    <input type="date" name="to" value="{{ request('to') }}" aria-label="To">
+    <select name="actor" aria-label="Person">
+        <option value="">All people</option>
+        @foreach ($actors as $a)
+            <option value="{{ $a->id }}" @selected((int) request('actor') === $a->id)>{{ $a->name }}</option>
+        @endforeach
+    </select>
+    <select name="action" aria-label="Action">
+        <option value="">All actions</option>
+        @foreach ($actionGroups as $prefix => $label)
+            <option value="{{ $prefix }}." @selected(request('action') === $prefix.'.')>{{ $label }}</option>
+        @endforeach
+    </select>
+    <select name="item" aria-label="Item">
+        <option value="">All items</option>
+        <option value="User"       @selected(request('item') === 'User')>Users</option>
+        <option value="Role"       @selected(request('item') === 'Role')>Roles</option>
+        <option value="Tenant"     @selected(request('item') === 'Tenant')>Company</option>
+    </select>
+    <button type="submit" class="xb">Filter</button>
+  </form>
+</div>
+
+<section class="xc xc-t">
+  <table class="xtbl">
+    <thead>
+      <tr>
+        <th>When</th>
+        <th>Who</th>
+        <th>What</th>
+        <th>Item</th>
+        <th>From</th>
+        <th></th>
+      </tr>
+    </thead>
             <tbody>
                 @forelse ($logs as $log)
-                    <tr style="border-top:1px solid var(--line)">
-                        <td style="padding:12px 16px;color:var(--muted);font-size:12px;white-space:nowrap">{{ $log->created_at->format('d M Y H:i:s') }}</td>
-                        <td style="padding:12px 16px;font-weight:600">{{ $log->actor_name ?? '—' }}</td>
-                        <td style="padding:12px 16px;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px">{{ $log->action }}</td>
-                        <td style="padding:12px 16px;color:var(--muted)">
+                    <tr>
+                        <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ $log->created_at->format('d M Y H:i:s') }}</td>
+                        <td class="b">{{ $log->actor_name ?? '—' }}</td>
+                        <td class="xmono">{{ $log->action }}</td>
+                        <td style="color:var(--muted)">
                             {{ $log->item_type ? class_basename($log->item_type) : '—' }}
                             @if ($log->item_id)<span style="color:var(--subtle)">#{{ $log->item_id }}</span>@endif
                         </td>
-                        <td style="padding:12px 16px;color:var(--muted);font-family:'JetBrains Mono',Consolas,monospace;font-size:12px">{{ $log->ip_address ?? '—' }}</td>
-                        <td style="padding:12px 16px;text-align:right">
+                        <td class="xmono" style="color:var(--muted)">{{ $log->ip_address ?? '—' }}</td>
+                        <td class="r">
                             @if ($log->old_values || $log->new_values)
                                 <details>
-                                    <summary style="cursor:pointer;color:var(--ink);font-weight:600;font-size:12px;text-decoration:underline">Values</summary>
-                                    <pre style="background:var(--soft);padding:10px;border-radius:8px;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;white-space:pre-wrap;margin-top:8px;max-width:420px;overflow-x:auto">@if ($log->old_values){{ 'OLD: ' . json_encode($log->old_values, JSON_PRETTY_PRINT) . "\n" }}@endif
+                                    <summary style="cursor:pointer;color:var(--ink);font-weight:600;font-size:12px">Values</summary>
+                                    <pre class="xpre">@if ($log->old_values){{ 'OLD: ' . json_encode($log->old_values, JSON_PRETTY_PRINT) . "\n" }}@endif
 @if ($log->new_values){{ 'NEW: ' . json_encode($log->new_values, JSON_PRETTY_PRINT) }}@endif</pre>
                                 </details>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="padding:40px;text-align:center;color:var(--muted)">No activity matches these filters.</td></tr>
+                    <tr><td colspan="6" class="xempty">No activity matches these filters.</td></tr>
                 @endforelse
             </tbody>
-        </table>
-    </div>
+  </table>
+</section>
 
     @if ($logs->hasPages())
-        <div style="margin-top:16px">
-            <nav class="pagination-nav">
+        <div class="xpg" style="justify-content:flex-end">
+            <nav class="xpn">
                 @if ($logs->onFirstPage())
-                    <span class="is-disabled">‹</span>
+                    <span class="off">‹</span>
                 @else
                     <a href="{{ $logs->previousPageUrl() }}">‹</a>
                 @endif
@@ -93,9 +98,9 @@
                         ->values();
                 @endphp
                 @foreach ($show as $i => $page)
-                    @if ($i > 0 && $page - $show[$i-1] > 1) <span class="ellipsis">…</span> @endif
+                    @if ($i > 0 && $page - $show[$i-1] > 1) <span class="dots">…</span> @endif
                     @if ($page === $current)
-                        <span class="is-active">{{ $page }}</span>
+                        <span class="on">{{ $page }}</span>
                     @else
                         <a href="{{ $logs->url($page) }}">{{ $page }}</a>
                     @endif
@@ -104,7 +109,7 @@
                 @if ($logs->hasMorePages())
                     <a href="{{ $logs->nextPageUrl() }}">›</a>
                 @else
-                    <span class="is-disabled">›</span>
+                    <span class="off">›</span>
                 @endif
             </nav>
         </div>

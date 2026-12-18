@@ -2,134 +2,107 @@
 @section('title', 'Import clients')
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .crumb{font-size:13px;color:var(--muted);margin-bottom:12px}
-  .crumb a{color:var(--ink);text-decoration:underline}
-  .page-h1{font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:6px}
-  .page-sub{color:var(--muted);font-size:14px;margin-bottom:22px;max-width:620px}
-
-  .card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;padding:24px;margin-bottom:14px}
-  .card h3{font-family:var(--font-display);font-weight:700;font-size:16px;margin-bottom:10px}
-
-   .drop{
-  border:2px dashed var(--ln);
-  border-radius:14px;
-  background:var(--fill2);
-  padding:36px 20px;
-  text-align:center;
-  cursor:pointer;
-  transition:all .15s;
-
-  display:flex;              /* was: default inline */
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  min-height:150px;
-}
-  .drop.hover{border-color:var(--amber);background:color-mix(in srgb, var(--amber) 6%, white)}
-  .drop svg{color:var(--amber);margin-bottom:6px;display:block}
-  .drop .main{font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--ink)}
-  .drop .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
-  .drop input[type=file]{display:none}
-  .filechip{margin-top:12px;display:none;align-items:center;gap:8px;background:var(--yellow-soft);color:var(--amber);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px}
-  .filechip.show{display:inline-flex}
-
-  .check-row{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;background:var(--fill2);border:1px solid var(--ln);border-radius:10px;cursor:pointer;margin-top:16px}
-  .check-row input{appearance:none;width:18px;height:18px;border:1.5px solid var(--ln);border-radius:5px;cursor:pointer;position:relative;flex-shrink:0;margin-top:1px;background:var(--surface)}
-  .check-row input:checked{background:var(--amber);border-color:var(--amber)}
-  .check-row input:checked::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .check-row .ttl{font-weight:700;font-size:13.5px}
-  .check-row .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
-
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
-  .cols .col{background:var(--fill2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--muted)}
-  .cols .col b{color:var(--ink);display:block;margin-bottom:4px}
-
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-primary:disabled{background:#B4B4B4;cursor:not-allowed}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--ln)}
-  .btn-ghost:hover{border-color:#0F0F17}
-
-  .formact{display:flex;gap:10px;align-items:center;margin-top:20px}
-
-  .alert-err{background:var(--red-soft);border:1px solid var(--ln);color:var(--red);padding:12px 14px;border-radius:10px;margin-bottom:14px;font-size:13.5px}
+  .xform{padding:22px;max-width:760px;margin-bottom:14px}
+  .xform h3{font:700 14px var(--font-display);color:var(--ink);margin:0 0 10px}
+  .xform p{font:500 12.5px/1.5 var(--font-body);color:var(--muted);margin:0 0 10px}
+  .xdrop{border:2px dashed var(--ln);border-radius:14px;background:var(--fill2);padding:30px 20px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:140px}
+  .xdrop.hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--surface))}
+  .xdrop svg{color:var(--acc);margin-bottom:6px}
+  .xdrop .main{font:700 14px var(--font-display);color:var(--ink)}
+  .xdrop .sub{font:500 12px var(--font-body);color:var(--muted);margin-top:4px}
+  .xdrop input[type=file]{display:none}
+  .xchip{margin-top:12px;display:none;align-items:center;gap:8px;background:var(--field);color:var(--ink);padding:7px 14px;border-radius:999px;font:600 12.5px var(--font-body)}
+  .xchip.show{display:inline-flex}
+  .xcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 0}
+  .xcols .col{background:var(--fill2);border-radius:10px;padding:10px 14px;font:500 12.5px/1.5 var(--font-body);color:var(--muted)}
+  .xcols .col b{color:var(--ink);display:block;margin-bottom:4px}
+  @media (max-width:700px){.xcols{grid-template-columns:1fr}}
+  .xfa{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .xb:disabled{opacity:.5;cursor:not-allowed}
+  .xrowerr{padding-left:18px;font:500 12.5px var(--font-body);color:var(--red);margin:0}
 </style>
 
-<div class="crumb"><a href="{{ route('admin.clients.index') }}">Clients</a> / Import</div>
-<h1 class="page-h1">Import clients from CSV</h1>
-<p class="page-sub">Upload a CSV file to create multiple clients at once. Columns are matched by name (case-insensitive). Only the <strong>name</strong> column is required.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Import clients from CSV</h1>
+    <div class="xsub">Upload a CSV file to create multiple clients at once. Columns are matched by name (case-insensitive). Only the <strong>name</strong> column is required.</div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('admin.clients.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>{{ term_cap('client', 'plural') }}</span>
+    </a>
+  </div>
+</div>
 
 @if (session('error'))
-  <div class="alert-err">{{ session('error') }}</div>
+  <div class="xnote t-cor">{{ session('error') }}</div>
 @endif
 
 <form method="POST" action="{{ route('admin.clients.import.store') }}" enctype="multipart/form-data" id="import-form">
   @csrf
 
   {{-- 1. SAMPLE --}}
-  <div class="card">
+  <div class="xc xform">
     <h3>1. Download the template</h3>
-    <p style="font-size:13.5px;color:#5F5D6E;margin-bottom:10px">
-      Fill in your rows and save as CSV. All columns are optional except <b>name</b>.
-    </p>
-    <a href="{{ route('admin.clients.import.sample') }}" class="btn btn-ghost">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download sample CSV
+    <p>Fill in your rows and save as CSV. All columns are optional except <b>name</b>.</p>
+    <a href="{{ route('admin.clients.import.sample') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Download sample CSV</span>
     </a>
 
-    <div class="cols">
+    <div class="xcols">
       <div class="col"><b>Required</b>name</div>
       <div class="col"><b>Optional</b>client_code, contact_person, email, phone, tax_id, payment_terms_days, billing_address, notes, is_active</div>
     </div>
   </div>
 
   {{-- 2. UPLOAD --}}
-  <div class="card">
+  <div class="xc xform">
     <h3>2. Upload your CSV</h3>
 
-    <label class="drop" id="drop">
-      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <label class="xdrop drop" id="drop">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       <div class="main">Click to choose a file, or drag and drop</div>
       <div class="sub">CSV, up to 2 MB</div>
       <input type="file" name="csv" id="csvfile" accept=".csv,text/csv">
     </label>
 
-    <span class="filechip" id="chip">
+    <span class="xchip filechip" id="chip">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       <span id="chipname">—</span>
     </span>
 
-    @error('csv')<div class="alert-err" style="margin-top:10px">{{ $message }}</div>@enderror
+    @error('csv')<div class="xnote t-cor" style="margin:10px 0 0">{{ $message }}</div>@enderror
   </div>
 
   {{-- 3. OPTIONS --}}
-  <div class="card">
+  <div class="xc xform">
     <h3>3. Options</h3>
-    <label class="check-row">
+    <label class="xchk">
       <input type="hidden" name="update_existing" value="0">
       <input type="checkbox" name="update_existing" value="1">
-      <div>
-        <div class="ttl">Update existing clients</div>
-        <div class="sub">If a row matches an existing client by code or name, update it instead of skipping.</div>
-      </div>
+      <span>
+        <b>Update existing clients</b>
+        <small>If a row matches an existing client by code or name, update it instead of skipping.</small>
+      </span>
     </label>
   </div>
 
   {{-- 4. ACTIONS --}}
-  <div class="formact">
-    <button type="submit" class="btn btn-primary" id="submit-btn">Import clients</button>
-    <a href="{{ route('admin.clients.index') }}" class="btn btn-ghost">Cancel</a>
+  <div class="xfa">
+    <button type="submit" class="xb pri" id="submit-btn">Import clients</button>
+    <a href="{{ route('admin.clients.index') }}" class="xb">Cancel</a>
   </div>
 </form>
 
 {{-- Row-level errors from the last import --}}
 @if (session('import_errors') && count(session('import_errors')))
-  <div class="card" style="margin-top:18px">
+  <div class="xc xform" style="margin-top:18px">
     <h3>Row issues</h3>
-    <ul style="padding-left:18px;font-size:13.5px;color:#C2381B">
+    <ul class="xrowerr">
       @foreach (session('import_errors') as $err)
         <li>{{ $err }}</li>
       @endforeach

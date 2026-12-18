@@ -2,23 +2,20 @@
 @section('title', 'Dispatch calendar')
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .cal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .cal-cap{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:4px}
-  .cal-head h1{margin:0;font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.3px;line-height:1.15}
-  .cal-stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted)}
-  .cal-stats b{color:var(--ink);font-weight:700;margin-right:3px}.cal-stats .amb b{color:#B7791F}
-  .cal-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cal-stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font:500 12.5px var(--font-body);color:var(--muted)}
+  .cal-stats b{color:var(--ink);font-weight:700;margin-right:3px}.cal-stats .amb b{color:var(--amber)}
   .cal-rng{display:inline-flex;align-items:center;gap:2px;height:38px;border:1px solid var(--ln);border-radius:10px;background:var(--surface);padding:0 4px}
   .cal-rng a{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--muted);text-decoration:none}
   .cal-rng a:hover{background:var(--soft)}.cal-rng span{font-size:12.5px;font-weight:600;padding:0 6px;color:var(--ink);white-space:nowrap}
   .cal-this{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;padding:0 4px}
   .cal-links a{font-size:12.5px;font-weight:600;margin-left:12px;text-decoration:none;color:var(--acc,var(--brand))}
   .cal-assign{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
-  .cal-assign>b{font-size:13px;white-space:nowrap}.cal-assign>b em{font-style:normal;font-size:11px;background:#FFF3DC;color:#B7791F;border-radius:6px;padding:1px 7px;margin-left:6px}
-  .cal-ach{flex:1;min-width:190px;display:block;text-decoration:none;color:var(--ink);border:1px dashed #E5B54B;background:#FFF8EA;border-radius:10px;padding:7px 11px;font-size:12.5px}
-  .cal-ach .n{font:600 10.5px var(--font-body);color:#B7791F;margin-right:6px}.cal-ach b{font-weight:600}
-  .cal-ach small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.cal-ach small i{font-style:normal;color:#C2410C;font-weight:600}
+  .cal-assign>b{font-size:13px;white-space:nowrap}.cal-assign>b em{font-style:normal;font-size:11px;background:color-mix(in srgb,var(--amber) 14%,var(--surface));color:var(--amber);border-radius:6px;padding:1px 7px;margin-left:6px}
+  .cal-ach{flex:1;min-width:190px;display:block;text-decoration:none;color:var(--ink);border:1px dashed var(--amber);background:color-mix(in srgb,var(--amber) 8%,var(--surface));border-radius:10px;padding:7px 11px;font-size:12.5px}
+  .cal-ach .n{font:600 10.5px var(--font-body);color:var(--amber);margin-right:6px}.cal-ach b{font-weight:600}
+  .cal-ach small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.cal-ach small i{font-style:normal;color:var(--red);font-weight:600}
   .cal-aw{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--acc,var(--brand));text-decoration:none;white-space:nowrap}
   .cal-legend{display:flex;justify-content:flex-end;gap:14px;font-size:11.5px;color:var(--muted);margin:0 0 10px;flex-wrap:wrap}
   .cal-legend i{display:inline-block;width:3px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
@@ -35,11 +32,11 @@
   .tc{display:flex;gap:9px;align-items:center}
   .tc .av{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
   .tc b{display:block;font-size:12.5px;font-weight:600}.tc small{display:block;font-size:11px;color:var(--subtle);margin-top:1px}
-  .tc .bar{display:block;height:4px;width:46px;border-radius:3px;background:var(--soft);margin:4px 0 1px;overflow:hidden}.tc .bar i{display:block;height:100%;background:var(--acc,var(--brand))}.tc .bar i.hi{background:#F2B33D}
+  .tc .bar{display:block;height:4px;width:46px;border-radius:3px;background:var(--soft);margin:4px 0 1px;overflow:hidden}.tc .bar i{display:block;height:100%;background:var(--acc,var(--brand))}.tc .bar i.hi{background:var(--amber)}
   .cal-cell.over{background:color-mix(in srgb,var(--brand) 12%,var(--surface));box-shadow:inset 0 0 0 2px var(--acc,var(--brand))}
   .cal-card{display:block;text-decoration:none;color:var(--ink);background:var(--soft);border:0;border-left:3px solid var(--acc,var(--brand));border-radius:8px;padding:5px 8px;margin-bottom:5px;font-size:11.5px;line-height:1.35;cursor:grab;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .cal-card.locked{cursor:default;border-left-color:#9AA0AA}
-  .cal-card.emergency{border-left-color:#E36B6B;background:#FDECEC}
+  .cal-card.locked{cursor:default;border-left-color:var(--subtle)}
+  .cal-card.emergency{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--surface))}
   .cal-card.drag{opacity:.4}
   .cal-card b{font-size:11.5px;font-weight:700;margin-right:4px}
   .cal-card span{display:inline;color:var(--muted)}
@@ -53,11 +50,11 @@
   .cal-box h2{font-size:17px;margin-bottom:4px}
   .cal-box .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
   .cal-box label{font-size:12px;font-weight:600;display:block;margin-bottom:4px}
-  .cal-box input{width:100%;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:12px}
+  .cal-box input{width:100%;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);margin-bottom:12px}
   .cal-box .err{color:var(--red);font-size:12px;font-weight:600;margin-bottom:10px;display:none}
   .cal-box .row{display:flex;justify-content:flex-end;gap:8px}
-  .cal-btn{font-size:13px;font-weight:600;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
-  .cal-btn.pri{background:var(--amber);border-color:var(--amber);color:#fff}
+  .cal-btn{font-size:13px;font-weight:600;padding:9px 18px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);cursor:pointer}
+  .cal-btn.pri{background:var(--btn);border-color:transparent;color:var(--btntx)}
 </style>
 
 @php
@@ -69,9 +66,9 @@
   $rangeTxt = $ws->format('j') . ($ws->format('M') === $we->format('M') ? '' : ' ' . $ws->format('M')) . ' – ' . $we->format('j M');
   $init = fn ($n) => collect(preg_split('/\s+/', trim($n)))->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
 @endphp
-<div class="cal-head">
-  <div>
-    <div class="cal-cap">Week {{ $ws->isoWeek }} · {{ $rangeTxt }}</div>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap">Week {{ $ws->isoWeek }} · {{ $rangeTxt }}</div>
     <h1>Dispatch calendar</h1>
     <div class="cal-stats">
       <span><b>{{ $techs->count() }}</b>technicians</span>
@@ -80,7 +77,7 @@
       <span class="amb"><b>{{ $toAssignCount }}</b>to assign</span>
     </div>
   </div>
-  <div class="cal-acts">
+  <div class="xacts">
     <span class="cal-links"><a href="{{ route('dispatch.workload') }}">Workload</a><a href="{{ route('dispatch.time-off') }}">Time off</a></span>
     <div class="cal-rng">
       <a href="{{ route('dispatch.calendar', ['week' => $prevWeek]) }}" aria-label="Previous week"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
@@ -89,7 +86,7 @@
     </div>
     @unless ($isThis)<a class="cal-this" href="{{ route('dispatch.calendar', ['week' => $thisWeek]) }}">This week</a>@endunless
     @if (\App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'sr.assign'))
-      <a class="btn btn-primary" href="{{ route('service-requests.index', ['stage' => 'assign']) }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Schedule a job</a>
+      <a class="xb pri" href="{{ route('service-requests.index', ['stage' => 'assign']) }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Schedule a job</a>
     @endif
   </div>
 </div>
@@ -108,7 +105,7 @@
 </div>
 
 <div class="cal-legend">
-  <span><i style="background:var(--acc,var(--brand))"></i>Scheduled</span><span><i style="background:#E36B6B"></i>Emergency</span><span><i style="background:#9AA0AA"></i>Started</span><span><i style="background:repeating-linear-gradient(135deg,#C9CDD4 0 3px,#fff 3px 6px)"></i>Time off</span>
+  <span><i style="background:var(--acc,var(--brand))"></i>Scheduled</span><span><i style="background:var(--red)"></i>Emergency</span><span><i style="background:var(--subtle)"></i>Started</span><span><i style="background:repeating-linear-gradient(135deg,var(--ln) 0 3px,var(--surface) 3px 6px)"></i>Time off</span>
 </div>
 
 <div class="cal-scroll">

@@ -3,118 +3,71 @@
 @section('hide_layout_errors', true)
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:6px}
-  .breadcrumb a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  .breadcrumb a:hover{color:var(--amber);border-color:var(--yellow)}
-  .page-head{margin-bottom:22px}
-  .page-head h1{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.3px}
-  .page-head p{color:var(--muted);font-size:13px;margin-top:3px}
-
-  .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
-  .btn-ghost:hover{background:var(--soft)}
-
   .form-wrap{display:flex;flex-direction:column;gap:16px}
 
   /* Section card */
-  .section{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .section-head{padding:18px 24px 14px;background:var(--fill2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-  .section-head .num{
-    width:28px;height:28px;border-radius:50%;background:var(--yellow);color:var(--ink);
-    display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:13px;font-weight:700;flex-shrink:0;
-  }
-  .section-head h3{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0}
-  .section-head .sub{font-size:11px;color:var(--muted);margin-top:2px;display:block}
-  .section-body{padding:22px 24px}
+  .section{background:var(--surface);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .section-head{padding:16px 22px 12px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:12px}
+  .section-head .num{width:26px;height:26px;border-radius:50%;background:var(--btn);color:var(--btntx);display:flex;align-items:center;justify-content:center;font:700 12px var(--font-display);flex-shrink:0}
+  .section-head h3{font:700 14px var(--font-display);color:var(--ink);margin:0}
+  .section-head .sub{font:500 12px var(--font-body);color:var(--muted);margin-top:2px;display:block}
+  .section-body{padding:20px 22px}
 
-  /* 2-column grid */
   .row-2{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
   .row-2 .full{grid-column:1 / -1}
   @media (max-width:720px){ .row-2{grid-template-columns:1fr} }
 
   .field{display:flex;flex-direction:column}
-  .field label.lbl{display:block;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;letter-spacing:.02em}
+  .field label.lbl{display:block;font:600 12px var(--font-body);color:var(--ink);margin-bottom:6px}
   .field .req{color:var(--red);margin-left:2px}
   .field .opt{color:var(--subtle);font-weight:400;margin-left:4px}
-  .field .hint{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+  .field .hint,.hint{display:block;font:500 11px var(--font-body);color:var(--muted);margin-top:5px}
 
-  .input, .textarea, .select{
-    width:100%;font-family:var(--font-body);font-size:13px;padding:11px 14px;border-radius:10px;
-    border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;
-  }
-  .input:focus, .textarea:focus, .select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
-  .textarea{min-height:110px;resize:vertical;font-family:inherit}
-  .select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
-  .select:disabled{background-color:var(--fill2);color:var(--muted);cursor:not-allowed}
+  .input,.textarea,.select{width:100%;font:500 13px var(--font-body);padding:0 12px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);outline:0;box-sizing:border-box}
+  .input:focus,.textarea:focus,.select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+  .textarea{height:auto;min-height:110px;padding:10px 12px;resize:vertical}
+  .select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238B89A0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+  .select:disabled{background-color:var(--field);color:var(--subtle);cursor:not-allowed}
 
-  .field.has-error .input, .field.has-error .textarea, .field.has-error .select{border-color:var(--red);background:var(--red-soft)}
-  .err-inline{display:block;font-size:11px;color:var(--red);margin-top:5px;font-weight:500}
+  .field.has-error .input,.field.has-error .textarea,.field.has-error .select{border-color:var(--red)}
+  .err-inline{display:block;font:600 11px var(--font-body);color:var(--red);margin-top:5px}
 
   /* Priority segmented control */
   .priority-row{display:flex;flex-wrap:wrap;gap:8px}
-  .priority-pill{
-    display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);
-    border-radius:999px;background:var(--surface);cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);
-    transition:all .12s;position:relative;
-  }
-  .priority-pill:hover{border-color:#D7D4CB;background:var(--fill2)}
+  .priority-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--surface);cursor:pointer;font:600 12.5px var(--font-body);color:var(--ink);transition:all .12s;position:relative}
+  .priority-pill:hover{background:var(--fill2)}
   .priority-pill input{position:absolute;opacity:0;pointer-events:none}
-  .priority-pill .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);transition:all .12s;flex-shrink:0}
-  .priority-pill.is-selected{border-color:var(--yellow);background:var(--pop-amb-b);color:var(--ink)}
-  .priority-pill.is-selected .dot{border-color:var(--amber);background:var(--amber);box-shadow:inset 0 0 0 2px #fff}
-  .priority-pill[data-level=emergency].is-selected{border-color:var(--red);background:#FEF2F2}
-  .priority-pill[data-level=emergency].is-selected .dot{border-color:var(--red);background:var(--red)}
-  .priority-pill[data-level=critical].is-selected{border-color:#F97316;background:#FFF7ED}
-  .priority-pill[data-level=critical].is-selected .dot{border-color:#F97316;background:#F97316}
+  .priority-pill .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ln);flex-shrink:0}
+  .priority-pill.is-selected{border-color:var(--acc);background:var(--fill)}
+  .priority-pill.is-selected .dot{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 2px var(--surface)}
+  .priority-pill[data-level=emergency].is-selected,.priority-pill[data-level=critical].is-selected{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surface))}
+  .priority-pill[data-level=emergency].is-selected .dot,.priority-pill[data-level=critical].is-selected .dot{border-color:var(--red);background:var(--red)}
 
-  .emergency-note{font-size:11px;color:var(--amber);margin-top:8px;display:none;background:var(--pop-amb-b);border:1px solid var(--yellow);padding:8px 12px;border-radius:8px}
+  .emergency-note{font:500 12px var(--font-body);color:var(--ink);margin-top:8px;display:none;background:var(--surface);border:1px solid var(--ln);border-left:3px solid var(--amber);padding:9px 12px;border-radius:10px}
   .emergency-note.show{display:block}
-  .emergency-note strong{color:var(--amber)}
 
-  /* === FILE UPLOAD === */
+  /* File upload */
   .uploader{display:flex;flex-direction:column;gap:14px}
-  .drop-zone{
-    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:8px;padding:28px 20px;border:1.5px dashed var(--line);border-radius:12px;background:var(--fill2);
-    cursor:pointer;transition:all .15s;text-align:center;
-  }
-  .drop-zone:hover, .drop-zone.is-dragover{border-color:var(--yellow);background:var(--pop-amb-b)}
+  .drop-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:26px 20px;border:1.5px dashed var(--ln);border-radius:12px;background:var(--fill2);cursor:pointer;transition:all .15s;text-align:center}
+  .drop-zone:hover,.drop-zone.is-dragover{border-color:var(--acc);background:var(--fill)}
   .drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
-  .drop-zone .ico{
-    width:40px;height:40px;border-radius:12px;background:var(--yellow-soft);color:var(--amber);
-    display:flex;align-items:center;justify-content:center;
-  }
+  .drop-zone .ico{width:40px;height:40px;border-radius:12px;background:var(--fill);color:var(--acc);display:flex;align-items:center;justify-content:center}
   .drop-zone .ico svg{width:20px;height:20px}
-  .drop-zone .main{font-size:13px;font-weight:600;color:var(--ink)}
-  .drop-zone .main span{color:var(--amber);text-decoration:underline}
+  .drop-zone .main{font:600 13px var(--font-body);color:var(--ink)}
+  .drop-zone .main span{color:var(--acc);text-decoration:underline}
   .drop-zone .sub{font-size:11px;color:var(--muted)}
 
-  .preview-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));gap:12px}
-  .preview{
-    position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);
-    display:flex;flex-direction:column;transition:all .12s;
-  }
-  .preview:hover{border-color:#C7C3BF;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-  .preview .thumb{
-    aspect-ratio:4/3;background:var(--fill2);display:flex;align-items:center;justify-content:center;
-    overflow:hidden;position:relative;
-  }
+  .preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+  .preview{position:relative;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+  .preview .thumb{aspect-ratio:4/3;background:var(--fill2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
   .preview .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .preview .thumb .pdf-ico{
-    width:40px;height:48px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:4px;
-    display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#991B1B;letter-spacing:.03em;
-  }
+  .preview .thumb .pdf-ico{width:40px;height:48px;background:color-mix(in srgb,var(--red) 10%,var(--surface));border:1px solid var(--red);border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 9px var(--font-body);color:var(--red);letter-spacing:.03em}
   .preview .meta{padding:8px 10px;font-size:11px;line-height:1.3}
   .preview .meta .name{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .preview .meta .size{color:var(--muted);margin-top:2px}
-  .preview .rm{
-    position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;
-    background:rgba(27,26,36,.72);border:0;color:#fff;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;transition:background .12s;
-  }
+  .preview .rm{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(27,26,36,.72);border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s}
   .preview .rm:hover{background:var(--red)}
   .preview .rm svg{width:12px;height:12px}
 
@@ -122,26 +75,24 @@
   .upload-tally strong{color:var(--ink)}
 
   /* Form actions bar */
-  .form-actions{
-    display:flex;gap:10px;align-items:center;padding:16px 24px;
-    background:var(--surface);border:1px solid var(--line);border-radius:14px;
-    position:sticky;bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.04);
-  }
+  .form-actions{display:flex;gap:8px;align-items:center;padding:14px 22px;background:var(--surface);border:1px solid var(--ln);border-radius:14px;position:sticky;bottom:16px;box-shadow:var(--shadow)}
   .form-actions .spacer{flex:1}
 
-    .section-sublabel{
-    font-size:11px;font-weight:600;color:var(--subtle);
-    text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;
-  }
+  .section-sublabel{font:600 10.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
 </style>
 
-<div class="breadcrumb">
-  <a href="{{ route('service-requests.index') }}">Requests</a> / {{ $mode === 'create' ? 'New request' : 'Edit request' }}
-</div>
-
-<div class="page-head">
-  <h1>{{ $mode === 'create' ? 'New request' : 'Edit request' }}</h1>
-  <p>{{ $mode === 'create' ? 'Log a request for a client.' : 'Update the details of this service request.' }}</p>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap"><a href="{{ route('service-requests.index') }}" style="color:inherit;text-decoration:none">Requests</a> / {{ $mode === 'create' ? 'New request' : 'Edit request' }}</div>
+    <h1>{{ $mode === 'create' ? 'New request' : 'Edit request' }}</h1>
+    <div class="xsub">{{ $mode === 'create' ? 'Log a request for a client.' : 'Update the details of this service request.' }}</div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('service-requests.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+  </div>
 </div>
 
 <form method="POST"
@@ -219,16 +170,16 @@
 
         {{-- MULTI-TRADE (MTR-01) --}}
         @if (! $sr->exists && ($multiTrade ?? false))
-        <div class="full" id="trade-box" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
+        <div class="full" id="trade-box" style="border:1px solid var(--ln);border-radius:10px;padding:12px 14px">
           <label class="lbl"><input type="checkbox" id="trade-on"> This job needs several trades <span class="opt">(2 to 10, each with its own category)</span></label>
           <div id="trade-rows" style="display:none;margin-top:10px"></div>
-          <button type="button" id="trade-add" class="btn btn-ghost" style="display:none;margin-top:8px">Add a trade</button>
+          <button type="button" id="trade-add" class="xb" style="display:none;margin-top:8px">Add a trade</button>
         </div>
         @endif
 
         {{-- WORKSHOP (DEP-02) --}}
         @if (! $sr->exists && ($depotOn ?? false) && $workshops->isNotEmpty())
-        <div class="full" id="depot-box" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
+        <div class="full" id="depot-box" style="border:1px solid var(--ln);border-radius:10px;padding:12px 14px">
           <label class="lbl"><input type="checkbox" id="depot-on" name="service_mode" value="depot" @checked(old('service_mode') === 'depot')> Service the equipment at our workshop</label>
           <div id="depot-pick" style="display:none;margin-top:8px">
             <select name="workshop_site_id" class="select"><option value="">Choose a workshop</option>@foreach ($workshops as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach</select>
@@ -239,7 +190,7 @@
 
         {{-- BATCH (BAT-02): many assets of this site in one request --}}
         @if (! $sr->exists)
-        <div class="full" id="batch-box" style="display:none;border:1px solid var(--line);border-radius:10px;padding:12px 14px">
+        <div class="full" id="batch-box" style="display:none;border:1px solid var(--ln);border-radius:10px;padding:12px 14px">
           <label class="lbl"><input type="checkbox" id="batch-on"> Make this a batch request <span class="opt">(2 to 200 assets of this site and category)</span></label>
           <div id="batch-list" style="display:none;max-height:260px;overflow:auto;margin-top:10px"></div>
           <label id="batch-confirm" style="display:none;margin-top:8px;font-size:12px"><input type="checkbox" name="confirm_open" value="1"> Include assets that already have an open request</label>
@@ -249,7 +200,7 @@
 
         {{-- Asset warranty and recent requests --}}
         <div class="full" id="asset-info"
-             style="display:none;background:#FCFBF8;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12px"></div>
+             style="display:none;background:var(--fill2);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;font-size:12px"></div>
 
         {{-- PRIORITY --}}
         <div class="field full {{ $errors->has('priority') ? 'has-error' : '' }}">
@@ -405,9 +356,9 @@
 
   {{-- ============= STICKY ACTIONS BAR ============= --}}
   <div class="form-actions">
-    <a href="{{ route('service-requests.index') }}" class="btn btn-ghost">Cancel</a>
+    <a href="{{ route('service-requests.index') }}" class="xb">Cancel</a>
     <div class="spacer"></div>
-    <button type="submit" class="btn btn-primary">
+    <button type="submit" class="xb pri">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       {{ $mode === 'create' ? 'Create request' : 'Save changes' }}
     </button>
@@ -552,7 +503,7 @@
           + '<select class="select" name="children[' + i + '][technician_id]"><option value="">Technician (optional)</option>' + techs.map(t => '<option value="' + t.id + '">' + esc(t.name) + '</option>').join('') + '</select>'
           + '<input class="input" type="datetime-local" name="children[' + i + '][planned_at]">'
           + '<input class="input" name="children[' + i + '][notes]" placeholder="Notes" maxlength="500">'
-          + '<button type="button" class="btn btn-ghost">Remove</button>';
+          + '<button type="button" class="xb">Remove</button>';
         d.querySelector('button').addEventListener('click', () => d.remove());
         rows.appendChild(d);
       }

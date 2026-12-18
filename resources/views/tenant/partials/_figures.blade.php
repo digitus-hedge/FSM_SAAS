@@ -1,7 +1,8 @@
 {{-- Reports-Summaries-Preferences spec RPT-03 to RPT-07: the new figures. $figures is null when the plan or the permission is missing. --}}
 @if (! empty($figures))
+@include('layouts._page_ui')
 <div style="margin-top:22px">
-  <h3 style="margin-bottom:10px">Operations figures</h3>
+  <div class="xcap">Operations figures</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
     @php
       $tile = function ($label, $value, $sub = null) {
@@ -18,18 +19,18 @@
       ];
     @endphp
     @foreach ($tiles as $t)
-      <div class="card" style="padding:14px">
-        <div style="font-size:12px;color:var(--muted)">{{ $t['label'] }}</div>
-        <div style="font-size:22px;font-weight:700;margin-top:4px">{{ $t['value'] ?? 'No data yet' }}</div>
+      <div class="xc" style="padding:14px">
+        <div style="font:600 12px var(--font-body);color:var(--muted)">{{ $t['label'] }}</div>
+        <div style="font:700 22px var(--font-display);color:var(--ink);margin-top:4px">{{ $t['value'] ?? 'No data yet' }}</div>
         @if ($t['sub'])<div style="font-size:12px;color:var(--muted);margin-top:4px">{{ $t['sub'] }}</div>@endif
       </div>
     @endforeach
-    <div class="card" style="padding:14px">
+    <div class="xc" style="padding:14px">
       <div style="font-size:12px;color:var(--muted)">Contract use</div>
       @forelse ($f['contract_use'] ?? [] as $c)
         <div style="font-size:13px;margin-top:4px">{{ $c['contract'] }}: {{ $c['used'] }} of {{ $c['max'] }} ({{ $c['percent'] }}%)</div>
       @empty
-        <div style="font-size:22px;font-weight:700;margin-top:4px">No data yet</div>
+        <div style="font:700 22px var(--font-display);color:var(--ink);margin-top:4px">No data yet</div>
       @endforelse
     </div>
   </div>

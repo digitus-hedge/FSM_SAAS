@@ -5,7 +5,7 @@
       @continue($clientOnly && empty($f['visible_to_client']))
       @continue(! array_key_exists($f['key'], $answers))
       @php($v = $answers[$f['key']])
-      <tr style="border-top:1px solid var(--line)">
+      <tr style="border-top:1px solid var(--ln)">
         <td style="padding:6px 8px 6px 0;width:45%;color:var(--muted)">{{ $f['label'] }}</td>
         <td style="padding:6px 0">
           @if (in_array($f['type'], ['photo', 'signature'], true))

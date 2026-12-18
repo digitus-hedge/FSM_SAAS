@@ -3,150 +3,65 @@
 @section('hide_layout_errors', true)
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .page-head h1{font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink)}
-  .page-head p{color:var(--muted);font-size:14px;margin-top:6px;margin-bottom:22px}
-
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:all .12s}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
-  .btn-mini{padding:7px 14px;font-size:12.5px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-family:var(--font-body)}
-  .btn-mini:hover{border-color:var(--ink)}
-  .btn-mini-danger{padding:7px 14px;font-size:12.5px;font-weight:700;border-radius:10px;border:1px solid var(--red);background:var(--surface);color:var(--red);cursor:pointer;font-family:var(--font-body)}
-
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
-  .card h3{font-family:var(--font-display);font-size:17px;font-weight:700;margin:0 0 16px;color:var(--ink)}
-
-  /* ---- Weekly hours grid ---- */
-  .wh-head{display:grid;grid-template-columns:140px 100px 1fr 160px;gap:16px;padding:0 4px 10px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
-  .wh-row{display:grid;grid-template-columns:140px 100px 1fr 160px;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+  /* weekly hours grid */
+  .wh-head{display:grid;grid-template-columns:140px 70px 1fr 160px;gap:16px;padding:0 4px 8px;font:600 9.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);border-bottom:1px solid var(--ln)}
+  .wh-row{display:grid;grid-template-columns:140px 70px 1fr 160px;gap:16px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--ln)}
   .wh-row:last-of-type{border-bottom:0}
-  .wh-day{font-weight:700;font-size:14px;color:var(--ink)}
+  .wh-day{font:700 13px var(--font-body);color:var(--ink)}
   .wh-row.is-closed .wh-day{color:var(--muted)}
-
-  /* Toggle switch */
-  .sw{position:relative;display:inline-block;width:40px;height:22px;cursor:pointer}
-  .sw input{opacity:0;width:0;height:0}
-  .sw .slider{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.15s}
-  .sw .slider::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:var(--surface);border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-  .sw input:checked + .slider{background:var(--amber)}
-  .sw input:checked + .slider::after{transform:translateX(18px)}
-
   .wh-times{display:flex;align-items:center;gap:10px}
-  .wh-times .to{color:var(--muted);font-size:13px}
-  .time-input{font-family:var(--font-body);font-size:14px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;font-variant-numeric:tabular-nums;min-width:120px}
-  .time-input:focus{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 15%, transparent)}
-  .closed-text{color:var(--muted);font-size:14px;font-style:italic}
+  .wh-times .to{color:var(--muted);font:500 12.5px var(--font-body)}
+  .time-input{font:500 13px var(--font-body);height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);outline:none;font-variant-numeric:tabular-nums;min-width:120px;box-sizing:border-box}
+  .time-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+  .closed-text{color:var(--muted);font:500 12.5px var(--font-body)}
+  .hours-cell{display:flex;align-items:center;min-height:36px}
+  .allday-chk{align-items:center;gap:8px;cursor:pointer;font:600 12.5px var(--font-body);color:var(--ink);user-select:none}
+  .allday-chk input{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:1.5px solid var(--ln);border-radius:5px;cursor:pointer;position:relative;flex-shrink:0;background:var(--surface);margin:0}
+  .allday-chk input:checked{background:var(--btn);border-color:var(--acc)}
+  .allday-chk input:checked::after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid var(--btntx);border-width:0 2px 2px 0;transform:rotate(45deg)}
 
-  .allday-chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink);user-select:none}
-  .allday-chk input{appearance:none;width:17px;height:17px;border:1.5px solid var(--line);border-radius:5px;cursor:pointer;position:relative;flex-shrink:0;background:var(--surface)}
-  .allday-chk input:checked{background:var(--amber);border-color:var(--amber)}
-  .allday-chk input:checked::after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-
-  /* ---- Holidays table ---- */
-  .hol-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px}
-  .hol-head-right{display:flex;gap:10px;align-items:center}
-  .year-sel{appearance:none;font-family:var(--font-body);font-size:13px;font-weight:600;padding:8px 32px 8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-
-  .hol-row{display:grid;grid-template-columns:120px 1fr auto;gap:16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
-  .hol-row:last-child{border-bottom:0}
-  .hol-date{font-weight:600;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
-  .hol-name{color:var(--ink);font-size:14px}
-  .hol-acts{display:flex;gap:8px}
-
-  .empty-hol{padding:40px 20px;text-align:center;color:var(--muted);font-size:13.5px}
-
-  .hours-cell{display:flex;align-items:center;min-height:38px}
-
-  /* Red asterisk for required fields */
-  .req-star {
-    color: var(--red);
-    font-weight: 800;
-    font-size: 15px;
-    margin-left: 2px;
-  }
+  .req-star{color:var(--red);font-weight:800;margin-left:2px}
+  .xyear{width:auto;height:34px;min-width:100px}
 
   /* Form inside SweetAlert */
-  .swal-form {
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 4px 2px 2px;
-  }
-  .swal-form label {
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 6px;
-  }
-  .swal-form input {
-    width: 100%;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 14px;
-    font-family: inherit;
-    outline: none;
-    transition: border-color .15s, box-shadow .15s;
-    box-sizing: border-box;
-  }
-  .swal-form input:focus {
-    border-color: var(--amber);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 12%, transparent);
-  }
-  .swal-form input.has-err {
-    border-color: var(--red) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent) !important;
-  }
+  .swal-form{text-align:left;display:flex;flex-direction:column;gap:14px;padding:4px 2px 2px}
+  .swal-form label{display:block;font:600 12px var(--font-body);color:var(--ink);margin-bottom:6px}
+  .swal-form input{width:100%;border:1px solid var(--ln);border-radius:10px;padding:0 12px;height:38px;font:500 13px var(--font-body);outline:none;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
+  .swal-form input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+  .swal-form input.has-err{border-color:var(--red)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 14%,transparent)!important}
+  .swal2-validation-message{background:color-mix(in srgb,var(--red) 10%,var(--surface))!important;color:var(--red)!important;border-radius:10px!important;font-weight:600!important;padding:10px 14px!important}
+  .swal2-validation-message .val-ico{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:var(--red);color:#fff;border-radius:50%;font-size:11px;font-weight:800;margin-right:8px}
+  .swal2-validation-message::before{display:none!important}
+  .swal-btn-blue{background:var(--btn)!important;color:var(--btntx)!important;border-radius:10px!important;padding:10px 22px!important;font-weight:700!important}
 
-  /* Validation message with red icon */
-  .swal2-validation-message {
-    background: var(--red-soft) !important;
-    color: var(--red) !important;
-    border-radius: 10px !important;
-    font-weight: 600 !important;
-    padding: 10px 14px !important;
-  }
-  .swal2-validation-message .val-ico {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    background: var(--red);
-    color: #fff;
-    border-radius: 50%;
-    font-size: 11px;
-    font-weight: 800;
-    margin-right: 8px;
-  }
-  .swal2-validation-message::before {
-    display: none !important; /* hide default swal icon, we use our own */
-  }
-
-  .swal-btn-blue {
-    background: var(--amber) !important;
-    color: #fff !important;
-    border-radius: 999px !important;
-    padding: 10px 22px !important;
-    font-weight: 700 !important;
+  @media (max-width:720px){
+    .wh-head{display:none}
+    .wh-row{grid-template-columns:1fr auto;gap:10px}
+    .wh-row .hours-cell,.wh-row .allday-chk{grid-column:1 / -1}
   }
 </style>
 
-<div class="page-head">
-  <h1>Business hours and holidays</h1>
-  <p>Hours and holidays count only for SLA policies that use business hours. Time zone: {{ config('app.timezone') }}.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Business hours and holidays</h1>
+    <div class="xsub">Hours and holidays count only for SLA policies that use business hours. Time zone: {{ config('app.timezone') }}.</div>
+  </div>
+  <div class="xacts">
+    <button type="submit" form="bh-form" class="xb pri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span>Save hours</span>
+    </button>
+  </div>
 </div>
 
 {{-- ===================== WEEKLY HOURS ===================== --}}
 <form method="POST" action="{{ route('admin.tenant-business-hours.update') }}" id="bh-form">
   @csrf @method('PUT')
 
-  <div class="card">
-    <h3>Weekly hours</h3>
+  <section class="xc" style="padding:16px 18px;margin-bottom:16px">
+    <div class="xcap">Weekly hours</div>
 
     <div class="wh-head">
       <div>Day</div>
@@ -167,74 +82,97 @@
         $isAllDay = $opens === '00:00' && ($closes === '23:59' || $closes === '00:00');
       @endphp
 
-     <div class="wh-row {{ $isOpen ? '' : 'is-closed' }}" data-wd="{{ $wd }}">
-  <input type="hidden" name="hours[{{ $wd }}][weekday]" value="{{ $wd }}">
-  <input type="hidden" name="hours[{{ $wd }}][is_open]" value="{{ $isOpen ? '1' : '0' }}" class="hidden-isopen">
+      <div class="wh-row {{ $isOpen ? '' : 'is-closed' }}" data-wd="{{ $wd }}">
+        <input type="hidden" name="hours[{{ $wd }}][weekday]" value="{{ $wd }}">
+        <input type="hidden" name="hours[{{ $wd }}][is_open]" value="{{ $isOpen ? '1' : '0' }}" class="hidden-isopen">
 
-  <div class="wh-day">{{ $weekdays[$wd] }}</div>
+        <div class="wh-day">{{ $weekdays[$wd] }}</div>
 
-  <label class="sw">
-    <input type="checkbox" class="toggle-open" {{ $isOpen ? 'checked' : '' }}>
-    <span class="slider"></span>
-  </label>
+        <label class="xtg">
+          <input type="checkbox" class="toggle-open" {{ $isOpen ? 'checked' : '' }}>
+          <i></i>
+        </label>
 
-  {{-- Hours column — one of 3 states: times / "Open all day" / "Closed" --}}
-  <div class="hours-cell">
-    <div class="wh-times state-times" style="display:none">
-      <input type="time" name="hours[{{ $wd }}][opens_at]"  value="{{ $opens }}"  class="time-input input-opens">
-      <span class="to">to</span>
-      <input type="time" name="hours[{{ $wd }}][closes_at]" value="{{ $closes }}" class="time-input input-closes">
-    </div>
-    <div class="closed-text state-allday" style="display:none">Open all day</div>
-    <div class="closed-text state-closed" style="display:none">Closed</div>
-  </div>
+        {{-- Hours column: one of 3 states: times / "Open all day" / "Closed" --}}
+        <div class="hours-cell">
+          <div class="wh-times state-times" style="display:none">
+            <input type="time" name="hours[{{ $wd }}][opens_at]"  value="{{ $opens }}"  class="time-input input-opens">
+            <span class="to">to</span>
+            <input type="time" name="hours[{{ $wd }}][closes_at]" value="{{ $closes }}" class="time-input input-closes">
+          </div>
+          <div class="closed-text state-allday" style="display:none">Open all day</div>
+          <div class="closed-text state-closed" style="display:none">Closed</div>
+        </div>
 
-  {{-- "Open all day" checkbox (hidden when toggle is off) --}}
-  <label class="allday-chk" style="display:{{ $isOpen ? 'flex' : 'none' }}">
-    <input type="checkbox" class="allday-input" {{ $isAllDay ? 'checked' : '' }}>
-    Open all day
-  </label>
-</div>
+        {{-- "Open all day" checkbox (hidden when toggle is off) --}}
+        <label class="allday-chk" style="display:{{ $isOpen ? 'flex' : 'none' }}">
+          <input type="checkbox" class="allday-input" {{ $isAllDay ? 'checked' : '' }}>
+          Open all day
+        </label>
+      </div>
     @endforeach
-
-    <div style="margin-top:20px">
-      <button type="submit" class="btn btn-primary">Save hours</button>
-    </div>
-  </div>
+  </section>
 </form>
 
 {{-- ===================== HOLIDAYS ===================== --}}
-<div class="card" id="holidays">
-  <div class="hol-head">
-    <h3 style="margin:0">Holidays</h3>
-    <div class="hol-head-right">
-      <select class="year-sel" onchange="window.location = '?year=' + this.value">
-        @foreach ($years as $y)
-          <option value="{{ $y }}" @selected((int) $year === (int) $y)>{{ $y }}</option>
-        @endforeach
-      </select>
-      <button type="button" class="btn btn-primary" onclick="openHolidayModal()">+ Add holiday</button>
-    </div>
+<div class="xbar" id="holidays">
+  <div class="xcap" style="margin:0">Holidays</div>
+  <div class="xacts">
+    <select class="xin xyear" onchange="window.location = '?year=' + this.value" aria-label="Year">
+      @foreach ($years as $y)
+        <option value="{{ $y }}" @selected((int) $year === (int) $y)>{{ $y }}</option>
+      @endforeach
+    </select>
+    <button type="button" class="xb pri" onclick="openHolidayModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Add holiday</span>
+    </button>
   </div>
-
-  @forelse ($holidays as $h)
-    <div class="hol-row">
-      <div class="hol-date">{{ $h->holiday_date->format('d M Y') }}</div>
-      <div class="hol-name">{{ $h->name }}</div>
-      <div class="hol-acts">
-        <button type="button" class="btn-mini"
-                onclick='openHolidayModal(@json(["id"=>$h->id,"name"=>$h->name,"holiday_date"=>$h->holiday_date->format("Y-m-d")]))'>Edit</button>
-        <form method="POST" action="{{ route('admin.tenant-holidays.destroy', $h) }}" style="margin:0" class="needs-confirm"
-              data-confirm-title="Remove this holiday?" data-confirm-ok="Yes, remove" data-confirm-ok-color="red">
-          @csrf @method('DELETE')
-          <button type="submit" class="btn-mini-danger">Remove</button>
-        </form>
-      </div>
-    </div>
-  @empty
-    <div class="empty-hol">No holidays recorded for {{ $year }}.</div>
-  @endforelse
 </div>
+
+<section class="xc xc-t">
+  <table class="xtbl">
+    <thead>
+      <tr>
+        <th style="width:150px">Date</th>
+        <th>Name</th>
+        <th class="r" style="width:110px">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @forelse ($holidays as $h)
+        <tr>
+          <td class="b" style="font-variant-numeric:tabular-nums">{{ $h->holiday_date->format('d M Y') }}</td>
+          <td>{{ $h->name }}</td>
+          <td>
+            <div class="xrow">
+              <button type="button" class="xic" data-tip="Edit" aria-label="Edit"
+                      onclick='openHolidayModal(@json(["id"=>$h->id,"name"=>$h->name,"holiday_date"=>$h->holiday_date->format("Y-m-d")]))'>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <form method="POST" action="{{ route('admin.tenant-holidays.destroy', $h) }}" style="margin:0" class="needs-confirm"
+                    data-confirm-title="Remove this holiday?" data-confirm-ok="Yes, remove" data-confirm-ok-color="red">
+                @csrf @method('DELETE')
+                <button type="submit" class="xic" data-tip="Remove" aria-label="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      @empty
+        <tr>
+          <td colspan="3" class="xempty">No holidays recorded for {{ $year }}.</td>
+        </tr>
+      @endforelse
+    </tbody>
+  </table>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>
 <script>
@@ -389,5 +327,4 @@ function openHolidayModal(h = null) {
   });
 @endif
 </script>
-
 @endsection

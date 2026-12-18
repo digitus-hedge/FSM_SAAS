@@ -2,41 +2,26 @@
 @section('title', $sr->sr_number)
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .breadcrumb{font-size:12px;color:var(--muted);margin-bottom:6px}
-  .breadcrumb a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  .breadcrumb a:hover{color:var(--amber);border-color:var(--yellow)}
+  .sr-numtag{display:inline-block;font:600 12px var(--font-body);color:var(--acc);background:var(--fill);padding:3px 10px;border-radius:999px;letter-spacing:.03em;margin-bottom:6px}
 
-  .sr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px;flex-wrap:wrap}
-  .sr-head h1{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.3px;line-height:1.2;margin-bottom:4px}
-  .sr-head .num{display:inline-block;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--amber);background:var(--yellow-soft);padding:3px 10px;border-radius:999px;letter-spacing:.03em;margin-bottom:8px}
-  .sr-head .meta{font-size:12px;color:var(--muted)}
-  .sr-head .actions{display:flex;gap:8px;flex-shrink:0}
-
-  .btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s}
-  .btn-primary{background:var(--yellow);color:var(--ink)}
-  .btn-primary:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
-  .btn-ghost:hover{background:var(--soft)}
-
-  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
-  .pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
-  .pill-gray{background:var(--soft);color:var(--muted)}
-  .pill-amber{background:var(--yellow-soft);color:var(--amber)}
-  .pill-orange{background:#FFEDD5;color:#C2410C}
-  .pill-red{background:var(--red-soft);color:var(--red)}
-  .pill-green{background:var(--green-soft);color:var(--green)}
-  .pill-blue{background:#DBEAFE;color:#1E40AF}
+  .pill{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--font-body);color:var(--ink);white-space:nowrap}
+  .pill-dot{width:7px;height:7px;border-radius:50%;background:var(--tc,var(--subtle));flex:none}
+  .pill-gray{--tc:var(--subtle)}
+  .pill-amber,.pill-orange{--tc:var(--amber)}
+  .pill-red{--tc:var(--red)}
+  .pill-green,.pill-blue{--tc:var(--green)}
 
   .grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:flex-start}
   @media (max-width:960px){ .grid{grid-template-columns:1fr} }
 
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
-  .card-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--fill2)}
-  .card-head svg{color:var(--amber);width:18px;height:18px;flex-shrink:0}
-  .card-head h3{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:0}
+  .card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--ln)}
+  .card-head svg{color:var(--acc);width:17px;height:17px;flex-shrink:0}
+  .card-head h3{font:700 14px var(--font-display);color:var(--ink);margin:0}
   .card-head .right{margin-left:auto}
-  .card-body{padding:18px 20px}
+  .card-body{padding:16px 18px}
 
   .kv{display:grid;grid-template-columns:140px 1fr;gap:10px 20px;font-size:13px;line-height:1.6}
   .kv dt{color:var(--muted);font-weight:500}
@@ -44,7 +29,7 @@
   .kv dd.empty{color:var(--subtle);font-weight:400}
 
   .sla-rows{padding:4px 0}
-  .sla-row{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:13px;border-top:1px solid var(--line)}
+  .sla-row{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:13px;border-top:1px solid var(--ln)}
   .sla-row:first-child{border-top:0}
   .sla-row .lbl{color:var(--muted)}
   .sla-row .val{color:var(--ink);font-weight:600;text-align:right}
@@ -53,21 +38,21 @@
   .desc-box{font-size:13px;color:var(--ink);line-height:1.6;white-space:pre-wrap}
   .desc-box.empty{color:var(--subtle);font-style:italic}
 
-  .link{color:var(--amber);text-decoration:none;font-weight:600;border-bottom:1px solid var(--yellow)}
+  .link{color:var(--acc);text-decoration:none;font-weight:600;border-bottom:1px solid var(--ln)}
   .link:hover{color:var(--ink)}
 
-  .warn-banner{background:var(--red-soft);border:1px solid #FEE2E2;color:var(--red);padding:10px 14px;border-radius:10px;font-size:12px;margin:0 20px 16px;display:flex;gap:8px;align-items:flex-start}
-  .warn-banner svg{flex-shrink:0;margin-top:1px}
+  .warn-banner{background:var(--surface);border:1px solid var(--ln);border-left:3px solid var(--red);color:var(--ink);padding:10px 14px;border-radius:10px;font-size:12px;margin:0 18px 16px;display:flex;gap:8px;align-items:flex-start}
+  .warn-banner svg{flex-shrink:0;margin-top:1px;color:var(--red)}
 
   /* Action buttons */
-  .act-btn{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid transparent;text-decoration:none;cursor:pointer;transition:all .12s;width:100%;background:var(--surface);color:var(--ink)}
+  .act-btn{display:flex;align-items:center;justify-content:center;gap:8px;font:600 12.5px var(--font-body);height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);text-decoration:none;cursor:pointer;transition:all .12s;width:100%;background:var(--surface);color:var(--ink)}
   .act-btn svg{flex-shrink:0}
-  .act-primary{background:var(--amber);color:#fff;border-color:var(--amber)}
-  .act-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%);border-color:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .act-danger-outline{color:var(--red);border-color:#FCA5A5}
-  .act-danger-outline:hover{background:var(--red-soft);border-color:var(--red)}
-  .act-neutral{color:var(--ink);border-color:var(--line)}
-  .act-neutral:hover{background:var(--soft);border-color:#C7C3BF}
+  .act-primary{background:var(--btn);color:var(--btntx);border-color:transparent;box-shadow:0 6px 16px var(--btnsh)}
+  .act-primary:hover{filter:brightness(.97)}
+  .act-danger-outline{color:var(--red);border-color:var(--red);background:var(--surface)}
+  .act-danger-outline:hover{background:color-mix(in srgb,var(--red) 8%,var(--surface))}
+  .act-neutral{color:var(--ink);border-color:var(--ln)}
+  .act-neutral:hover{background:var(--field)}
   .card-body form{margin:0}
 
   /* Modal */
@@ -75,35 +60,35 @@
   .modal-backdrop.show{display:flex}
   .modal-card{background:var(--surface);border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.2);display:flex;flex-direction:column;max-height:90vh;overflow:hidden}
   .modal-head{padding:24px 28px 10px}
-  .modal-head h2{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);margin:0 0 4px}
+  .modal-head h2{font:700 18px var(--font-display);color:var(--ink);margin:0 0 4px}
   .modal-head p{font-size:12px;color:var(--muted);margin:0}
   .modal-body{padding:16px 28px;overflow-y:auto}
-  .modal-foot{padding:16px 28px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:var(--fill2)}
+  .modal-foot{padding:16px 28px;border-top:1px solid var(--ln);display:flex;justify-content:flex-end;gap:10px;background:var(--fill2)}
 
   .field-group{display:flex;flex-direction:column}
-  .field-lbl{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;letter-spacing:.02em}
+  .field-lbl{font:600 12px var(--font-body);color:var(--ink);margin-bottom:8px}
   .field-lbl .req{color:var(--red);margin-left:2px}
   .field-lbl .opt{color:var(--subtle);font-weight:400;margin-left:4px}
 
-  .radio-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);transition:all .12s;position:relative}
-  .radio-row:hover{border-color:#C7C3BF;background:var(--fill2)}
+  .radio-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;cursor:pointer;font:600 13px var(--font-body);color:var(--ink);transition:all .12s;position:relative}
+  .radio-row:hover{background:var(--fill2)}
   .radio-row input{position:absolute;opacity:0;pointer-events:none}
-  .radio-row .radio-dot{width:14px;height:14px;border:2px solid var(--line);border-radius:50%;flex-shrink:0;transition:all .12s}
-  .radio-row:has(input:checked){border-color:var(--amber);background:var(--yellow-soft)}
-  .radio-row input:checked ~ .radio-dot{border-color:var(--amber);background:var(--amber);box-shadow:inset 0 0 0 3px #fff}
+  .radio-row .radio-dot{width:14px;height:14px;border:2px solid var(--ln);border-radius:50%;flex-shrink:0;transition:all .12s}
+  .radio-row:has(input:checked){border-color:var(--acc);background:var(--fill)}
+  .radio-row input:checked ~ .radio-dot{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px var(--surface)}
 
-  .note-area{width:100%;font-family:var(--font-body);font-size:13px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;min-height:90px;resize:vertical;transition:border .15s}
-  .note-area:focus{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
+  .note-area{width:100%;font:500 13px var(--font-body);padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);outline:0;min-height:90px;resize:vertical;box-sizing:border-box}
+  .note-area:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
 
   .err-msg{color:var(--red);font-size:11px;font-weight:600;margin-top:4px}
 
-  .modal-select, .modal-input{width:100%;font-family:var(--font-body);font-size:13px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s}
-  .modal-select:focus, .modal-input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb, var(--yellow) 15%, transparent)}
-  .modal-select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F5D6E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+  .modal-select,.modal-input{width:100%;font:500 13px var(--font-body);height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);outline:0;box-sizing:border-box}
+  .modal-select:focus,.modal-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+  .modal-select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238B89A0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 
   .check-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;cursor:pointer}
-  .check-row + .check-row{border-top:1px dashed var(--line)}
-  .check-row input[type=checkbox]{width:16px;height:16px;margin-top:1px;accent-color:var(--amber);flex-shrink:0;cursor:pointer}
+  .check-row + .check-row{border-top:1px dashed var(--ln)}
+  .check-row input[type=checkbox]{width:16px;height:16px;margin-top:1px;accent-color:var(--acc);flex-shrink:0;cursor:pointer}
   .check-row .check-title{font-size:13px;font-weight:600;color:var(--ink)}
   .check-row .check-desc{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
 
@@ -111,39 +96,38 @@
   .hist{list-style:none;padding:0;margin:0}
   .hist li{position:relative;padding:0 0 18px 24px;font-size:13px}
   .hist li:last-child{padding-bottom:0}
-  .hist li::before{content:'';position:absolute;left:5px;top:14px;bottom:-4px;width:2px;background:var(--line)}
+  .hist li::before{content:'';position:absolute;left:5px;top:14px;bottom:-4px;width:2px;background:var(--ln)}
   .hist li:last-child::before{display:none}
-  .hist-dot{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .hist-dot{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--ln)}
   .hist-title{font-weight:600;color:var(--ink)}
   .hist-sub{color:var(--muted);font-size:12px;margin-top:1px}
   .hist-when{color:var(--subtle);font-size:11px;margin-top:3px}
 
   .act-danger-solid{background:var(--red);color:#fff;border-color:var(--red)}
-  .act-danger-solid:hover{background:#A52E15;border-color:#A52E15}
+  .act-danger-solid:hover{filter:brightness(.92)}
 
   /* Attachments grid */
-  .att-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:12px}
-  .att-card{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column;transition:all .12s}
-  .att-card:hover{border-color:#C7C3BF;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .att-card{position:relative;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
   .att-thumb{aspect-ratio:4/3;background:var(--fill2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;text-decoration:none}
   .att-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .att-pdf-ico{width:44px;height:52px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#991B1B;letter-spacing:.03em}
+  .att-pdf-ico{width:44px;height:52px;background:color-mix(in srgb,var(--red) 10%,var(--surface));border:1px solid var(--red);border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 11px var(--font-body);color:var(--red);letter-spacing:.03em}
   .att-meta{padding:8px 10px;font-size:11px;line-height:1.3}
   .att-name{display:block;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
-  .att-name:hover{color:var(--amber)}
+  .att-name:hover{color:var(--acc)}
   .att-size{color:var(--muted);margin-top:2px}
   .att-rm{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(27,26,36,.72);border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s}
   .att-rm:hover{background:var(--red)}
   .att-rm svg{width:12px;height:12px}
 
   /* Contracts */
-  .choice-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--pop-amb-b);border:1px solid #FCD34D;color:var(--pop-amb);padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:16px}
-  .suggest-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+  .choice-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--ln);border-left:3px solid var(--amber);color:var(--ink);padding:12px 16px;border-radius:12px;font:600 13px var(--font-body);margin-bottom:16px}
+  .suggest-box{background:var(--fill2);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:14px}
   .suggest-box .t{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:4px}
-  .cand{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px}
-  .cand:has(input:checked){border-color:var(--amber);background:var(--yellow-soft)}
+  .cand{display:block;padding:12px 14px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:13px}
+  .cand:has(input:checked){border-color:var(--acc);background:var(--fill)}
   .cand .sub{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
-  .cand input{margin-right:8px;accent-color:var(--amber)}
+  .cand input{margin-right:8px;accent-color:var(--acc)}
   .act-btn[disabled]{opacity:.55;cursor:not-allowed}
 </style>
 
@@ -171,20 +155,17 @@
   $coverageLabel  = ['in_contract' => 'In contract', 'in_warranty' => 'In warranty', 'out_of_coverage' => 'Out of coverage', 'goodwill' => 'Goodwill'];
 @endphp
 
-<div class="breadcrumb">
-  <a href="{{ route('service-requests.index') }}">Requests</a> / {{ $sr->sr_number }}
-</div>
-
-<div class="sr-head">
-  <div>
-    <div class="num">{{ $sr->sr_number }}</div>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap"><a href="{{ route('service-requests.index') }}" style="color:inherit;text-decoration:none">Requests</a> / {{ $sr->sr_number }}</div>
+    <div class="sr-numtag">{{ $sr->sr_number }}</div>
     <h1>{{ $sr->title }}</h1>
-    <div class="meta">
+    <div class="xsub">
       Created {{ $sr->created_at->format('d M Y, H:i') }} by {{ $sr->createdBy->name ?? '—' }}
     </div>
   </div>
-  <div class="actions">
-    <a href="{{ route('service-requests.index') }}" class="btn btn-ghost">← Back</a>
+  <div class="xacts">
+    <a href="{{ route('service-requests.index') }}" class="xb">← Back</a>
   </div>
 </div>
 
@@ -325,7 +306,7 @@
           <thead><tr><th style="text-align:left">Trade</th><th style="text-align:left">Assigned to</th><th style="text-align:left">Status</th><th style="text-align:right">Expenses</th></tr></thead>
           <tbody>
           @foreach ($children as $child)
-            <tr style="border-top:1px solid var(--line)">
+            <tr style="border-top:1px solid var(--ln)">
               <td><a href="{{ route('service-requests.show', $child) }}">{{ $child->sr_number }}</a> {{ $child->category?->name }}</td>
               <td>{{ $child->assignedTech?->name ?? '—' }}</td>
               <td>{{ ucfirst(str_replace('_', ' ', $child->status)) }}</td>
@@ -333,7 +314,7 @@
             </tr>
           @endforeach
           </tbody>
-          <tfoot><tr style="border-top:2px solid var(--line);font-weight:700"><td colspan="3">Expenses of all trades</td><td style="text-align:right">{{ number_format((float) $expenseByChild->sum(), 2) }}</td></tr></tfoot>
+          <tfoot><tr style="border-top:2px solid var(--ln);font-weight:700"><td colspan="3">Expenses of all trades</td><td style="text-align:right">{{ number_format((float) $expenseByChild->sum(), 2) }}</td></tr></tfoot>
         </table>
       </div>
     </div>
@@ -350,7 +331,7 @@
         <div>Workshop: <strong>{{ $sr->site?->name }}</strong> · Home site: {{ $homeSite?->name ?? '—' }}</div>
         <div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap">
           @foreach ($depotStages as $key => $label)
-            <span class="chip" style="{{ $sr->depot_stage === $key ? 'font-weight:700;background:var(--yellow-soft)' : '' }}">{{ $label }}</span>
+            <span class="chip" style="{{ $sr->depot_stage === $key ? 'font-weight:700;background:var(--fill)' : '' }}">{{ $label }}</span>
           @endforeach
         </div>
         @if ($mayDepot)
@@ -388,7 +369,7 @@
             <form method="POST" action="{{ route('service-requests.approve-finance', $sr) }}" style="margin-top:10px">@csrf
               <button type="submit" class="act-btn act-primary">Approve as Finance</button></form>
             <form method="POST" action="{{ route('service-requests.reject-finance', $sr) }}" style="margin-top:8px;display:flex;gap:6px">@csrf
-              <input name="reason" required maxlength="500" placeholder="Reason" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px">
+              <input name="reason" required maxlength="500" placeholder="Reason" style="flex:1;padding:8px;border:1px solid var(--ln);border-radius:8px">
               <button type="submit" class="act-btn act-danger-outline" style="width:auto">Send back</button></form>
           @endif
         @endif
@@ -424,7 +405,7 @@
           <thead><tr><th style="text-align:left">Asset</th><th style="text-align:left">Status</th><th style="text-align:left">Checklist</th><th style="text-align:left">Remarks</th></tr></thead>
           <tbody>
           @foreach ($batchRows as $row)
-            <tr style="border-top:1px solid var(--line)">
+            <tr style="border-top:1px solid var(--ln)">
               <td>{{ $row->asset?->asset_code }} {{ $row->asset?->name }}</td>
               <td>{{ ucfirst(str_replace('_', ' ', $row->inspection_status)) }}</td>
               <td>{{ $row->checklist_result ? ($row->checklist_result === 'ok' ? 'All good' : 'Issues found') : ($row->form_template_version_id ? 'Checklist not completed' : '—') }}</td>
@@ -484,7 +465,7 @@
         @if (\App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'sr.view'))
         <form method="POST" action="{{ route('service-requests.notes.store', $sr) }}" style="margin-bottom:16px">
           @csrf
-          <textarea name="body" rows="3" maxlength="2000" required placeholder="Write a note" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px">{{ old('body') }}</textarea>
+          <textarea name="body" rows="3" maxlength="2000" required placeholder="Write a note" style="width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;font:inherit;margin-bottom:8px">{{ old('body') }}</textarea>
           @error('body')<div style="color:var(--red);font-size:12px;margin-bottom:6px">{{ $message }}</div>@enderror
           <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
             <label style="font-size:13px"><input type="radio" name="visibility" value="internal" {{ old('visibility', 'internal') === 'internal' ? 'checked' : '' }}> Internal</label>
@@ -494,11 +475,11 @@
         </form>
         @endif
         @forelse ($notes as $note)
-          <div style="padding:10px 0;border-top:1px solid var(--line)">
+          <div style="padding:10px 0;border-top:1px solid var(--ln)">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)">
               <strong style="color:var(--ink)">{{ $note->user?->name ?? ($note->source === 'whatsapp_inbound' ? 'WhatsApp reply' : 'System') }}</strong>
               <span>{{ $note->created_at->format('d M, H:i') }}</span>
-              <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:999px;background:{{ $note->visibility === 'client_visible' ? 'var(--green-soft)' : 'var(--line)' }};color:{{ $note->visibility === 'client_visible' ? 'var(--green)' : 'var(--muted)' }}">{{ $note->visibility === 'client_visible' ? 'Visible in ' . mb_strtolower(term('client')) . ' portal' : 'Internal' }}</span>
+              <span style="font-size:10px;font-weight:600;padding:1px 8px;border-radius:999px;background:{{ $note->visibility === 'client_visible' ? 'var(--fill)' : 'var(--ln)' }};color:{{ $note->visibility === 'client_visible' ? 'var(--green)' : 'var(--muted)' }}">{{ $note->visibility === 'client_visible' ? 'Visible in ' . mb_strtolower(term('client')) . ' portal' : 'Internal' }}</span>
               @if ($note->visibility === 'client_visible' && $mayUnshareNotes)
                 <form method="POST" action="{{ route('service-requests.notes.unshare', [$sr, $note->id]) }}" style="margin-left:auto">
                   @csrf
@@ -570,7 +551,7 @@
             <dt>Checklist</dt><dd>{!! !empty($sr->proof_rules_snapshot['require_checklist']) ? '<span class="pill pill-amber"><span class="pill-dot"></span>Required</span>' : '<span class="pill pill-gray"><span class="pill-dot"></span>Not needed</span>' !!}</dd>
             <dt>Invoice mandatory</dt><dd>{!! $sr->invoice_mandatory ? '<span class="pill pill-amber"><span class="pill-dot"></span>Yes</span>' : '<span class="pill pill-gray"><span class="pill-dot"></span>No</span>' !!}</dd>
           </dl>
-          <div style="font-size:11px;color:var(--subtle);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+          <div style="font-size:11px;color:var(--subtle);margin-top:14px;padding-top:12px;border-top:1px dashed var(--ln)">
             Snapshot taken when this request was created ({{ \Carbon\Carbon::parse($sr->proof_rules_snapshot['snapshot_at'] ?? $sr->created_at)->format('d M Y, H:i') }}).
             Changes to the category after that don't affect this request.
           </div>
@@ -790,7 +771,7 @@
         </div>
       @endif
       @if ($sr->coverage_type === 'in_contract' && $sr->contract && ($sr->contract->response_sla_minutes || $sr->contract->resolution_sla_minutes))
-        <div style="padding:10px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)">
+        <div style="padding:10px 20px;border-top:1px solid var(--ln);font-size:12px;color:var(--muted)">
           @if ($canSeeContract) Contract {{ $sr->contract->contract_number }} sets @else The contract sets @endif
           {{ collect([$sr->contract->response_sla_minutes ? 'the response time (' . $sr->contract->response_sla_minutes . ' min)' : null, $sr->contract->resolution_sla_minutes ? 'the resolution time (' . $sr->contract->resolution_sla_minutes . ' min)' : null])->filter()->implode(' and ') }}.
         </div>

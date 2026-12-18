@@ -2,85 +2,69 @@
 @section('title', 'Terminology')
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .page-head{margin-bottom:22px}
-  .page-head h1{font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink)}
-  .page-head p{color:var(--muted);font-size:14px;margin-top:6px}
-
-  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:11px 20px;font-family:var(--font-body);font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:all .12s;white-space:nowrap}
-  .btn-primary{background:var(--yellow);color:var(--ink)}
-  .btn-primary:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
-  .btn-ghost:hover{border-color:var(--ink)}
-  .btn-mini{padding:8px 16px;font-size:12.5px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-family:var(--font-body)}
-  .btn-mini:hover{border-color:var(--ink)}
-
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  table{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
-  thead th{text-align:left;padding:14px 20px;font-weight:600;font-size:13px;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line);white-space:nowrap}
-  tbody td{padding:14px 20px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink)}
-  tbody tr:last-child td{border-bottom:0}
-  .default-cell{font-weight:600;color:var(--ink)}
-  .inp{width:100%;font-family:var(--font-body);font-size:14px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none;transition:border .15s, box-shadow .15s;box-sizing:border-box}
-  .inp:focus{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 15%, transparent)}
-
-  .tblwrap{overflow-x:auto}
-  .sample{margin:20px 0;padding:14px 20px;background:var(--soft);border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--ink)}
-  .sample strong{color:var(--amber);font-weight:700}
-  .proto{color:var(--muted);font-size:12.5px;margin-top:16px}
+  .xtbl.term{min-width:760px}
+  .xtbl.term td.dflt{font-weight:700}
+  .xsample{margin:14px 0 0;padding:12px 16px;background:var(--field);border:1px solid var(--ln);border-radius:12px;font:500 12.5px var(--font-body);color:var(--ink)}
+  .xsample strong{color:var(--acc);font-weight:700}
 </style>
 
-<div class="page-head">
-  <h1>Terminology</h1>
-  <p>Rename the words your company uses. Roles, statuses and audit names are not renamed.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Terminology</h1>
+    <div class="xsub">Rename the words your company uses. Roles, statuses and audit names are not renamed.</div>
+  </div>
+  <div class="xacts">
+    <button type="submit" form="term-form" class="xb pri">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span>Save</span>
+    </button>
+  </div>
 </div>
 
 <form method="POST" action="{{ route('admin.terminology.update') }}" id="term-form">
   @csrf @method('PUT')
 
-  <div class="card">
-    <div class="tblwrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:200px">Default word</th>
-            <th>Your singular word</th>
-            <th>Your plural word</th>
-            <th style="width:100px;text-align:right"></th>
+  <section class="xc xc-t">
+    <table class="xtbl term">
+      <thead>
+        <tr>
+          <th style="width:200px">Default word</th>
+          <th>Your singular word</th>
+          <th>Your plural word</th>
+          <th class="r" style="width:100px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($rows as $r)
+          <tr data-key="{{ $r['key'] }}"
+              data-default-singular="{{ $r['default_singular'] }}"
+              data-default-plural="{{ $r['default_plural'] }}">
+            <td class="dflt">{{ $r['default_singular'] }}</td>
+            <td>
+              <input type="text" name="terms[{{ $r['key'] }}][singular]"
+                     value="{{ old('terms.'.$r['key'].'.singular', $r['singular']) }}"
+                     class="xin inp inp-sing" maxlength="80" required>
+            </td>
+            <td>
+              <input type="text" name="terms[{{ $r['key'] }}][plural]"
+                     value="{{ old('terms.'.$r['key'].'.plural', $r['plural']) }}"
+                     class="xin inp inp-plur" maxlength="80" required>
+            </td>
+            <td class="r">
+              <button type="button" class="xb" onclick="resetRow(this)">Reset</button>
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          @foreach ($rows as $r)
-            <tr data-key="{{ $r['key'] }}"
-                data-default-singular="{{ $r['default_singular'] }}"
-                data-default-plural="{{ $r['default_plural'] }}">
-              <td class="default-cell">{{ $r['default_singular'] }}</td>
-              <td>
-                <input type="text" name="terms[{{ $r['key'] }}][singular]"
-                       value="{{ old('terms.'.$r['key'].'.singular', $r['singular']) }}"
-                       class="inp inp-sing" maxlength="80" required>
-              </td>
-              <td>
-                <input type="text" name="terms[{{ $r['key'] }}][plural]"
-                       value="{{ old('terms.'.$r['key'].'.plural', $r['plural']) }}"
-                       class="inp inp-plur" maxlength="80" required>
-              </td>
-              <td style="text-align:right">
-                <button type="button" class="btn-mini" onclick="resetRow(this)">Reset</button>
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
-    </div>
-  </div>
+        @endforeach
+      </tbody>
+    </table>
+  </section>
+
   {{-- Live preview sample --}}
-  <div class="sample">
+  <div class="xsample">
     Example sentence using your words: "Create a <strong id="sample-sing">service request</strong>."
     and "e.g. 12 <strong id="sample-plur">service requests</strong> found."
-  </div>
-  <div style="display:flex;gap:10px;margin-top:8px">
-    <button type="submit" class="btn btn-primary">Save</button>
   </div>
 </form>
 

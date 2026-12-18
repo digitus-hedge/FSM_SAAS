@@ -2,18 +2,15 @@
 @section('title', 'Operations queue')
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .oq-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .oq-cap{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);margin-bottom:4px}
-  .oq-head h1{margin:0;font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.3px;line-height:1.15}
-  .oq-stats{display:flex;gap:16px;margin-top:8px;font-size:12.5px;color:var(--muted)}
-  .oq-stats b{color:var(--ink);font-weight:700;margin-right:3px}.oq-stats .cor b{color:#D64545}
-  .oq-acts{display:flex;gap:10px;align-items:center}
+  .oq-stats{display:flex;gap:16px;margin-top:8px;font:500 12.5px var(--font-body);color:var(--muted)}
+  .oq-stats b{color:var(--ink);font-weight:700;margin-right:3px}.oq-stats .cor b{color:var(--red)}
   .oq-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
   .oq-tile{background:var(--surface);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--shadow);padding:14px 18px}
   .oq-tile .lbl{color:var(--muted);font-size:12.5px;font-weight:500}
   .oq-tile .val{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--ink);line-height:1.1;margin-top:6px}
-  .oq-tile .val.hot{color:#D64545}
+  .oq-tile .val.hot{color:var(--red)}
   .xkb{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;margin-bottom:16px}
   .xkc{background:var(--soft);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
   .xkh{display:flex;align-items:center;gap:8px;padding:2px 4px}
@@ -28,10 +25,10 @@
   .xkcard b{display:block;font-size:13px;font-weight:600;margin:3px 0 6px}
   .xkcard .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
   .xkcard .s{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ln);margin-top:8px;padding-top:8px;font-size:11.5px;font-weight:600;color:var(--muted)}
-  .xkcard .s .amb{color:#B7791F}.xkcard .s .cor{color:#D64545}
+  .xkcard .s .amb{color:var(--amber)}.xkcard .s .cor{color:var(--red)}
   .xkempty{font-size:12.5px;color:var(--subtle);text-align:center;padding:18px 8px}
   .pr-t{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;background:var(--soft);color:var(--muted)}
-  .pr-t.emergency{background:#FDECEC;color:#D64545}.pr-t.critical{background:#FDEFE1;color:#C2410C}.pr-t.high{background:#FFF3DC;color:#B7791F}.pr-t.medium{background:#E8EEFD;color:#3F5BD6}
+  .pr-t.emergency,.pr-t.critical{background:color-mix(in srgb,var(--red) 12%,var(--surface));color:var(--red)}.pr-t.high{background:color-mix(in srgb,var(--amber) 14%,var(--surface));color:var(--amber)}.pr-t.medium{background:var(--fill);color:var(--acc)}
   .oq-card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px}
   .oq-card .oq-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .oq-card h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin:0}
@@ -41,7 +38,7 @@
   .oq-card th{text-align:left;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);padding:6px 8px}
   .oq-card td{padding:9px 8px;border-top:1px solid var(--ln)}.oq-card td a{color:var(--ink);text-decoration:none;font-weight:600}
   .oq-card .num{text-align:right;font-variant-numeric:tabular-nums}
-  .oq-sent{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px}.oq-sent i{width:7px;height:7px;border-radius:50%;background:#6F86E8}
+  .oq-sent{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px}.oq-sent i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
   @media (max-width:1000px){.xkb,.oq-tiles{grid-template-columns:1fr}}
 </style>
 
@@ -62,16 +59,16 @@
   $waiting = $pendingApprovalTotal + $toAssignTotal + $pendingQcTotal;
 @endphp
 
-<div class="oq-head">
-  <div>
-    <div class="oq-cap">Everything waiting on someone in the office</div>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap">Everything waiting on someone in the office</div>
     <h1>Operations queue</h1>
     <div class="oq-stats"><span><b>{{ $waiting }}</b>waiting</span><span class="cor"><b>{{ $overdueTotal }}</b>overdue</span></div>
   </div>
-  <div class="oq-acts">
-    <a class="btn btn-ghost" href="{{ route('service-requests.index') }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All {{ mb_strtolower(term('service_request', 'plural')) }}</a>
+  <div class="xacts">
+    <a class="xb" href="{{ route('service-requests.index') }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All {{ mb_strtolower(term('service_request', 'plural')) }}</a>
     @if (\App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'sr.create'))
-      <a class="btn btn-primary" href="{{ route('service-requests.create') }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New {{ term('service_request') }}</a>
+      <a class="xb pri" href="{{ route('service-requests.create') }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New {{ term('service_request') }}</a>
     @endif
   </div>
 </div>
@@ -124,7 +121,7 @@
     <div class="oq-ca">
       <a class="lnk" href="{{ route('admin.quotes.index', ['tab' => 'sent']) }}">All quotes</a>
       @if (\App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'quote.manage'))
-        <a class="btn btn-primary" href="{{ route('service-requests.index', ['stage' => 'quote']) }}" title="A quote starts from a request that is waiting for one"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New quote</a>
+        <a class="xb pri" href="{{ route('service-requests.index', ['stage' => 'quote']) }}" title="A quote starts from a request that is waiting for one"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New quote</a>
       @endif
     </div>
   </div>

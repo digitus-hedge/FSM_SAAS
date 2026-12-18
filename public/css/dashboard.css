@@ -190,3 +190,23 @@ a.dx-tile:hover{filter:brightness(.98)}
 .hm{display:grid;gap:6px;margin-top:12px;align-items:center}.hm em{font-style:normal;font-size:11.5px;color:var(--muted);text-align:center}
 .hm .c{height:34px;border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--ink);background:color-mix(in srgb,var(--c2) calc(var(--k)*80%),var(--soft))}
 @media(max-width:800px){.tr{grid-template-columns:44px 1fr}.tr .job,.tr .nx{grid-column:2}.tr .nx{text-align:left}}
+
+/* ---------- request-to-payment funnel and revenue leakage (money roles) ---------- */
+.dx .fz{display:flex;flex-direction:column;gap:2px}
+.dx .fzr{display:grid;grid-template-columns:84px 1fr 74px;gap:12px;align-items:center;padding:5px 0}
+.dx .fzl{font-size:12.5px;color:var(--muted)}
+.dx .fzb{display:block;height:22px;border-radius:5px;background:var(--soft);overflow:hidden}
+.dx .fzb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--c2),var(--c1))}
+.dx .fzr b{text-align:right;font:700 13px var(--font-display)}
+.dx .fzr em{font:500 11px var(--font-body);font-style:normal;color:var(--subtle);margin-left:6px}
+.dx .fzf{margin-top:auto;border-top:1px solid var(--ln);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.dx .fzf span{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+.dx .fzf b{color:var(--ink);font-weight:700;text-align:right}
+.dx .lkt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px}
+.dx .lkt b{font:700 26px var(--font-display)}
+.dx .lkt span{font-size:12.5px;color:var(--muted)}
+.dx .lkr{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
+.dx .lkr>i{width:8px;height:8px;border-radius:50%}
+.dx .lkr b{display:block;font:600 13.5px var(--font-display)}
+.dx .lkr small{color:var(--muted);font-size:12px}
+.dx .lkr .lv{font:700 13.5px var(--font-display);white-space:nowrap}

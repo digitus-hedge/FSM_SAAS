@@ -1,58 +1,56 @@
 @extends('layouts.admin')
 @section('title', $invoice->invoice_number . ' — edit')
 @section('content')
+@include('layouts._page_ui')
 <style>
-.crumb{color:var(--muted);font-size:13px;margin-bottom:10px}
-.crumb a{color:var(--ink);text-decoration:none;font-weight:600}
-.page-h1{font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:6px}
-.page-sub{color:var(--muted);font-size:14px;margin-bottom:16px}
-.build-grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.build-grid{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
 @media (max-width:900px){.build-grid{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
-.panel-h{padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--font-display);font-weight:700;font-size:14px}
-.panel-b{padding:16px 18px}
-.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
-.fld label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.fld input,.fld select,.fld textarea{height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--surface)}
-.fld textarea{min-height:80px;padding:12px 14px;height:auto}
-.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-soft)}
+.panel{overflow:hidden;margin-bottom:16px}
+.panel-h{padding:14px 18px 8px;font:700 14px var(--font-display);color:var(--ink)}
+.panel-b{padding:8px 18px 16px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fld label{font:600 12px var(--font-body);color:var(--ink)}
+.fld input,.fld select,.fld textarea{height:38px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;font:500 13px var(--font-body);background:var(--surface);color:var(--ink);box-sizing:border-box;width:100%}
+.fld textarea{min-height:80px;padding:10px 12px;height:auto}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.line-row{display:grid;grid-template-columns:1fr 70px 70px 100px 130px 100px 32px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.line-row{display:grid;grid-template-columns:1fr 70px 70px 100px 130px 100px 32px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .line-row:first-of-type{border-top:0}
-.line-row input,.line-row select{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+.line-row input,.line-row select{height:36px;padding:0 10px;border:1px solid var(--ln);border-radius:8px;font:500 13px var(--font-body);font-variant-numeric:tabular-nums;background:var(--surface);color:var(--ink)}
 .line-row .line-total{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .line-row .del{background:none;border:0;color:var(--red);cursor:pointer;font-size:18px}
-.line-headers{display:grid;grid-template-columns:1fr 70px 70px 100px 130px 100px 32px;gap:8px;padding:8px 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.line-headers{display:grid;grid-template-columns:1fr 70px 70px 100px 130px 100px 32px;gap:8px;padding:8px 0;font:600 9.5px var(--font-body);color:var(--subtle);text-transform:uppercase;letter-spacing:.1em}
 .line-headers .r{text-align:right}
-.tot-row{display:flex;justify-content:space-between;padding:8px 18px;font-size:14px;font-variant-numeric:tabular-nums}
-.tot-row.sub{border-top:1px solid var(--line);padding-top:12px}
-.tot-row.tot{font-family:var(--font-display);font-weight:800;font-size:17px;border-top:2px solid var(--ink);padding:14px 18px}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);font-weight:700;font-size:13px;padding:11px 20px;border-radius:999px;border:0;cursor:pointer;font-family:inherit;text-decoration:none;width:100%;justify-content:center}
-.btn:hover{background:color-mix(in srgb, var(--yellow) 85%, black 15%)}
-.btn.dark{background:#1B1A24;color:#FBFAF6}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
-.btn.sm{padding:7px 14px;font-size:12px;width:auto}
-.err{background:var(--red-soft);border:1px solid var(--red);color:var(--red);padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px}
-
+.tot-row{display:flex;justify-content:space-between;padding:8px 18px;font:500 13.5px var(--font-body);font-variant-numeric:tabular-nums}
+.tot-row.sub{border-top:1px solid var(--ln);padding-top:12px}
+.tot-row.tot{font:800 16px var(--font-display);border-top:2px solid var(--ink);padding:14px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;background:var(--btn);color:var(--btntx);font:600 12.5px var(--font-body);padding:0 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-decoration:none;width:100%;box-sizing:border-box}
+.btn.dark{background:var(--ink);color:var(--surface)}
+.btn.ghost{background:var(--surface);border:1px solid var(--ln);color:var(--ink)}
+.btn.sm{height:32px;padding:0 12px;font-size:12px;width:auto}
+.err{background:color-mix(in srgb,var(--red) 10%,var(--surface));border:1px solid var(--red);color:var(--red);padding:12px 16px;border-radius:10px;margin-bottom:16px;font:600 12.5px var(--font-body)}
 
 .line-row{align-items:flex-start}
 .line-row .cell{display:flex;flex-direction:column;gap:3px;min-width:0}
 .line-row .cell input,
 .line-row .cell select{width:100%}
 .line-row input.has-err,
-.line-row select.has-err{border-color:var(--red);background:var(--red-soft)}
+.line-row select.has-err{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--surface))}
 .line-row input.has-err:focus{box-shadow:0 0 0 3px color-mix(in srgb, var(--red) 15%, transparent)}
 .line-err{color:var(--red);font-size:11.5px;font-weight:600;line-height:1.3;margin-top:1px}
-
 </style>
 
 @php
   $currencyCode = strtoupper($invoice->currency_code ?: $base);
 @endphp
 
-<div class="crumb"><a href="{{ route('admin.invoices.index') }}">Invoices</a> / {{ $invoice->invoice_number }}</div>
-<h1 class="page-h1">{{ $invoice->invoice_number }} · Edit</h1>
-<p class="page-sub">{{ $sr->sr_number }} · {{ $sr->title ?? '' }} · {{ $invoice->client?->name }}</p>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap"><a href="{{ route('admin.invoices.index') }}" style="color:inherit;text-decoration:none">Invoices</a> / {{ $invoice->invoice_number }}</div>
+    <h1>{{ $invoice->invoice_number }} · Edit</h1>
+    <div class="xsub">{{ $sr->sr_number }} · {{ $sr->title ?? '' }} · {{ $invoice->client?->name }}</div>
+  </div>
+</div>
 
 @if ($errors->any())
   <div class="err">@foreach ($errors->all() as $e)<div>• {{ $e }}</div>@endforeach</div>
@@ -63,7 +61,7 @@
   <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
 
   <div class="build-grid">
-    <div class="panel">
+    <div class="xc panel">
       <div class="panel-h">Line items</div>
       <div class="panel-b">
         <div class="line-headers">
@@ -175,7 +173,7 @@
     </div>
 
     <div>
-      <div class="panel">
+      <div class="xc panel">
         <div class="panel-h">Invoice settings</div>
         <div class="panel-b">
           @include('admin.billing._currency', ['doc' => $invoice])
@@ -195,7 +193,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="xc panel">
         <div class="panel-h">Totals</div>
         <div class="tot-row sub"><span>Subtotal</span><span>{{ $currencyCode }} <span id="tot-sub">0.000</span></span></div>
         <div class="tot-row"><span>Discount</span><span>— <span id="tot-disc">0.000</span></span></div>
@@ -214,12 +212,12 @@
 </form>
 
 @if ($expenseChoices->isNotEmpty() && ! $docLocked)
-<div class="panel" style="margin-top:16px;max-width:960px">
+<div class="xc panel" style="margin-top:16px;max-width:960px">
   <div class="panel-h">Approved expenses</div>
   <div class="panel-b">
     <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Save your changes first: adding an expense reloads the page. Expenses are in {{ $base }}@if (strtoupper($invoice->currency_code) !== $base); each is converted at this invoice's rate{{ $invoice->exchange_rate ? ' (' . rtrim(rtrim(number_format((float) $invoice->exchange_rate, 8, '.', ''), '0'), '.') . ')' : '' }}@endif.</p>
     @foreach ($expenseChoices as $choice)
-      <form method="POST" action="{{ route('admin.invoices.expenses.add', [$invoice, $choice['expense']]) }}" style="display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+      <form method="POST" action="{{ route('admin.invoices.expenses.add', [$invoice, $choice['expense']]) }}" style="display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)">
         @csrf
         <div style="flex:1">{{ $choice['expense']->description }}<div style="color:var(--muted);font-size:12px">{{ rtrim(rtrim(number_format((float) $choice['expense']->quantity, 2), '0'), '.') }} × {{ number_format((float) $choice['expense']->unit_rate, 2) }} {{ $base }}</div></div>
         <div style="font-variant-numeric:tabular-nums">{{ \App\Services\Currency\Money::format($choice['line']['line_total'], $invoice->currency_code) }} {{ strtoupper($invoice->currency_code) }}</div>

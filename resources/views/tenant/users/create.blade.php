@@ -5,41 +5,45 @@
     $clients = $clients ?? collect();
     $clientRoleCodes = $clientRoleCodes ?? ['client_user', 'client_admin', 'client_viewer'];
 @endphp
+@include('layouts._page_ui')
 <style>
-h1{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
-.lede{color:var(--muted);margin-bottom:24px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:560px}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:13px;font-weight:700}
-.field input,.field select{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;font-size:14px;background:var(--surface)}
-.field input:focus,.field select:focus{outline:none;border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-soft)}
-.err{color:var(--red);font-size:12px;margin-top:2px;font-weight:500}
-.hint{font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
-.actions{display:flex;gap:12px;margin-top:8px}
-.btn{background:var(--yellow);color:var(--ink);font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;font-family:var(--font-body);text-decoration:none}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.client-box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 14px 4px;margin-bottom:16px}
+  .xform{padding:22px;max-width:640px}
+  .xform .xf{margin-bottom:16px}
+  .xform .xf>label .hint{font-weight:400;color:var(--muted);font-size:12px}
+  .xcb{background:var(--fill2);border:1px solid var(--ln);border-radius:12px;padding:14px 14px 2px;margin-bottom:16px}
+  .xfa{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:18px;margin-top:6px;border-top:1px solid var(--ln)}
 </style>
 
-<h1>Add user</h1>
-<p class="lede">If you give an email, the user gets an invitation link. Without an email, you'll see a one-time temporary password. Client users always need an email and a client company.</p>
+<div class="xph">
+  <div class="xph-t">
+    <h1>Add user</h1>
+    <div class="xsub">If you give an email, the user gets an invitation link. Without an email, you'll see a one-time temporary password. Client users always need an email and a client company.</div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('tenant.users.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+  </div>
+</div>
 
-<form method="POST" action="{{ route('tenant.users.store') }}" class="card" id="add-user-form">
+<form method="POST" action="{{ route('tenant.users.store') }}" class="xc xform" id="add-user-form">
     @csrf
 
-    <div class="field">
+    <div class="xf">
         <label for="field-name">Full name</label>
-        <input name="name" id="field-name" value="{{ old('name') }}" required autofocus>
-        @error('name') <span class="err">{{ $message }}</span> @enderror
+        <input name="name" id="field-name" class="xin {{ $errors->has('name') ? 'bad' : '' }}" value="{{ old('name') }}" required autofocus>
+        @error('name') <small class="er">{{ $message }}</small> @enderror
     </div>
 
-    <div class="field">
-        <label for="field-email">Email <span class="hint" id="email-hint" style="font-weight:400">(or leave blank if phone-only)</span></label>
-        <input type="email" name="email" id="field-email" value="{{ old('email') }}">
-        @error('email') <span class="err">{{ $message }}</span> @enderror
+    <div class="xf">
+        <label for="field-email">Email <span class="hint" id="email-hint">(or leave blank if phone-only)</span></label>
+        <input type="email" name="email" id="field-email" class="xin {{ $errors->has('email') ? 'bad' : '' }}" value="{{ old('email') }}">
+        @error('email') <small class="er">{{ $message }}</small> @enderror
     </div>
 
-    <div class="field">
-        <label for="field-phone">Phone <span class="hint" style="font-weight:400">(country code first, e.g. +971501234567)</span></label>
+    <div class="xf">
+        <label for="field-phone">Phone <span class="hint">(country code first, e.g. +971501234567)</span></label>
         <input
             type="tel"
             inputmode="tel"
@@ -47,47 +51,48 @@ h1{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing
             oninput="this.value = this.value.replace(/[^0-9+\-\s()]/g, '')"
             name="phone"
             id="field-phone"
+            class="xin {{ $errors->has('phone') ? 'bad' : '' }}"
             value="{{ old('phone') }}">
-        @error('phone') <span class="err">{{ $message }}</span> @enderror
+        @error('phone') <small class="er">{{ $message }}</small> @enderror
     </div>
 
-    <div class="field">
-        <label for="field-code">Employee code <span class="hint" style="font-weight:400">(optional)</span></label>
-        <input type="text" name="employee_code" id="field-code" value="{{ old('employee_code') }}" maxlength="40">
-        @error('employee_code') <span class="err">{{ $message }}</span> @enderror
+    <div class="xf">
+        <label for="field-code">Employee code <span class="hint">(optional)</span></label>
+        <input type="text" name="employee_code" id="field-code" class="xin {{ $errors->has('employee_code') ? 'bad' : '' }}" value="{{ old('employee_code') }}" maxlength="40">
+        @error('employee_code') <small class="er">{{ $message }}</small> @enderror
     </div>
 
-    <div class="field">
+    <div class="xf">
         <label for="role_id">Role</label>
-        <select name="role_id" id="role_id" required>
+        <select name="role_id" id="role_id" class="xin {{ $errors->has('role_id') ? 'bad' : '' }}" required>
             <option value="">— choose a role —</option>
             @foreach ($roles as $role)
                 <option value="{{ $role->id }}" data-code="{{ $role->code }}" @selected(old('role_id') == $role->id)>{{ $role->name }}</option>
             @endforeach
         </select>
-        @error('role_id') <span class="err">{{ $message }}</span> @enderror
+        @error('role_id') <small class="er">{{ $message }}</small> @enderror
     </div>
 
-    <div class="client-box" id="client-field" style="display:none">
-        <div class="field">
+    <div class="xcb" id="client-field" style="display:none">
+        <div class="xf">
             <label for="client_id">Client company</label>
-            <select name="client_id" id="client_id">
+            <select name="client_id" id="client_id" class="xin {{ $errors->has('client_id') ? 'bad' : '' }}">
                 <option value="">— choose a client company —</option>
                 @foreach ($clients as $client)
                     <option value="{{ $client->id }}" @selected(old('client_id') == $client->id)>{{ $client->name }}</option>
                 @endforeach
             </select>
-            <span class="hint">This login only sees that company's service requests and invoices in the client portal.</span>
-            @error('client_id') <span class="err">{{ $message }}</span> @enderror
+            <small>This login only sees that company's service requests and invoices in the client portal.</small>
+            @error('client_id') <small class="er">{{ $message }}</small> @enderror
             @if ($clients->isEmpty())
-                <span class="hint" style="color:var(--amber)">No client companies yet. Add one under Master data → Clients first.</span>
+                <small style="color:var(--amber)">No client companies yet. Add one under Master data → Clients first.</small>
             @endif
         </div>
     </div>
 
-    <div class="actions">
-        <button type="submit" class="btn">Create user</button>
-        <a href="{{ route('tenant.users.index') }}" class="btn ghost">Cancel</a>
+    <div class="xfa">
+        <a href="{{ route('tenant.users.index') }}" class="xb">Cancel</a>
+        <button type="submit" class="xb pri">Create user</button>
     </div>
 </form>
 

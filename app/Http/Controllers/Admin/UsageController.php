@@ -55,6 +55,7 @@ class UsageController extends Controller
             'whatsappCount' => $counter->whatsapp_message_count,
             'emailCount' => $counter->email_message_count,
             'periodLabel' => $now->format('F Y'),
+            'planName' => $plan?->name,
         ]);
     }
 }

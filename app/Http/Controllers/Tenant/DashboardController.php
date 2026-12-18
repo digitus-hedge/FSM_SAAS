@@ -11,6 +11,7 @@ use App\Services\Dashboard\DashboardCache;
 use App\Services\Dashboard\DashboardFormat;
 use App\Services\Dashboard\DashboardRange;
 use App\Services\Dashboard\FrontDeskBoard;
+use App\Services\Dashboard\MoneyBoard;
 use App\Services\Permissions\PermissionLevel;
 use Illuminate\Http\Request;
 
@@ -56,6 +57,7 @@ class DashboardController extends Controller
             'tenant' => $tenant, 'range' => $range, 'd' => $data,
             'needs'      => $boards->needsAction($tenant->id),     // live (spec D13)
             'unassigned' => $boards->unassigned($tenant->id),      // live
+            'notInvoiced' => DashboardAccess::seesMoneyCards($user) ? app(MoneyBoard::class)->notInvoiced($tenant->id) : null,   // live
             'seesQueue'  => PermissionLevel::canView($user, 'sr.qc'),
             'seesExpenses' => PermissionLevel::canView($user, 'expense.approve'),
             'figures'    => $data['figures'],

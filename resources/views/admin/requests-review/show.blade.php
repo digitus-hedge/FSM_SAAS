@@ -2,53 +2,41 @@
 @section('title', $sr->sr_number)
 
 @section('content')
+@include('layouts._page_ui')
 <style>
-  .crumb{color:var(--muted);font-size:13px;margin-bottom:4px}
-  .crumb a{color:var(--ink);text-decoration:underline}
-  .page-h1{font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:6px}
-  .sub-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
-  .sr-tag{background:var(--soft);color:var(--muted);padding:2px 10px;border-radius:999px;font-family:var(--font-display);font-weight:700;font-size:12px}
-  .sub-txt{color:var(--ink);font-size:14px}
-  .pills{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
-  .pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
-  .pill-pending{background:#E8E6EF;color:var(--muted)}
-  .pill-progress{background:#EDE9FE;color:#5B3BB8}
-  .pill-review{background:var(--pop-amb-b);color:var(--pop-amb)}
-  .pill-completed{background:var(--green-soft);color:var(--green)}
-  .pill-coverage{background:var(--soft);color:var(--muted)}
-  .pill-invoice-mandatory{background:#EDE9FE;color:#5B3BB8}
-  .pill-na{background:var(--soft);color:var(--muted)}
-  .pill-awaiting{background:#FFE8CC;color:var(--pop-amb)}
-  .pill-quoted{background:#EDE9FE;color:#5B3BB8}
-  .pill-accepted{background:var(--green-soft);color:var(--green)}
-  .pill-cancelled{background:var(--red-soft);color:var(--red)}
+  .rv-tag{background:var(--field);color:var(--muted);padding:2px 10px;border-radius:999px;font:700 12px var(--font-display)}
+  .sub-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;font:500 13px var(--font-body);color:var(--ink)}
+  .pills{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .pill{display:inline-block;padding:3px 11px;border-radius:999px;font:700 12px var(--font-body)}
+  .pill-pending,.pill-coverage,.pill-na{background:var(--field);color:var(--muted)}
+  .pill-progress,.pill-quoted,.pill-invoice-mandatory{background:var(--fill);color:var(--acc)}
+  .pill-review,.pill-awaiting{background:color-mix(in srgb,var(--amber) 14%,var(--surface));color:var(--amber)}
+  .pill-completed,.pill-accepted{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green)}
+  .pill-cancelled{background:color-mix(in srgb,var(--red) 12%,var(--surface));color:var(--red)}
 
-  .alert-amber{background:#FFF4E0;border:1px solid #F0D4A3;color:var(--pop-amb);padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:18px}
-  .alert-grey{background:var(--soft);border:1px solid #E6E4EE;color:var(--muted);padding:12px 16px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:13.5px;margin-bottom:18px}
+  .alert-amber,.alert-grey{border-radius:12px;padding:11px 14px;display:flex;gap:10px;align-items:center;font:500 12.5px/1.45 var(--font-body);margin-bottom:14px;background:var(--surface);border:1px solid var(--ln);border-left:3px solid var(--tc);color:var(--ink)}
+  .alert-amber{--tc:var(--amber)}
+  .alert-grey{--tc:var(--subtle);color:var(--muted)}
 
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
-  .card h2{font-family:var(--font-display);font-weight:800;font-size:17px;margin-bottom:14px}
-  .card p{color:var(--muted);font-size:13.5px;margin-bottom:14px;line-height:1.5}
-  .kv{display:grid;grid-template-columns:120px 1fr;gap:10px 20px;font-size:14px;margin-bottom:14px;align-items:center}
-  .kv .k{color:var(--ink);font-weight:500}
+  @media(max-width:800px){.grid-2{grid-template-columns:1fr}}
+  .rv-card{padding:18px 20px}
+  .rv-card h2{font:700 15px var(--font-display);color:var(--ink);margin:0 0 14px}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:10px 20px;font:500 13px var(--font-body);margin-bottom:14px;align-items:center}
+  .kv .k{color:var(--muted);font-weight:600}
   .kv .v{color:var(--ink)}
+  .rv-card .k{font:600 12px var(--font-body);color:var(--muted)}
 
-  .quote-link{color:var(--amber);text-decoration:underline;font-weight:600}
+  .quote-link{color:var(--acc);text-decoration:underline;font-weight:600}
   .amount{font-weight:600;margin-left:4px}
+  .xb.rv-red{color:var(--red)}
+  .xb.rv-red:hover{background:color-mix(in srgb,var(--red) 10%,var(--surface))}
+  .xb[disabled]{opacity:.6;cursor:default}
 
-  .btn{display:inline-block;padding:10px 20px;border-radius:12px;font-weight:700;text-decoration:none;font-size:13.5px;cursor:pointer;border:0;font-family:inherit}
-  .btn-primary{background:var(--amber);color:#fff}
-  .btn-primary:hover{background:color-mix(in srgb, var(--amber) 85%, black 15%)}
-  .btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-  .btn-outline:hover{background:var(--soft)}
-  .btn-outline-red{background:var(--surface);color:var(--red);border:1px solid var(--ln)}
-  .btn-outline-red:hover{background:var(--red-soft)}
-
-  .hist-row{padding:12px 0;border-bottom:1px solid var(--ln);font-size:13.5px}
+  .hist-row{padding:11px 0;border-bottom:1px solid var(--ln);font:500 13px var(--font-body)}
   .hist-row:last-child{border-bottom:0}
   .hist-row .time{color:var(--muted);display:inline-block;min-width:110px}
-  .history-empty{color:var(--muted);font-size:13.5px}
+  .history-empty{color:var(--muted);font:500 13px var(--font-body)}
 </style>
 
 @php
@@ -82,12 +70,21 @@
       : null;
 @endphp
 
-<div class="crumb"><a href="{{ route('admin.requests-review.index') }}">Requests</a> / {{ $sr->sr_number }}</div>
-<h1 class="page-h1">{{ $sr->title ?? 'Service request' }}</h1>
-
-<div class="sub-line">
-  <span class="sr-tag">{{ $sr->sr_number }}</span>
-  <span class="sub-txt">{{ $clientSite }}</span>
+<div class="xph">
+  <div class="xph-t">
+    <div class="xcap"><a href="{{ route('admin.requests-review.index') }}" style="color:inherit;text-decoration:none">Requests</a> / {{ $sr->sr_number }}</div>
+    <h1>{{ $sr->title ?? 'Service request' }}</h1>
+    <div class="sub-line" style="margin-top:6px">
+      <span class="rv-tag">{{ $sr->sr_number }}</span>
+      <span>{{ $clientSite }}</span>
+    </div>
+  </div>
+  <div class="xacts">
+    <a href="{{ route('admin.requests-review.index') }}" class="xb">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+  </div>
 </div>
 
 <div class="pills">
@@ -125,7 +122,7 @@
 <div class="grid-2">
 
   {{-- ===== LEFT — BILLING CARD ===== --}}
-  <div class="card">
+  <div class="xc rv-card">
     <h2>Billing</h2>
 
     <div class="kv">
@@ -199,51 +196,51 @@
     {{-- ACTION BUTTON — state-driven --}}
    {{-- ACTION BUTTON — state-driven. Pending Review always wins: no billing action until QC passes. --}}
 @if ($isCancelled)
-  <button type="button" class="btn btn-outline" disabled style="opacity:.6;cursor:default">Cancelled</button>
+  <button type="button" class="xb" disabled>Cancelled</button>
 
 @elseif ($sr->status === 'in_progress')
   {{-- Technician is still working — no billing action yet --}}
 
 @elseif ($isPendingReview)
-  <button type="button" class="btn btn-outline" disabled style="opacity:.6;cursor:default">
+  <button type="button" class="xb" disabled>
     Pass QC first
   </button>
 
 @elseif ($isAwaitingInv)
   @if ($latestInvoice)
     {{-- An invoice already exists — jump straight to it --}}
-    <a href="{{ route('admin.invoices.show', $latestInvoice) }}" class="btn btn-primary">View invoice</a>
+    <a href="{{ route('admin.invoices.show', $latestInvoice) }}" class="xb pri">View invoice</a>
   @elseif ($invoiceRoute)
-    <a href="{{ $invoiceRoute }}" class="btn btn-primary">Make invoice</a>
+    <a href="{{ $invoiceRoute }}" class="xb pri">Make invoice</a>
   @else
-    <button type="button" class="btn btn-primary" onclick="demoInvoice()">Make invoice</button>
+    <button type="button" class="xb pri" onclick="demoInvoice()">Make invoice</button>
   @endif
 
 @elseif ($isInvoiced)
   @if ($latestInvoice)
-    <a href="{{ route('admin.invoices.show', $latestInvoice) }}" class="btn btn-primary">View invoice</a>
+    <a href="{{ route('admin.invoices.show', $latestInvoice) }}" class="xb pri">View invoice</a>
   @else
-    <button type="button" class="btn btn-outline" disabled style="opacity:.7;cursor:default">Invoice issued</button>
+    <button type="button" class="xb" disabled>Invoice issued</button>
   @endif
 
 @elseif ($draft)
-  <a href="{{ ($draft->source === 'builder' && \App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'quote.manage')) ? route('admin.quotes.edit', $draft) : route('admin.quotes.show', $draft) }}" class="btn btn-primary">Open quote</a>
+  <a href="{{ ($draft->source === 'builder' && \App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'quote.manage')) ? route('admin.quotes.edit', $draft) : route('admin.quotes.show', $draft) }}" class="xb pri">Open quote</a>
 
 @elseif ($latestQuote && in_array($latestQuote->status, ['sent','accepted','rejected']))
   {{-- A quote already exists and has gone out — just let them view it --}}
-  <a href="{{ route('admin.quotes.show', $latestQuote) }}" class="btn btn-primary">View quote</a>
+  <a href="{{ route('admin.quotes.show', $latestQuote) }}" class="xb pri">View quote</a>
 
 @elseif (
     in_array($sr->billing_status, ['not_applicable','pending_quote'])
     && ! in_array($sr->status, ['quoted','cancelled','completed'])
     && \App\Services\Permissions\PermissionLevel::canChange(auth()->user(), 'quote.manage')
 )
-  <button type="button" class="btn btn-primary" onclick="openMakeQuote({{ $sr->id }})">Make quote</button>
+  <button type="button" class="xb pri" onclick="openMakeQuote({{ $sr->id }})">Make quote</button>
 @endif
   </div>
 
   {{-- ===== RIGHT — DEMO CARD (state-aware button) ===== --}}
-    <div class="card">
+    <div class="xc rv-card">
   <h2>QC review</h2>
 
 @if ($isCancelled)
@@ -253,14 +250,14 @@
   <span style="color:var(--muted);font-size:13.5px">Technician is on site. Buttons will appear once the job is punched out.</span>
 
 @elseif ($isPendingReview)
-  <button type="button" class="btn btn-outline" onclick="openQcPass()">
+  <button type="button" class="xb" onclick="openQcPass()">
     QC pass
   </button>
   <form id="qc-pass-form" method="POST" action="{{ route('admin.requests-review.qc-pass', $sr) }}" style="display:none">
     @csrf
     <input type="hidden" name="note" id="qc-pass-note">
   </form>
-    <button type="button" class="btn btn-outline-red" onclick="openQcFail()">
+    <button type="button" class="xb rv-red" onclick="openQcFail()">
     QC fail
   </button>
   <form id="qc-fail-form" method="POST" action="{{ route('admin.requests-review.qc-fail', $sr) }}" style="display:none">
@@ -279,7 +276,7 @@
     {{-- Other states (Pending / In Progress / Quoted) can still be cancelled --}}
 
 
-  <button type="button" class="btn btn-outline-red" onclick="openCancelRequest()">
+  <button type="button" class="xb rv-red" onclick="openCancelRequest()">
   Cancel the request
 </button>
 <form id="cancel-form" method="POST" action="{{ route('admin.requests-review.cancel', $sr) }}" style="display:none">
@@ -292,7 +289,7 @@
 </div>
 
 {{-- ===== PROOF TO REVIEW ===== --}}
-<div class="card" style="margin-bottom:16px">
+<div class="xc rv-card" style="margin-bottom:16px">
   <h2>Proof to review</h2>
 
   <div style="margin-bottom:18px">
@@ -302,7 +299,7 @@
     @else
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">
         @foreach ($beforePhotos as $p)
-          <a href="{{ $p->url }}" target="_blank" style="display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
+          <a href="{{ $p->url }}" target="_blank" style="display:block;border:1px solid var(--ln);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
             <img src="{{ $p->url }}" style="width:100%;height:100%;object-fit:cover" alt="Before photo">
           </a>
         @endforeach
@@ -317,7 +314,7 @@
     @else
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">
         @foreach ($afterPhotos as $p)
-          <a href="{{ $p->url }}" target="_blank" style="display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
+          <a href="{{ $p->url }}" target="_blank" style="display:block;border:1px solid var(--ln);border-radius:8px;overflow:hidden;aspect-ratio:4/3">
             <img src="{{ $p->url }}" style="width:100%;height:100%;object-fit:cover" alt="After photo">
           </a>
         @endforeach
@@ -329,7 +326,7 @@
     <div class="k" style="margin-bottom:8px">Signature</div>
     @if ($signatureAtt)
       <div style="display:flex;gap:16px;align-items:flex-start">
-        <a href="{{ $signatureAtt->url }}" target="_blank" style="display:block;width:160px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff">
+        <a href="{{ $signatureAtt->url }}" target="_blank" style="display:block;width:160px;border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:#fff">
           <img src="{{ $signatureAtt->url }}" style="width:100%;display:block" alt="Customer signature">
         </a>
         <div style="font-size:13.5px">
@@ -361,7 +358,7 @@
   </div>
 </div>
 {{-- ===== STATUS HISTORY ===== --}}
-<div class="card">
+<div class="xc rv-card">
   <h2>Status history</h2>
 
   @php
@@ -554,5 +551,5 @@ function openCancelRequest() {
 }
 
 </script>
-<style>.swal-btn-primary-blue{background:var(--amber) !important;color:#fff !important}</style>
+<style>.swal-btn-primary-blue{background:var(--btn) !important;color:var(--btntx) !important}</style>
 @endsection

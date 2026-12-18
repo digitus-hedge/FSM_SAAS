@@ -27,7 +27,7 @@ class CompanyBoard
     public const OPEN_STATUSES = ['pending', 'quoted', 'approved', 'assigned', 'in_progress', 'pending_review', 'awaiting_invoice', 'rework'];
     public const PRIORITIES    = ['emergency', 'critical', 'high', 'medium', 'low'];
 
-    public function __construct(private BaseCurrencyFigures $money, private Figures $figures) {}
+    public function __construct(private BaseCurrencyFigures $money, private Figures $figures, private MoneyBoard $moneyBoard) {}
 
     /** Pending approval, contract choice and QC review, as of now. Not date-filtered (spec F6). */
     public function needsAction(int $tenantId): array
@@ -124,6 +124,8 @@ class CompanyBoard
             : null;
 
         $board['money'] = DashboardAccess::seesMoneyCards($user) ? $this->money->forPeriod($tenant, $from, $to) : null;
+        // Revenue chart, quote win rate, request-to-payment funnel and revenue leakage: same audience as the money cards.
+        $board['money_board'] = $board['money'] ? $this->moneyBoard->build($tenant, $range) : null;
 
         $x = new BoardExtras();
         $board['heatmap']      = $x->heatmap($tid, $tz, $from, $to);
