@@ -50,9 +50,23 @@ class PmSchedules
         return $assets;
     }
 
+    /** A pinned contract must belong to the client of the site. */
+    private function checkContract(int $tenantId, int $siteId, $contractId): void
+    {
+        if (! $contractId) {
+            return;
+        }
+        $siteClient     = \App\Models\ProjectSite::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereKey($siteId)->value('client_id');
+        $contractClient = \App\Models\Contract::withoutGlobalScopes()->where('tenant_id', $tenantId)->whereKey($contractId)->value('client_id');
+        if ($siteClient && (int) $siteClient !== (int) $contractClient) {
+            throw new FormException('PM_CONTRACT_CLIENT_MISMATCH', 'This contract belongs to another client than the site.');
+        }
+    }
+
     public function create(Tenant $tenant, User $user, array $data, array $assetIds): PmSchedule
     {
         $this->checkFrequency($data);
+        $this->checkContract($tenant->id, (int) $data['project_site_id'], $data['contract_id'] ?? null);
         $this->checkAssets($tenant->id, (int) $data['project_site_id'], (int) $data['service_category_id'], $assetIds);
 
         return DB::transaction(function () use ($tenant, $user, $data, $assetIds) {
@@ -72,6 +86,7 @@ class PmSchedules
             throw new FormException('PM_SCHEDULE_ENDED', 'This schedule has ended and cannot be changed.');
         }
         $this->checkFrequency($data);
+        $this->checkContract($schedule->tenant_id, (int) $data['project_site_id'], $data['contract_id'] ?? null);
         $this->checkAssets($schedule->tenant_id, (int) $data['project_site_id'], (int) $data['service_category_id'], $assetIds);
 
         $old = $schedule->only(['name', 'frequency', 'interval_value', 'first_due_date', 'next_due_date', 'lead_days', 'priority', 'default_technician_user_id', 'contract_id', 'skip_if_open']);

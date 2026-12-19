@@ -137,7 +137,7 @@ class DispatchController extends Controller
         return view('admin.dispatch.calendar', [
             'toAssign'      => $toAssign,
             'toAssignCount' => (clone $toAssignQ)->count(),
-            'waitingApproval' => ServiceRequest::query()->where('tenant_id', $tenantId)->where('status', 'pending')->count(),
+            'waitingApproval' => ServiceRequest::query()->where('tenant_id', $tenantId)->where('status', 'pending')->whereNull('quote_requested_at')->count(),
             'techs'    => $techs,
             'days'     => $days,
             'grid'     => $grid,

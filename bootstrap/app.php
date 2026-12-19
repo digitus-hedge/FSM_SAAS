@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // ConfigureSessionCookie picks the session cookie (per company, console, root) and must run before StartSession.
         $middleware->web(prepend: [
             \App\Http\Middleware\ConfigureSessionCookie::class,
+            \App\Http\Middleware\ScalarFilters::class,
         ], append: [
             \App\Http\Middleware\TenantResolver::class,
             \App\Http\Middleware\EnforceImpersonation::class,

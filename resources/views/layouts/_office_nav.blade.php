@@ -39,6 +39,8 @@
         'sun'   => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
         'moon'  => '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
         'plus'  => '<path d="M12 5v14M5 12h14"/>',
+        'scan'  => '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+        'user'  => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
         'chevd' => '<path d="M6 9l6 6 6-6"/>',
     ];
     $tn = \App\Models\Tenant::current();
@@ -67,6 +69,16 @@
             $E('technician.team.desktop.overrides', 'technician.team.desktop.overrides', 'shield', 'Overrides', $nOver ?: null),
             $E('technician.team.desktop.conflicts', 'technician.team.desktop.conflicts', 'clock', 'Field conflicts', $nConf ?: null),
         ];
+    } elseif ($isTech) {
+        // Field Technician: the wide-screen pages in the office shell (own jobs only; the phone pages keep the field layout).
+        $nActive = \App\Models\ServiceRequest::where('assigned_tech_user_id', $u->id)->whereIn('status', ['assigned', 'in_progress'])->count();
+        $groups[''][] = $E('technician.desk', 'technician.desk', 'home', 'My day');
+        $groups[''][] = $E('technician.desk.jobs', 'technician.desk.jobs', 'list', 'My jobs', $nActive ?: null);
+        if ($tn?->hasFeature('assets_full')) {
+            $groups[''][] = $E('technician.scan.index', 'technician.scan.*', 'scan', 'Scan asset');
+        }
+        $groups[''][] = $E('notifications.index', 'notifications.*', 'bell', 'Notifications', $unreadTop ?: null);
+        $groups[''][] = $E('technician.desk.profile', 'technician.desk.profile', 'user', 'Profile');
     } else {
         $groups[''][] = $E('tenant.dashboard', 'tenant.dashboard', 'home', 'Dashboard');
         $groups[''][] = $E('notifications.index', 'notifications.*', 'bell', 'Notifications', $unreadTop ?: null);
@@ -184,6 +196,13 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{!! $IC['plus'] !!}</svg>
             New {{ term('service_request') }}
         </a>
+    @elseif (! $isPlatform && $isTech)
+        @if ($tn?->hasFeature('assets_full'))
+        <a href="{{ route('technician.scan.index') }}" class="nbtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{!! $IC['scan'] !!}</svg>
+            Scan asset
+        </a>
+        @endif
     @elseif (! $isPlatform && PL::canChange($u, 'sr.create'))
         <a href="{{ route('service-requests.create') }}" class="nbtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{!! $IC['plus'] !!}</svg>

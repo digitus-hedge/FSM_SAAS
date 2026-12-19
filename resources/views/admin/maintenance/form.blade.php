@@ -38,7 +38,7 @@
       <div class="xf"><label>Site</label>
         <select name="project_site_id" id="site" class="xin" required>
           <option value="">Choose a site</option>
-          @foreach ($sites as $s)<option value="{{ $s->id }}" @selected($old('project_site_id', $schedule->project_site_id) == $s->id)>{{ $s->name }}</option>@endforeach
+          @foreach ($sites as $s)<option value="{{ $s->id }}" data-client="{{ $s->client_id }}" @selected($old('project_site_id', $schedule->project_site_id) == $s->id)>{{ $s->name }}</option>@endforeach
         </select>@error('project_site_id')<small class="er">{{ $message }}</small>@enderror</div>
       <div class="xf"><label>Service category</label>
         <select name="service_category_id" id="category" class="xin" required>
@@ -94,7 +94,7 @@
       @if ($contracts->isNotEmpty())
       <div class="xf"><label>Pinned contract</label>
         <select name="contract_id" class="xin"><option value="">None</option>
-          @foreach ($contracts as $c)<option value="{{ $c->id }}" @selected($old('contract_id', $schedule->contract_id) == $c->id)>{{ $c->contract_number }}</option>@endforeach
+          @foreach ($contracts as $c)<option value="{{ $c->id }}" data-client="{{ $c->client_id }}" @selected($old('contract_id', $schedule->contract_id) == $c->id)>{{ $c->contract_number }}</option>@endforeach
         </select></div>
       @endif
     </div>
@@ -128,6 +128,18 @@
         }).join('') : 'No assets of this category at this site.';
       });
   }
+  // Only the contracts of the site's client can be pinned.
+  var pin = document.querySelector('select[name=contract_id]');
+  function filterContracts() {
+    if (!pin) return;
+    var cl = site.options[site.selectedIndex] ? site.options[site.selectedIndex].getAttribute('data-client') : '';
+    Array.prototype.forEach.call(pin.options, function (o) {
+      var ok = !o.value || !cl || o.getAttribute('data-client') === cl;
+      o.hidden = !ok; o.disabled = !ok;
+      if (!ok && o.selected) pin.value = '';
+    });
+  }
+  site.addEventListener('change', filterContracts); filterContracts();
   site.addEventListener('change', function () { selected = []; load(); }); cat.addEventListener('change', function () { selected = []; load(); }); load();
 })();
 </script>

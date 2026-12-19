@@ -26,7 +26,17 @@ Labels such as "service request", "client" and "quote" can be renamed per compan
 - SLA clock and `sla:check` built (blueprint 7.1 and 9.2, no separate spec): business hours, holidays and holds in the due times, `sla.warning` and `sla.breached` fired.
 - WhatsApp paused: every blueprint 9.2 WhatsApp event goes by email to the same recipients (see "Emails and event messages"). Not built yet: the signature-waiver code flow and the one-time field login (the code mailable is ready).
 - B9 checkout and billing: payment gateway on hold until last.
+- Client portal redesign (docs/specs/Client-Portal.md): every signed-in portal page extends `layouts/client-portal` (sidebar, phone bottom bar, brand tokens from `_public_brand`, `public/css/client-portal.css`); partials `client/_icon`, `client/_status`; menu badges and dashboard figures come from `Services/Client/PortalFigures` (same scope as `ClientPortalController`). Not built: rating from the portal, SLA card (no `show_sla_to_clients` setting exists), `portal.more` is the phone's More page.
+- Share a portal sign-in link: Clients edit page, tab "Portal access" (`ClientsController::portalLink`, route `admin.clients.portal-link`, `UserAdminScope::canManage`) makes a 60-minute one-time `client_sign_in` link shown once on screen (flash `portal_link`), audit `client.portal_link_created` without the token; blocked in support sessions.
+- Portal raise: Client Admin and Client User may raise (`guardCanRaiseRequest`); a Viewer reads only. Cancel, edit while Pending and quote answers stay Client Admin only (`guardCanRaise`).
+- Staff request rules: `ScalarFilters` (web middleware) drops a list given for a filter name (`?q[]=x`) on GET, so list pages never crash; the client of a request is fixed once a technician is assigned
+  (`ServiceRequestRequest`); a cancelled request cannot be edited; an edit writes the History event `details_edited` and the audit row `service_request.edited`; a maintenance schedule can pin only a contract of the site's client (`PM_CONTRACT_CLIENT_MISMATCH`);
+  tax rate 0 to 100. Add a new filter name to `ScalarFilters::KEYS` when a list page reads one.
 - Asset QR reporting, Part A built (docs/specs/Asset-QR-Reporting.md): a signed-in client scans an asset label and reports a problem; one shared `RequestCreator` for the client forms, the technician scan and the team lead form. Part B (public report without sign-in) is deferred.
+
+- Field Technician wide-screen pages (office shell, like the Team Lead): `technician.desk` (My day: today, in progress, next job, spec 5.5 figures only), `technician.desk.jobs`, `technician.desk.profile`
+  (`JobsController::desk/deskJobs/deskProfile`, views `technician/jobs/desk*.blade.php`). The phone pages (`jobs.index`, `jobs.all`, `profile`) stay as they were and redirect a 1000 px or wider screen to these (and a Team Lead to the team desktop),
+  `?mobile=1` keeps the phone page. Job detail and its tool pages (photos, notes, expenses, signature, checklist, batch) still use the field layout. Not built, no data or rule for them: first-time fix, travel, hours split, parts, timesheet, start travel.
 
 ## Tenancy
 - `TENANCY_MODE` (`config/tenancy.php`, `App\Support\Tenancy`): `path` (default) = `fsm.aiywah.com/{slug}/...`, console `/admin`, central login `/login`;

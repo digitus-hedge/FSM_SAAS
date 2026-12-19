@@ -1,116 +1,52 @@
-<!doctype html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Portal — {{ $tenant->name }}</title>
-    @php
-    $brandFont   = \App\Models\BrandFont::where('key', $tenant->font_key ?? 'dm_sans')->first();
-    $brandColor  = \App\Services\Notifications\EmailContent::brand($tenant)['accent'];   // the company's own colour, Sage when none is saved
-    $googleParam = $brandFont->google_param ?? 'DM+Sans:wght@400;500;700&family=Figtree:wght@600;700;800';
-    $fontBody    = $brandFont->body_family ?? 'DM Sans';
-    $fontDisplay = $brandFont->display_family ?? 'Figtree';
-    @endphp
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family={{ $googleParam }}&display=swap" rel="stylesheet">
-    <style>
-        *{box-sizing:border-box;margin:0;padding:0}
-        :root{
-  --yellow:{{ $brandColor }};
-  --yellow-soft:color-mix(in srgb, {{ $brandColor }} 18%, white);
-  --amber:color-mix(in srgb, {{ $brandColor }} 60%, black 25%);
-  --font-body:{{ $fontBody }};
-  --font-display:{{ $fontDisplay }};
-}
-body{background:#FBFAF6;color:#1B1A24;font-family:var(--font-body),system-ui,sans-serif;font-size:14px;line-height:1.5}
-        .wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px}
-        .welcome{background:#DDF7F1;border:1px solid #00866F;color:#00866F;padding:12px 16px;border-radius:12px;margin-bottom:20px;font-size:13px;display:flex;gap:10px;align-items:center}
-        .welcome svg{width:16px;height:16px;flex-shrink:0}
-        .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px;flex-wrap:wrap}
-        .me{font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:-.3px}
-        .me .co{color:#5F5D6E;font-size:14px;font-weight:600;margin-left:6px}
-        .signout{background:none;border:0;color:#5F5D6E;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;font-family:inherit}
-        .signout:hover{color:#1B1A24;text-decoration:underline}
-        .card{background:#fff;border:1px solid #E6E4EE;border-radius:16px;padding:20px 22px;margin-bottom:12px}
-        .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-        .ph h3{font-family:var(--font-display);font-weight:700;font-size:15px}
-        .ph a{color:#5F5D6E;font-size:13px;font-weight:600;text-decoration:none}
-        .sr{display:grid;grid-template-columns:auto 1fr auto;gap:14px;padding:12px 0;border-top:1px solid #E6E4EE;align-items:center}
-        .sr:first-child{border-top:0;padding-top:4px}
-        .num{font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:12px;background:#F5F4FA;padding:4px 10px;border-radius:5px;color:var(--amber)}
-        .mid b{display:block;font-size:14px}
-        .mid span{color:#5F5D6E;font-size:12.5px}
-        .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-        .p-pending{background:var(--brand-soft);color:#8A5A00}
-        .p-progress{background:#E3EBF4;color:#2B5A8C}
-        .p-completed{background:#DDF7F1;color:#00866F}
-        .p-approved{background:#E3EBF4;color:#2B5A8C}
-        .p-cancelled{background:#F5F4FA;color:#5F5D6E}
-        .btn{display:inline-block;background:var(--yellow);color:#1B1A24;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none;font-size:13.5px}
-        .btn.ghost{background:transparent;border:1px solid #E6E4EE;color:#1B1A24;font-weight:600}
-        .empty{color:#5F5D6E;text-align:center;padding:24px;font-size:13px}
-    </style>
-@include('layouts._public_brand', ['brandTenant' => $tenant])
-</head>
-<body>
-    <div class="wrap">
-        @if (session('welcome'))
-            <div class="welcome">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                You're signed in. Your session stays active for 8 hours.
-            </div>
-        @endif
+@extends('layouts.client-portal', ['active' => 'dashboard'])
+@section('title', 'Dashboard')
+@section('content')
+@php
+    $fig     = new \App\Services\Client\PortalFigures($user);
+    $open    = $fig->openRequests();
+    $done    = $fig->completedRecently();
+    $wait    = $fig->quotesWaiting();
+    $quote   = $fig->firstQuoteWaiting();
+    $next    = $fig->nextVisit();
+    $calls   = $fig->contractCalls($tenant);
+    $isAdmin = in_array($user->role?->code, ['client_admin', 'client_user'], true);   // may raise a request
+@endphp
+<div class="tb">
+    <div><div class="cap">{{ $user->client?->name ?? $tenant->name }}</div><h1 style="margin-top:5px">{{ now($tenant->timezone ?: config('app.timezone'))->hour < 12 ? 'Good morning' : (now($tenant->timezone ?: config('app.timezone'))->hour < 18 ? 'Good afternoon' : 'Good evening') }}, {{ explode(' ', trim($user->name))[0] }}</h1></div>
+    @if ($isAdmin)<div class="acts"><a href="{{ route('portal.requests.raise') }}" class="btn pri">@include('client._icon', ['n' => 'plus', 's' => 16])Raise a {{ strtolower(term('service_request')) }}</a></div>@endif
+</div>
 
-        <div class="head">
-            <div class="me">Welcome, {{ $user->name }} <span class="co">· {{ $user->client?->name ?? $tenant->name }}</span></div>
-            <form method="POST" action="{{ route('portal.sign-out') }}" style="margin:0">
-                @csrf
-                <button type="submit" class="signout">Sign out</button>
-            </form>
-        </div>
+<div class="grid g4">
+    <a class="card stat" href="{{ route('portal.requests.index', ['tab' => 'open']) }}"><small>Open {{ strtolower(term('service_request', 'plural')) }}</small><b>{{ $open }}</b><small>See them</small></a>
+    <a class="card stat" href="{{ route('portal.requests.index', ['tab' => 'closed']) }}"><small>Completed, last 90 days</small><b>{{ $done }}</b><small>&nbsp;</small></a>
+    <a class="card stat" href="{{ route('portal.quotes.index') }}"><small>{{ term_title('quote') }} waiting for you</small><b>{{ $wait }}</b><small>{{ $wait ? 'Please answer' : 'Nothing waiting' }}</small></a>
+    @if ($calls->isNotEmpty())
+        @php $c = $calls->first(); @endphp
+        <a class="card stat" href="{{ route('portal.contracts.index') }}"><small>{{ term_title('contract') }} calls used</small><b>{{ $c->calls_used_current_period }} / {{ $c->max_calls }}</b><small>{{ $c->contract_number }}@if ($calls->count() > 1), and {{ $calls->count() - 1 }} more @endif</small></a>
+    @else
+        <div class="card stat"><small>Next visit</small><b style="font-size:20px">{{ $next ? $next->scheduled_eta_at->format('D j M') : '—' }}</b><small>{{ $next ? $next->title : 'Nothing planned' }}</small></div>
+    @endif
+</div>
 
-        <div class="card">
-            <div class="ph">
-                <h3>Your service requests</h3>
-                <a href="{{ route('portal.requests.index') }}">View all →</a>
-                <a href="{{ route('portal.requests.raise') }}" class="btn">+ Raise a new request</a>
-            </div>
-
-            @if ($requests->isEmpty())
-                <div class="empty">No requests yet. Your contact at {{ $tenant->name }} will raise them for you.</div>
-            @else
-                @foreach ($requests as $r)
-                    <div class="sr">
-                        <span class="num">{{ $r->sr_number }}</span>
-                        <div class="mid">
-                            <b>{{ $r->title ?? '—' }}</b>
-                            <span>{{ $r->created_at->format('d M Y') }}</span>
-                        </div>
-                        <span class="pill p-{{ strtolower(str_replace([' ', '_'], '-', $r->status)) }}">{{ $r->status }}</span>
-                    </div>
-                @endforeach
-            @endif
-        </div>
-
-        <div class="card">
-            <div class="ph"><h3>Quick actions</h3></div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-                @if ($user->role?->code === 'client_admin')
-                    <a href="#" class="btn">+ Raise a new request</a>
-                @endif
-                <a href="{{ route('portal.quotes.index') }}" class="btn ghost">View quotes</a>
-                <a href="{{ route('portal.invoices.index') }}" class="btn ghost">View invoices</a>
-                @if ($user->role?->code === 'client_admin' && \App\Models\Tenant::current()?->hasFeature('contracts'))
-                    <a href="{{ route('portal.contracts.index') }}" class="btn ghost">My contracts</a>
-                @endif
-                @if (\App\Models\Tenant::current()?->hasFeature('pm_time'))
-                    <a href="{{ route('portal.maintenance') }}" class="btn ghost">Upcoming maintenance</a>
-                @endif
-            </div>
-            @if ($user->role?->code !== 'client_admin')
-                <div style="color:#8B89A0;font-size:12px;margin-top:12px">Raising a request is available to Client Admins only.</div>
-            @endif
-        </div>
+<div class="grid g2">
+    <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2>Recent {{ strtolower(term('service_request', 'plural')) }}</h2><a href="{{ route('portal.requests.index', ['tab' => 'all']) }}" style="color:var(--brand-ink);font-weight:600;font-size:12.5px;text-decoration:underline">View all</a></div>
+        @include('client.requests._table', ['rows' => $requests])
     </div>
-</body>
-</html>
+    <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:11px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h2>Waiting for your answer</h2>@if ($wait)<span class="pill t-amb">{{ $wait }}</span>@endif</div>
+            @if ($quote)
+                <div style="padding:12px;border-radius:11px;background:var(--s2)"><b>{{ $quote->quote_number }} · {{ $quote->serviceRequest?->title }}</b><div class="mu" style="margin-top:3px">{{ $quote->currency_code }} {{ \App\Services\Currency\Money::format($quote->total, $quote->currency_code) }}</div></div>
+                <a class="btn pri w" href="{{ route('portal.quotes.show', $quote) }}">Review {{ strtolower(term('quote')) }}</a>
+            @else
+                <div class="mu" style="padding:8px 0">Nothing waiting for your answer.</div>
+            @endif
+        </div>
+        @if ($next)
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:11px"><div style="display:flex;justify-content:space-between"><h2>Next visit</h2><span class="sub">{{ $next->scheduled_eta_at->format('D j M') }}</span></div>
+            <div style="display:flex;gap:10px;align-items:center"><div class="sk s">@include('client._icon', ['n' => 'wrench', 's' => 16])</div><div><b>{{ $next->title }}</b><div class="mu" style="font-size:12px">{{ $next->site?->name }} · {{ $next->scheduled_eta_at->format('g:i A') }}</div></div></div></div>
+        @endif
+    </div>
+</div>
+@endsection

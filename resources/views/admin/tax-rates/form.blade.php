@@ -63,12 +63,12 @@
         <label for="rate_percent">Rate <span style="color:var(--red)">*</span></label>
         <div class="xrate">
           <input type="number" id="rate_percent" name="rate_percent"
-                 min="0" max="999.99" step="0.01" required
+                 min="0" max="100" step="0.01" required
                  value="{{ old('rate_percent', $rate->rate_percent) }}"
                  class="xin {{ $errors->has('rate_percent') ? 'bad' : '' }}" />
         </div>
         @error('rate_percent')<small class="er">{{ $message }}</small>
-        @else<small>Percentage from 0.00 to 999.99.</small>@enderror
+        @else<small>Percentage from 0.00 to 100.00.</small>@enderror
         <div class="xqp">
           <button type="button" onclick="setRate(0)">0%</button>
           <button type="button" onclick="setRate(5)">5%</button>

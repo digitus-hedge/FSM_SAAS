@@ -1,42 +1,35 @@
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Upcoming maintenance — {{ \App\Models\Tenant::current()->name }}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#FBFAF6;color:#1B1A24;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.5}
-.wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-h1{font-family:'Figtree',sans-serif;font-size:22px;font-weight:800}
-.back{color:#5F5D6E;font-size:13px;text-decoration:none;font-weight:600}
-.card{background:#fff;border:1px solid #E6E4EE;border-radius:14px;overflow:hidden}
-.row{display:grid;grid-template-columns:110px 1fr auto;gap:14px;padding:16px 18px;border-top:1px solid #E6E4EE;align-items:center}
-.row:first-child{border-top:0}
-.date{font-weight:700}
-.mid span{color:#5F5D6E;font-size:12.5px}
-.empty{color:#5F5D6E;text-align:center;padding:50px 20px}
-</style>
-</head>
-<body>
-<div class="wrap">
-    <div class="head">
-        <h1>Upcoming maintenance</h1>
-        <a href="{{ route('portal.dashboard') }}" class="back">← Dashboard</a>
+@extends('layouts.client-portal', ['active' => 'maintenance'])
+@section('title', 'Maintenance')
+@section('content')
+@php
+    $view  = request('view', 'calendar') === 'list' ? 'list' : 'calendar';
+    $tz    = \App\Models\Tenant::current()->timezone ?: config('app.timezone');
+    $today = now($tz)->startOfDay();
+    $m     = preg_match('/^\d{4}-\d{2}$/', (string) request('m')) ? \Carbon\Carbon::createFromFormat('Y-m-d', request('m') . '-01', $tz)->startOfDay() : $today->copy()->startOfMonth();
+    $byDay = collect($visits)->groupBy(fn ($v) => $v['date']->format('Y-m-d'));
+    $start = $m->copy()->startOfMonth()->startOfWeek(\Carbon\Carbon::MONDAY);
+    $inMonth = collect($visits)->filter(fn ($v) => $v['date']->format('Y-m') === $m->format('Y-m'))->count();
+@endphp
+<div class="tb"><div><div class="cap">Maintenance</div><h1 style="margin-top:5px">Scheduled maintenance</h1><div class="rs"><span><b>{{ count($visits) }}</b> visits in the next {{ $days }} days</span></div></div>
+    <div class="seg"><a href="{{ route('portal.maintenance', ['view' => 'calendar']) }}" class="{{ $view === 'calendar' ? 'on' : '' }}">Calendar</a><a href="{{ route('portal.maintenance', ['view' => 'list']) }}" class="{{ $view === 'list' ? 'on' : '' }}">List</a></div></div>
+@if ($view === 'calendar')
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>{{ $m->format('F Y') }}</h2>
+        <div class="acts"><a class="btn sm" href="{{ route('portal.maintenance', ['view' => 'calendar', 'm' => $m->copy()->subMonth()->format('Y-m')]) }}" aria-label="Previous month">@include('client._icon', ['n' => 'back', 's' => 15])</a><a class="btn sm" href="{{ route('portal.maintenance', ['view' => 'calendar', 'm' => $m->copy()->addMonth()->format('Y-m')]) }}" aria-label="Next month">@include('client._icon', ['n' => 'chev', 's' => 15])</a></div></div>
+    <div class="card cal">
+        @foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $d)<div class="dh">{{ $d }}</div>@endforeach
+        @for ($i = 0; $i < 42; $i++)
+            @php $d = $start->copy()->addDays($i); if ($i >= 35 && $d->format('Y-m') !== $m->format('Y-m')) break; $ev = $byDay[$d->format('Y-m-d')] ?? collect(); @endphp
+            <div class="{{ $d->isSameDay($today) ? 'today' : ($d->format('Y-m') !== $m->format('Y-m') ? 'out' : '') }}"><b>{{ $d->day }}</b>@foreach ($ev as $v)<span class="ev" title="{{ $v['what'] }}, {{ $v['site'] }}">{{ $v['what'] }}</span>@endforeach</div>
+        @endfor
     </div>
-    <div class="card">
+    <div class="mu only-m" style="font-size:12px">Dots mark visit days. Switch to List for details.</div>
+@else
+    <div style="display:flex;flex-direction:column;gap:10px">
         @forelse ($visits as $v)
-            <div class="row">
-                <div class="date">{{ $v['date']->format('j M Y') }}</div>
-                <div class="mid"><b>{{ $v['what'] }}</b><br><span>{{ $v['site'] }} · {{ $v['category'] }}</span></div>
-            </div>
+            <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><div class="cap" style="color:var(--brand-ink)">{{ $v['date']->format('D j M Y') }}</div><b>{{ $v['what'] }}</b><div class="mu" style="font-size:12px">{{ $v['site'] }} · {{ $v['category'] }}</div></div>
         @empty
-            <div class="empty">No maintenance is planned for your sites in the next {{ $days }} days.</div>
+            <div class="card empty">No maintenance is planned for your sites in the next {{ $days }} days.</div>
         @endforelse
     </div>
-</div>
-</body>
-</html>
+@endif
+@endsection

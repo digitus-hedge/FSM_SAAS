@@ -1,6 +1,19 @@
 @extends('layouts.technician')
 @section('title', 'All my jobs')
 @section('content')
+@php
+    $__deskTarget = match (auth()->user()?->role?->code) {
+        'field_technician' => route('technician.desk.jobs', request()->only('tab', 'q')),
+        'team_lead' => route('technician.team.desktop.requests'),
+        default => null,
+    };
+@endphp
+@if ($__deskTarget)
+<script>
+// A wide screen gets the office-shell page; "?mobile=1" keeps the phone page.
+if (window.matchMedia('(min-width: 1000px)').matches && !/[?&]mobile=1/.test(location.search)) { location.replace(@json($__deskTarget)); }
+</script>
+@endif
 
 <div class="tabs" role="tablist">
     <a href="{{ route('technician.jobs.all', ['tab' => 'active', 'q' => $search]) }}" aria-selected="{{ $tab === 'active' ? 'true' : 'false' }}">Active</a>

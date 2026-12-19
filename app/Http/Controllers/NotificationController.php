@@ -44,6 +44,13 @@ class NotificationController extends Controller
             return redirect()->route('technician.team.desktop.requests');
         }
 
+        // A Field Technician has no office request page: a link to one of their requests opens it in the field app.
+        if (auth()->user()->role?->code === 'field_technician' && preg_match('#^/service-requests/(\d+)#', (string) $notification->url, $m)) {
+            $job = \App\Models\ServiceRequest::where('assigned_tech_user_id', auth()->id())->find((int) $m[1]);
+
+            return redirect()->route($job ? 'technician.jobs.show' : 'technician.desk', $job ?: []);
+        }
+
         // Rows keep company-relative links: add the company address (path mode /{slug}/...)
         return redirect($notification->url ? \App\Support\TenantUrl::open((int) $notification->tenant_id, $notification->url) : route('notifications.index'));
     }

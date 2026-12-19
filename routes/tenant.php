@@ -179,6 +179,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('/',         [ClientAuthController::class, 'dashboard'])->name('dashboard');
         Route::post('/sign-out', [ClientAuthController::class, 'signOut'])->name('sign-out');
+        Route::get('/more', [ClientPortalController::class, 'more'])->name('more');
 
         // A client reports a problem from an asset's QR label (docs/specs/Asset-QR-Reporting.md)
         Route::get('/report/{token}',  [\App\Http\Controllers\Client\ClientQrReportController::class, 'show'])->name('qr.report');
@@ -234,6 +235,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{client}/edit',         [ClientsController::class, 'edit'])->name('edit');
         Route::put('/{client}',              [ClientsController::class, 'update'])->name('update');
         Route::post('/{client}/suspend',     [ClientsController::class, 'suspend'])->name('suspend');
+        Route::post('/{client}/portal-link/{user}', [ClientsController::class, 'portalLink'])->name('portal-link');
         Route::post('/{client}/reactivate',  [ClientsController::class, 'reactivate'])->name('reactivate');
         Route::delete('/{client}',           [ClientsController::class, 'destroy'])->name('destroy');
 
@@ -690,6 +692,11 @@ Route::prefix('admin/approval-rules')->middleware(['auth', DenyClientRole::class
 
         Route::get('/jobs/{serviceRequest}/signature', [JobsController::class, 'signature'])->name('jobs.signature');
         Route::post('/jobs/{serviceRequest}/signature', [JobsController::class, 'storeSignature'])->name('jobs.signature.store');
+
+        // Wide-screen pages of the technician, in the office shell (the phone pages above stay as they are)
+        Route::get('/desk', [JobsController::class, 'desk'])->name('desk');
+        Route::get('/desk/jobs', [JobsController::class, 'deskJobs'])->name('desk.jobs');
+        Route::get('/desk/profile', [JobsController::class, 'deskProfile'])->name('desk.profile');
 
         Route::get('/notifications', [JobsController::class, 'notifications'])->name('notifications');
         Route::get('/profile', [JobsController::class, 'profile'])->name('profile');

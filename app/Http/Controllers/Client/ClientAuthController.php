@@ -183,12 +183,7 @@ class ClientAuthController extends Controller
         $clientCodes = ['client_user', 'client_admin', 'client_viewer'];
         abort_unless(in_array($user->role?->code, $clientCodes, true), 403);
 
-        // Pull their recent service requests (scoped by client_id if the user is attached to a client)
-        $requests = \App\Models\ServiceRequest::where('tenant_id', $tenant->id)
-            ->where('client_id', $user->client_id ?? 0)
-            ->orderByDesc('created_at')
-            ->take(5)
-            ->get();
+        $requests = (new \App\Services\Client\PortalFigures($user))->recentRequests();
 
         return view('client.dashboard', compact('user', 'tenant', 'requests'));
     }

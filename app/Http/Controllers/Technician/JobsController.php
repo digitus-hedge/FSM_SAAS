@@ -909,6 +909,80 @@ class JobsController extends Controller
         ]);
     }
 
+    /**
+     * Wide-screen home of the technician (Role-Dashboards 5.5): today's jobs, the job in progress, the next job and the
+     * figures of spec 5.5 only. The phone Today page (`index`) is unchanged.
+     */
+    public function desk()
+    {
+        $u = auth()->user();
+        $me = $u->id;
+        $now = now();
+        $mine = fn () => ServiceRequest::with(['client', 'site'])->where('assigned_tech_user_id', $me);
+
+        $todayJobs = $mine()
+            ->whereIn('status', ['assigned', 'in_progress', 'rework', 'completed', 'cancelled'])
+            ->where(function ($q) use ($now) {
+                $q->whereDate('scheduled_eta_at', $now->toDateString())
+                    ->orWhere('status', 'in_progress')
+                    ->orWhere(fn ($q2) => $q2->whereIn('status', ['assigned', 'rework'])->where('scheduled_eta_at', '<', $now));
+            })
+            ->get()
+            ->sortBy(fn ($j) => $j->scheduled_eta_at?->timestamp ?? PHP_INT_MAX)
+            ->values();
+
+        $inProgress = $mine()->where('status', 'in_progress')->orderBy('first_punch_in_at')->first();
+        $next = $mine()->whereIn('status', ['assigned', 'rework'])->whereNotNull('scheduled_eta_at')
+            ->where('scheduled_eta_at', '>=', $now->copy()->subHours(2))->orderBy('scheduled_eta_at')->first();
+
+        $done = $todayJobs->where('status', 'completed')->count();
+        $total = $todayJobs->count();
+        $toAccept = $mine()->whereIn('status', ['assigned', 'rework'])->whereNull('tech_accepted_at')->count();
+        $review = $mine()->where('status', 'pending_review')->count();
+        $urgent = $mine()->whereIn('status', ['assigned', 'in_progress', 'rework'])->whereIn('priority', ['emergency', 'critical'])
+            ->orderBy('sla_resolution_due_at')->get();
+
+        $weekDone = $mine()->where('status', 'completed')->where('completed_at', '>=', $now->copy()->startOfWeek())->count();
+        $from30 = $now->copy()->subDays(30);
+        $sla = (new \App\Services\Dashboard\SlaFigures((int) $u->tenant_id, fn ($q) => $q->where('assigned_tech_user_id', $me)))
+            ->resolution($from30, $now);
+        $ratings = ServiceRequest::where('assigned_tech_user_id', $me)->where('status', 'completed')
+            ->where('completed_at', '>=', $from30)->whereNotNull('client_star_rating');
+        $ratingCount = (clone $ratings)->count();
+        $ratingAvg = $ratingCount ? round((float) (clone $ratings)->avg('client_star_rating'), 1) : null;
+        $expensesWaiting = $u->may_log_expenses
+            ? ServiceRequestExpense::where('logged_by_user_id', $me)->where('approval_status', 'pending')->count() : null;
+
+        return view('technician.jobs.desk', compact(
+            'todayJobs', 'inProgress', 'next', 'done', 'total', 'toAccept', 'review', 'urgent',
+            'weekDone', 'sla', 'ratingAvg', 'ratingCount', 'expensesWaiting'
+        ));
+    }
+
+    /** Wide-screen "My jobs": the same tabs and search as the phone list, with the count of each tab. */
+    public function deskJobs(Request $request)
+    {
+        $tab = in_array($request->get('tab'), ['active', 'review', 'done'], true) ? $request->get('tab') : 'active';
+        $search = $request->get('q');
+        $mine = fn () => ServiceRequest::with(['client', 'site'])->where('assigned_tech_user_id', auth()->id());
+
+        $statuses = ['active' => ['assigned', 'in_progress'], 'review' => ['pending_review', 'rework'], 'done' => ['completed']];
+        $counts = [];
+        foreach ($statuses as $k => $st) {
+            $counts[$k] = $mine()->whereIn('status', $st)->count();
+        }
+
+        $jobs = $mine()->search($search)->whereIn('status', $statuses[$tab])
+            ->orderByDesc('scheduled_eta_at')->paginate(20)->withQueryString();
+
+        return view('technician.jobs.desk-jobs', compact('jobs', 'tab', 'search', 'counts'));
+    }
+
+    public function deskProfile()
+    {
+        return view('technician.jobs.desk-profile', ['user' => auth()->user()]);
+    }
+
     public function profile()
     {
         return view('technician.jobs.profile', ['user' => auth()->user()]);

@@ -42,8 +42,10 @@ class ClientPortalController extends Controller
         $this->guardPlan();
         $tab = $request->input('tab', 'open');
 
+        $q = trim((string) $request->input('q', ''));
         $base = fn () => $this->scopedRequests()
             ->with(['site:id,name', 'category:id,name'])
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('sr_number', 'like', '%' . addcslashes(mb_substr($q, 0, 80), '%_\\') . '%')->orWhere('title', 'like', '%' . addcslashes(mb_substr($q, 0, 80), '%_\\') . '%')))
             ->orderByDesc('id');
 
         $items = match ($tab) {
@@ -52,7 +54,7 @@ class ClientPortalController extends Controller
             default  => $base()->whereNotIn('status', ['completed', 'cancelled'])->paginate(25)->withQueryString(),
         };
 
-        return view('client.requests.index', compact('items', 'tab'));
+        return view('client.requests.index', compact('items', 'tab', 'q'));
     }
 
     /** RPT / D5: the completion certificate of the client's own completed request, as a PDF without a price. */
@@ -101,6 +103,14 @@ class ClientPortalController extends Controller
         return view('client.maintenance', ['visits' => $visits, 'days' => $days]);
     }
 
+    /** The phone's "More" page. */
+    public function more()
+    {
+        $this->guardPlan();
+
+        return view('client.more');
+    }
+
     public function show(ServiceRequest $serviceRequest)
     {
         $this->guardPlan();
@@ -137,13 +147,20 @@ class ClientPortalController extends Controller
             'sharedNotes' => $sharedNotes, 'companyName' => $companyName,
             'checklistVersion' => $checklistVersion,
             'sr'       => $serviceRequest,
-            'canEdit'  => $serviceRequest->status === 'pending'
+            'canEdit'  => $serviceRequest->status === 'pending' && auth()->user()->role?->code === 'client_admin'
                           && $serviceRequest->created_by_user_id === auth()->id(),
         ]);
     }
 
     /* ========== RAISE (Client Admin only) ========== */
 
+    /** Who may raise a request: Client Admin and Client User (Client-Portal.md sections 4 and 5). A Viewer reads only. */
+    private function guardCanRaiseRequest(): void
+    {
+        abort_unless(in_array(auth()->user()?->role?->code, ['client_admin', 'client_user'], true), 403);
+    }
+
+    /** Cancel, edit while Pending and answering a quote stay with the Client Admin. */
     private function guardCanRaise(): void
     {
         abort_unless(auth()->user()?->role?->code === 'client_admin', 403);
@@ -152,7 +169,7 @@ class ClientPortalController extends Controller
     public function raiseForm()
     {
         $this->guardPlan();
-        $this->guardCanRaise();
+        $this->guardCanRaiseRequest();
 
         $user = auth()->user();
         $sites      = ProjectSite::where('client_id', $user->client_id)->orderBy('name')->get(['id', 'name']);
@@ -164,7 +181,7 @@ class ClientPortalController extends Controller
     public function raiseStore(Request $request)
     {
         $tenant = $this->guardPlan();
-        $this->guardCanRaise();
+        $this->guardCanRaiseRequest();
 
         $user = auth()->user();
 
@@ -276,7 +293,9 @@ public function quoteShow(Quote $quote)
 
     $quote->load(['items.taxRate', 'serviceRequest', 'pdfAttachment']);
 
-    return view('client.quotes.show', compact('quote'));
+    $list = $this->scopedQuotes()->with('serviceRequest:id,sr_number,title')->orderByDesc('sent_at')->limit(30)->get();
+
+    return view('client.quotes.show', compact('quote', 'list'));
 }
 
 public function quoteAccept(Quote $quote)

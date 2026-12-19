@@ -1,73 +1,34 @@
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raise a request — {{ \App\Models\Tenant::current()->name }}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#FBFAF6;color:#1B1A24;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.5}
-.wrap{max-width:560px;margin:0 auto;padding:28px 20px 60px}
-.back{color:#5F5D6E;font-size:13px;text-decoration:none;font-weight:600;display:inline-block;margin-bottom:14px}
-h1{font-family:'Figtree',sans-serif;font-size:22px;font-weight:800;margin-bottom:20px}
-.card{background:#fff;border:1px solid #E6E4EE;border-radius:14px;padding:22px}
-.field{margin-bottom:16px}
-label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
-select,textarea,input[type=file]{width:100%;padding:10px 12px;border:1px solid #E6E4EE;border-radius:10px;font:inherit;font-size:13.5px}
-textarea{resize:vertical}
-.err{color:#C2381B;font-size:12px;margin-top:4px}
-.btn{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;padding:11px 22px;border-radius:999px;border:0;cursor:pointer;font-size:13.5px;font-family:inherit}
-</style>
-@include('layouts._public_brand')
-</head>
-<body>
-<div class="wrap">
-    <a href="{{ route('portal.requests.index') }}" class="back">← Your requests</a>
-    <h1>Raise a new request</h1>
-
-    <div class="card">
-        <form method="POST" action="{{ route('portal.requests.raise.store') }}" enctype="multipart/form-data">
-            @csrf
-
-            <div class="field">
-                <label>Site</label>
-                <select name="project_site_id" required>
-                    <option value="">Select a site</option>
-                    @foreach ($sites as $site)
-                        <option value="{{ $site->id }}" {{ old('project_site_id') == $site->id ? 'selected' : '' }}>{{ $site->name }}</option>
-                    @endforeach
-                </select>
-                @error('project_site_id')<div class="err">{{ $message }}</div>@enderror
-            </div>
-
-            <div class="field">
-                <label>Category</label>
-                <select name="service_category_id" required>
-                    <option value="">Select a category</option>
-                    @foreach ($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ old('service_category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
-                    @endforeach
-                </select>
-                @error('service_category_id')<div class="err">{{ $message }}</div>@enderror
-            </div>
-
-            <div class="field">
-                <label>What's the issue?</label>
-                <textarea name="description" rows="5" required>{{ old('description') }}</textarea>
-                @error('description')<div class="err">{{ $message }}</div>@enderror
-            </div>
-
-            <div class="field">
-                <label>Photos (optional, up to 10)</label>
-                <input type="file" name="photos[]" accept="image/*" multiple>
-                @error('photos')<div class="err">{{ $message }}</div>@enderror
-            </div>
-
-            <button type="submit" class="btn">Raise request</button>
-        </form>
+@extends('layouts.client-portal', ['active' => 'requests'])
+@section('title', 'Raise a ' . strtolower(term('service_request')))
+@section('content')
+<a class="bk" href="{{ route('portal.requests.index') }}">@include('client._icon', ['n' => 'back', 's' => 15]){{ term_title('service_request') }}</a>
+<div><div class="cap">{{ term_title('service_request') }}</div><h1 style="margin-top:5px">Raise a {{ strtolower(term('service_request')) }}</h1><div class="mu" style="margin-top:6px">{{ \App\Models\Tenant::current()->name }} will review it and confirm the time.</div></div>
+<div class="grid g2b">
+<form method="POST" action="{{ route('portal.requests.raise.store') }}" enctype="multipart/form-data" class="card" style="padding:22px;display:flex;flex-direction:column;gap:16px" data-once>
+    @csrf
+    <div class="grid g2c">
+        <div><label for="site">{{ term_cap('site') }}</label>
+            <select id="site" name="project_site_id" class="in" required><option value="">Select</option>
+                @foreach ($sites as $site)<option value="{{ $site->id }}" @selected(old('project_site_id') == $site->id)>{{ $site->name }}</option>@endforeach</select>
+            @error('project_site_id')<div class="err">{{ $message }}</div>@enderror</div>
+        <div><label for="cat">Category</label>
+            <select id="cat" name="service_category_id" class="in" required><option value="">Select</option>
+                @foreach ($categories as $cat)<option value="{{ $cat->id }}" @selected(old('service_category_id') == $cat->id)>{{ $cat->name }}</option>@endforeach</select>
+            @error('service_category_id')<div class="err">{{ $message }}</div>@enderror</div>
     </div>
+    <div><label for="desc">What is happening?</label>
+        <textarea id="desc" name="description" class="in" required minlength="3" maxlength="2000" placeholder="Describe the problem, any fault codes, and when it started">{{ old('description') }}</textarea>
+        @error('description')<div class="err">{{ $message }}</div>@enderror</div>
+    <div><label for="photos">Photos (optional, up to 10)</label>
+        <input id="photos" type="file" name="photos[]" accept="image/*" multiple class="in" style="padding-top:9px">
+        <div class="sub" style="font-size:11.5px;margin-top:6px">Images only, 10 MB each.</div>
+        @error('photos')<div class="err">{{ $message }}</div>@enderror @error('photos.*')<div class="err">{{ $message }}</div>@enderror</div>
+    <div class="acts" style="justify-content:flex-end"><a class="btn" href="{{ route('portal.requests.index') }}">Cancel</a><button class="btn pri" type="submit">Send request</button></div>
+</form>
+<div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card" style="padding:18px"><h2 style="margin-bottom:12px">What happens next</h2>
+        <div class="tl"><div class="cu"><i></i><span><b>Pending</b><small>We receive your request</small></span></div><div><i></i><span><b>Approved</b><small>The visit is confirmed and planned</small></span></div><div><i></i><span><b>Assigned</b><small>Your engineer and time are shown</small></span></div><div><i></i><span><b>Completed</b><small>Certificate and feedback link</small></span></div></div></div>
+    <div class="note">@include('client._icon', ['n' => 'info'])<span>{{ \App\Models\Tenant::current()->name }} sets the priority. For a safety emergency, call the number on your service contract.</span></div>
 </div>
-</body>
-</html>
+</div>
+@endsection

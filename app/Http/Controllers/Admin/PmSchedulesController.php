@@ -189,7 +189,7 @@ class PmSchedulesController extends Controller
 
         return view('admin.maintenance.calendar', [
             'items' => collect($items)->groupBy('date'), 'from' => $from, 'to' => $to,
-            'sites' => ProjectSite::withoutGlobalScopes()->where('tenant_id', $tenant->id)->orderBy('name')->get(['id', 'name']),
+            'sites' => ProjectSite::withoutGlobalScopes()->where('tenant_id', $tenant->id)->orderBy('name')->get(['id', 'name', 'client_id']),
             'categories' => ServiceCategory::withoutGlobalScopes()->where('tenant_id', $tenant->id)->orderBy('name')->get(['id', 'name']),
             'technicians' => $this->technicians($tenant),
         ]);
@@ -206,13 +206,13 @@ class PmSchedulesController extends Controller
     private function formData(Tenant $tenant, PmSchedule $schedule): array
     {
         return [
-            'schedule' => $schedule, 'sites' => ProjectSite::withoutGlobalScopes()->where('tenant_id', $tenant->id)->orderBy('name')->get(['id', 'name']),
+            'schedule' => $schedule, 'sites' => ProjectSite::withoutGlobalScopes()->where('tenant_id', $tenant->id)->orderBy('name')->get(['id', 'name', 'client_id']),
             'categories' => ServiceCategory::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'technicians' => $this->technicians($tenant),
             'templates' => app(FormTemplates::class)->enabled($tenant)
                 ? FormTemplate::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('status', 'active')->orderBy('name')->get(['id', 'name']) : collect(),
             'contracts' => $tenant->hasFeature('contracts')
-                ? Contract::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereIn('status', ['active', 'expiring_soon'])->orderBy('contract_number')->get(['id', 'contract_number']) : collect(),
+                ? Contract::withoutGlobalScopes()->where('tenant_id', $tenant->id)->whereIn('status', ['active', 'expiring_soon'])->orderBy('contract_number')->get(['id', 'contract_number', 'client_id']) : collect(),
             'frequencies' => PmSchedule::FREQUENCIES, 'priorities' => ServiceRequest::PRIORITIES,
             'selectedAssets' => $schedule->exists ? $schedule->assetRows->pluck('asset_id')->all() : [],
         ];
