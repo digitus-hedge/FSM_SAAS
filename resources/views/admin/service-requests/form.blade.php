@@ -119,12 +119,15 @@
         {{-- CLIENT --}}
         <div class="field {{ $errors->has('client_id') ? 'has-error' : '' }}">
           <label for="client_id" class="lbl">Client <span class="req">*</span></label>
-          <select id="client_id" name="client_id" class="select">
+          @php $clientLocked = $mode === 'edit' && $sr->assigned_tech_user_id; @endphp
+          @if ($clientLocked)<input type="hidden" name="client_id" value="{{ $sr->client_id }}">@endif
+          <select id="client_id" @unless ($clientLocked) name="client_id" @endunless class="select" @disabled($clientLocked)>
             <option value="">Choose a client</option>
             @foreach ($clients as $c)
               <option value="{{ $c->id }}" @selected(old('client_id', $sr->client_id) == $c->id)>{{ $c->name }}</option>
             @endforeach
           </select>
+          @if ($clientLocked)<small class="err-inline" style="color:inherit">The client is fixed once a technician is assigned.</small>@endif
           @error('client_id') <small class="err-inline">{{ $message }}</small> @enderror
         </div>
 

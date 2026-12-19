@@ -127,8 +127,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
     $showWork    = ! $isPlatform && ($u?->canDo('sr.view') || $isAdminRole);
     $showMoney   = ! $isPlatform && ($isAdminRole || $roleName === 'Finance');
 
+    // The Team Lead stays in the Field View routes (technician/team/...), only the shell is the office one.
+    $isTL       = ! $isPlatform && $u?->role?->code === 'team_lead';
+    // The Field Technician: the wide-screen pages (technician/desk...) in the office shell; the phone pages keep the field layout.
+    $isTech     = ! $isPlatform && $u?->role?->code === 'field_technician';
     $brandSub   = $isPlatform ? 'Platform console' : ($u?->tenant?->name ?? 'Workspace');
-    $brandHome  = $isPlatform ? route('admin.dashboard') : route('tenant.dashboard');
+    $brandHome  = $isPlatform ? route('admin.dashboard') : ($isTL ? route('technician.team.desktop') : ($isTech ? route('technician.desk') : route('tenant.dashboard')));
+    $notifUrl   = $isTL ? route('notifications.index') : (! $isPlatform ? route('notifications.index') : null);
 @endphp
 
 @php
@@ -157,7 +162,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
                 {{ now()->format('D, j M') }}
             </span>
             @if (! $isPlatform)
-                <a href="{{ route('notifications.index') }}" class="rb" aria-label="Notifications">
+                <a href="{{ $notifUrl }}" class="rb" aria-label="Notifications">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     @if ($unreadTop > 0)<i class="dot"></i>@endif
                 </a>
@@ -174,7 +179,25 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
 {{-- phone: floating dock, the rest of the menu opens from "More" --}}
 @if (! $isPlatform)
 @php
-    $dockItems = [
+    $dockItems = $isTech ? [
+        ['route' => 'technician.desk', 'on' => request()->routeIs('technician.desk'), 'label' => 'My day', 'show' => true,
+         'icon' => '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'],
+        ['route' => 'technician.desk.jobs', 'on' => request()->routeIs('technician.desk.jobs'), 'label' => 'My jobs', 'show' => true,
+         'icon' => '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],
+        ['route' => 'technician.scan.index', 'on' => request()->routeIs('technician.scan.*'), 'label' => 'Scan', 'show' => (bool) \App\Models\Tenant::current()?->hasFeature('assets_full'),
+         'icon' => '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>'],
+        ['route' => 'notifications.index', 'on' => request()->routeIs('notifications.*'), 'label' => 'Alerts', 'show' => true,
+         'icon' => '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/>'],
+    ] : ($isTL ? [
+        ['route' => 'technician.team.desktop', 'on' => request()->routeIs('technician.team.desktop'), 'label' => 'Home', 'show' => true,
+         'icon' => '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'],
+        ['route' => 'technician.team.desktop.requests', 'on' => request()->routeIs('technician.team.desktop.requests*'), 'label' => 'Requests', 'show' => true,
+         'icon' => '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],
+        ['route' => 'technician.team.desktop.overrides', 'on' => request()->routeIs('technician.team.desktop.overrides'), 'label' => 'Overrides', 'show' => true,
+         'icon' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],
+        ['route' => 'notifications.index', 'on' => request()->routeIs('notifications.*'), 'label' => 'Alerts', 'show' => true,
+         'icon' => '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/>'],
+    ] : [
         ['route' => 'tenant.dashboard',   'on' => request()->routeIs('tenant.dashboard'),         'label' => 'Home',     'show' => true,
          'icon' => '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'],
         ['route' => 'service-requests.index', 'on' => request()->routeIs('service-requests.*'),   'label' => 'Requests', 'show' => (bool) $u?->canDo('sr.view'),
@@ -185,7 +208,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
          'icon' => '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>'],
         ['route' => 'notifications.index', 'on' => request()->routeIs('notifications.*'),         'label' => 'Alerts',   'show' => true,
          'icon' => '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/>'],
-    ];
+    ]);
     $dockItems = array_slice(array_values(array_filter($dockItems, fn ($i) => $i['show'])), 0, 4);
 @endphp
 <nav class="dockbar" aria-label="Quick menu">
@@ -193,7 +216,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
         <a href="{{ route($di['route']) }}" class="{{ $di['on'] ? 'on' : '' }}" aria-label="{{ $di['label'] }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $di['icon'] !!}</svg>
             @if ($di['on'])<span>{{ $di['label'] }}</span>@endif
-            @if ($di['route'] === 'notifications.index' && $unreadTop > 0)<em>{{ $unreadTop > 99 ? '99+' : $unreadTop }}</em>@endif
+            @if (in_array($di['route'], ['notifications.index', 'technician.notifications'], true) && $unreadTop > 0)<em>{{ $unreadTop > 99 ? '99+' : $unreadTop }}</em>@endif
         </a>
     @endforeach
     <button type="button" id="sideOpen" aria-label="More" aria-controls="side" aria-expanded="false">
@@ -226,7 +249,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
         <nav class="pf-list" aria-label="Your account">
             <a href="{{ route($isPlatform ? 'platform.two-factor.setup' : 'two-factor.setup') }}">{!! $pfIcon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>') !!}<span>Two-factor sign-in</span></a>
             <a href="{{ route($isPlatform ? 'platform.profile.devices.index' : 'profile.devices.index') }}">{!! $pfIcon('<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>') !!}<span>Devices</span></a>
-            @if (! $isPlatform)
+            @if (! $isPlatform && ! $isTL && ! $isTech)
                 <a href="{{ route('notifications.preferences') }}">{!! $pfIcon('<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>') !!}<span>Notifications</span></a>
             @endif
             <form method="POST" action="{{ $isPlatform ? route('platform.logout') : route('logout') }}">
@@ -292,7 +315,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body),system-u
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>
-@if (auth()->check() && ! (\Illuminate\Support\Facades\Auth::guard('platform')->check() && ! \App\Models\Tenant::current()))
+@if (auth()->check() && ! ($isTL ?? false) && ! (\Illuminate\Support\Facades\Auth::guard('platform')->check() && ! \App\Models\Tenant::current()))
 <script>
 // Browser notifications while the app is open (spec D12). Only after the user allowed them; nothing leaves the browser except the poll to this app.
 (function () {

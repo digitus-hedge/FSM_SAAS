@@ -137,7 +137,7 @@
                  class="cal-card {{ $movable ? '' : 'locked' }} {{ $j->priority === 'emergency' ? 'emergency' : '' }}"
                  @if ($movable) draggable="true" @else draggable="false" title="Already started, cannot be moved" @endif
                  data-id="{{ $j->id }}" data-tech="{{ $t->id }}" data-time="{{ $j->scheduled_eta_at->format('H:i') }}" data-sr="{{ $j->sr_number }}">
-                <b>{{ $j->scheduled_eta_at->format('g:i') }}</b><span>{{ $j->sr_number }} {{ $j->site->name ?? '—' }}</span>
+                <b>{{ $j->scheduled_eta_at->format('g:i a') }}</b><span>{{ $j->sr_number }} {{ $j->site->name ?? '—' }}</span>
                 <span>{{ $j->title }}</span>
               </a>
             @endforeach

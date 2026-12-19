@@ -1,56 +1,44 @@
-@extends('layouts.technician-web')
+@extends('layouts.admin')
 @section('title', 'Overrides')
-@section('crumb', 'Overrides')
-@section('content')
 
-<div class="pagehead">
-    <div>
-        <h1>Overrides</h1>
-        <p>Geofence override requests from your crew.</p>
-    </div>
+@section('content')
+@include('layouts._page_ui')
+@include('dashboard._style')
+<div class="xph">
+  <div class="xph-t"><h1>Overrides</h1><div class="xsub">Geofence override requests from your crew.</div></div>
 </div>
 
-<div class="card">
-    @if ($overrides->isEmpty())
-        <div class="empty">No pending override requests.</div>
-    @else
-        <div class="tblwrap">
-            <table class="tbl">
-                <thead>
-                    <tr>
-                        <th>Request</th>
-                        <th>Technician</th>
-                        <th>Reason</th>
-                        <th>Distance from site</th>
-                        <th style="text-align:right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($overrides as $o)
-                        <tr>
-                            <td><b>{{ $o->serviceRequest?->sr_number }}</b><br><span class="muted" style="font-size:12.5px">{{ $o->serviceRequest?->title }}</span></td>
-                            <td>{{ $o->technician?->name }}</td>
-                            <td class="muted">{{ $o->reason ?: '—' }}</td>
-                            <td class="muted">{{ $o->site_distance_meters ? $o->site_distance_meters . 'm' : '—' }}</td>
-                            <td style="text-align:right">
-                                <div style="display:inline-flex;gap:6px">
-                                    <form method="POST" action="{{ route('technician.team.overrides.reject', $o) }}" class="note-reject-form" style="display:inline">
-                                        @csrf
-                                        <input type="hidden" name="decision_note" class="note-field">
-                                        <button type="submit" class="btn ghost sm">Decline</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('technician.team.overrides.approve', $o) }}" style="display:inline">
-                                        @csrf
-                                        <button type="submit" class="btn dark sm">Approve</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
+<div class="xc xc-t">
+  @if ($overrides->isEmpty())
+    <div class="xempty">No pending override requests.</div>
+  @else
+    <table class="xtbl tl-stack">
+      <thead><tr><th>{{ term_cap('service_request') }}</th><th>Technician</th><th>Reason</th><th>Distance from site</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        @foreach ($overrides as $o)
+          <tr>
+            <td data-l="{{ term_cap('service_request') }}"><b>{{ $o->serviceRequest?->sr_number }}</b><br><span style="color:var(--muted);font-size:12px">{{ $o->serviceRequest?->title }}</span></td>
+            <td data-l="Technician">{{ $o->technician?->name }}</td>
+            <td data-l="Reason" style="color:var(--muted)">{{ $o->reason ?: '—' }}</td>
+            <td data-l="Distance" style="color:var(--muted)">{{ $o->site_distance_meters ? $o->site_distance_meters . 'm' : '—' }}</td>
+            <td class="r">
+              <div class="tl-f">
+                <form method="POST" action="{{ route('technician.team.overrides.reject', $o) }}" class="note-reject-form">
+                  @csrf
+                  <input type="hidden" name="decision_note" class="note-field">
+                  <button type="submit" class="xb">Decline</button>
+                </form>
+                <form method="POST" action="{{ route('technician.team.overrides.approve', $o) }}">
+                  @csrf
+                  <button type="submit" class="xb pri">Approve</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  @endif
 </div>
 
 <script>
@@ -64,4 +52,5 @@ document.querySelectorAll('.note-reject-form').forEach(form => {
     });
 });
 </script>
+@include('technician.team._tl-style')
 @endsection

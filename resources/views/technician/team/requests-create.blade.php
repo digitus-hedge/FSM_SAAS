@@ -1,8 +1,17 @@
-@extends('layouts.technician-web')
+@extends('layouts.admin')
 @section('title', 'New request')
-@section('crumb', 'Requests')
 @section('content')
+@include('layouts._page_ui')
+<div class="tlc">
 
+<style>
+/* the form was written for the field layout; map its tokens and classes to the office theme */
+.tlc{--surface:var(--surface,#fff);--line:var(--ln);--accent:var(--acc);--tint:var(--fill);--yellow:var(--btn);--yellow-soft:var(--fill)}
+.tlc .card{background:var(--surface);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+.tlc .btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--surface);color:var(--ink);font:600 13px var(--font-body);text-decoration:none;cursor:pointer}
+.tlc .btn.dark{background:var(--btn);color:var(--btntx);border-color:transparent;box-shadow:0 6px 16px var(--btnsh)}
+.tlc .hint{color:var(--muted)}
+</style>
 <style>
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:700px){.field-grid{grid-template-columns:1fr}}
@@ -42,12 +51,7 @@
 .filerow button{border:0;background:none;color:var(--red);cursor:pointer;font-weight:700;font-size:12px;flex-shrink:0}
 </style>
 
-<div class="pagehead">
-    <div>
-        <h1>New request</h1>
-        <p>Raised by you — it lands in your own Requests queue to approve or assign.</p>
-    </div>
-</div>
+<div class="xph"><div class="xph-t"><h1>New request</h1><div class="xsub">Raised by you — it lands in your own Requests queue to approve or assign.</div></div></div>
 
 <form method="POST" action="{{ route('technician.team.desktop.requests.store') }}" enctype="multipart/form-data" id="newReqForm">
     @csrf
@@ -301,4 +305,6 @@
   if (siteSel.value) loadAssets(siteSel.value, "{{ $prefill['primary_asset_id'] ?? '' }}");
 })();
 </script>
+</div>
+@include('technician.team._tl-style')
 @endsection

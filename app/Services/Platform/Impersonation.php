@@ -31,6 +31,7 @@ class Impersonation
         ['password.*',                    'ANY',   'change a password'],
         ['two-factor.*',                  'ANY',   'change two-factor sign-in'],
         ['tenant.users.*',                'WRITE', 'change users'],
+        ['admin.clients.portal-link',     'ANY',   'create a portal sign-in link'],
         ['tenant.roles.*',                'WRITE', 'change roles or permissions'],
         ['admin.invoices.approve',        'ANY',   'approve an invoice'],
         ['admin.invoices.void',           'ANY',   'void an invoice'],

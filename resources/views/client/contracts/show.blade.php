@@ -1,48 +1,21 @@
-<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ $contract->contract_number }} — {{ \App\Models\Tenant::current()->name }}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Figtree:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#FBFAF6;color:#1B1A24;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.5}
-.wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-h1{font-family:'Figtree',sans-serif;font-size:22px;font-weight:800}
-.back{color:#5F5D6E;font-size:13px;text-decoration:none;font-weight:600}
-.card{background:#fff;border:1px solid #E6E4EE;border-radius:14px;overflow:hidden;margin-bottom:16px}
-.kv{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:12px 18px;border-top:1px solid #E6E4EE}
-.kv:first-child{border-top:0}
-.kv dt{color:#5F5D6E}
-</style>
-</head>
-<body>
-<div class="wrap">
-    <div class="head">
-        <h1>{{ $contract->contract_number }}</h1>
-        <a href="{{ route('portal.contracts.index') }}" class="back">← My contracts</a>
-    </div>
-    @php
+@extends('layouts.client-portal', ['active' => 'contracts'])
+@section('title', $contract->contract_number)
+@section('content')
+@php
         $remaining = $contract->max_calls ? max(0, $contract->max_calls - $contract->calls_used_current_period) : null;
         $minutes = fn ($m) => $m ? ($m >= 60 ? rtrim(rtrim(number_format($m / 60, 1), '0'), '.') . ' hours' : $m . ' minutes') : 'Not set';
     @endphp
-    <div class="card">
-        <dl>
-            <div class="kv"><dt>Type</dt><dd>{{ $contract->type_label }}</dd></div>
-            <div class="kv"><dt>Status</dt><dd>{{ ucfirst(str_replace('_', ' ', $contract->status)) }}</dd></div>
-            <div class="kv"><dt>Starts</dt><dd>{{ $contract->start_date->format('j M Y') }}</dd></div>
-            <div class="kv"><dt>Ends</dt><dd>{{ $contract->end_date->format('j M Y') }}</dd></div>
-            <div class="kv"><dt>Covered sites</dt><dd>{{ $contract->sites->isEmpty() ? 'All your sites' : $contract->sites->pluck('name')->join(', ') }}</dd></div>
-            <div class="kv"><dt>Covered categories</dt><dd>{{ $contract->categories->isEmpty() ? 'All categories' : $contract->categories->pluck('name')->join(', ') }}</dd></div>
-            <div class="kv"><dt>Response time</dt><dd>{{ $minutes($contract->response_sla_minutes) }}</dd></div>
-            <div class="kv"><dt>Resolution time</dt><dd>{{ $minutes($contract->resolution_sla_minutes) }}</dd></div>
-            <div class="kv"><dt>Calls used</dt><dd>{{ $contract->calls_used_current_period }}@if ($contract->max_calls) of {{ $contract->max_calls }} @endif</dd></div>
-            <div class="kv"><dt>Calls remaining</dt><dd>{{ $remaining === null ? 'No call limit' : $remaining }}</dd></div>
-        </dl>
-    </div>
-</div>
-</body>
-</html>
+<a class="bk" href="{{ route('portal.contracts.index') }}">@include('client._icon', ['n' => 'back', 's' => 15]){{ term_title('contract') }}</a>
+<div class="tb"><div><div class="cap">{{ term_cap('contract') }}</div><h1 style="margin-top:5px">{{ $contract->contract_number }}</h1></div>@include('client._status', ['key' => $contract->status, 'label' => ucfirst(str_replace('_', ' ', $contract->status))])</div>
+<div class="card" style="padding:20px"><div class="kv" style="grid-template-columns:170px 1fr">
+    <span>Type</span><div>{{ $contract->type_label }}</div>
+    <span>Starts</span><div>{{ $contract->start_date->format('j M Y') }}</div>
+    <span>Ends</span><div>{{ $contract->end_date->format('j M Y') }}</div>
+    <span>Covered sites</span><div>{{ $contract->sites->isEmpty() ? 'All your sites' : $contract->sites->pluck('name')->join(', ') }}</div>
+    <span>Covered categories</span><div>{{ $contract->categories->isEmpty() ? 'All categories' : $contract->categories->pluck('name')->join(', ') }}</div>
+    <span>Response time</span><div>{{ $minutes($contract->response_sla_minutes) }}</div>
+    <span>Resolution time</span><div>{{ $minutes($contract->resolution_sla_minutes) }}</div>
+    <span>Calls used</span><div>{{ $contract->calls_used_current_period }}@if ($contract->max_calls) of {{ $contract->max_calls }} @endif</div>
+    <span>Calls remaining</span><div>{{ $remaining === null ? 'No call limit' : $remaining }}</div>
+</div></div>
+@endsection

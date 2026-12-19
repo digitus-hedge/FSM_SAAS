@@ -2,6 +2,19 @@
 @section('title', 'Profile')
 @section('content')
 @php
+    $__deskTarget = match (auth()->user()?->role?->code) {
+        'field_technician' => route('technician.desk.profile'),
+        'team_lead' => null,
+        default => null,
+    };
+@endphp
+@if ($__deskTarget)
+<script>
+// A wide screen gets the office-shell page; "?mobile=1" keeps the phone page.
+if (window.matchMedia('(min-width: 1000px)').matches && !/[?&]mobile=1/.test(location.search)) { location.replace(@json($__deskTarget)); }
+</script>
+@endif
+@php
     $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode('');
 @endphp
 

@@ -576,6 +576,8 @@ class ServiceRequestController extends Controller
 
     public function edit(ServiceRequest $service_request)
     {
+        abort_if($service_request->status === 'cancelled', 403, 'A cancelled request cannot be edited.');
+
         return view('admin.service-requests.form', [
             'sr'         => $service_request,
             'mode'       => 'edit',
@@ -607,6 +609,8 @@ class ServiceRequestController extends Controller
 
     public function update(ServiceRequestRequest $request, ServiceRequest $service_request)
     {
+        abort_if($service_request->status === 'cancelled', 403, 'A cancelled request cannot be edited.');
+
         $data = $request->validated();
         unset($data['attachments']);
 
@@ -643,7 +647,20 @@ class ServiceRequestController extends Controller
             }
         }
 
+        $before = $service_request->only(array_keys($data));
         $service_request->update($data);
+
+        // Record what changed (names of the fields, with the old and new values in the audit log).
+        $changed = array_keys(array_filter($data, fn ($v, $k) => (string) ($before[$k] ?? '') !== (string) $v, ARRAY_FILTER_USE_BOTH));
+        if ($changed) {
+            $labels = ['client_id' => 'client', 'project_site_id' => 'site', 'service_category_id' => 'category', 'primary_asset_id' => 'asset', 'priority' => 'priority',
+                'title' => 'title', 'description' => 'description', 'client_po_reference' => 'PO reference'];
+            \App\Models\SrStatusHistory::event($service_request, 'details_edited', 'Changed: ' . implode(', ', array_map(fn ($k) => $labels[$k] ?? $k, $changed)));
+            app(AuditLogger::class)->log('service_request.edited', [
+                'tenant_id' => $service_request->tenant_id, 'item_type' => 'service_request', 'item_id' => $service_request->id,
+                'old' => array_intersect_key($before, array_flip($changed)), 'new' => array_intersect_key($data, array_flip($changed)),
+            ]);
+        }
 
         $this->storeAttachments($request, $service_request);
 
@@ -738,6 +755,16 @@ class ServiceRequestController extends Controller
     // quote_requested_at set (shown as "Waiting for quote"). No status change; the history records the decision.
     if ($data['coverage'] === 'needs_quote') {
         abort_unless($service_request->status === 'pending', 422, 'Only a pending request can be sent for quoting.');
+
+        // Sending a covered request for a quote changes the coverage the system worked out: a reason is required.
+        $covered = app(ContractCoverage::class);
+        if ($covered->enabled()) {
+            $found = $covered->resolve($service_request);
+            if (! $found['needs_choice'] && $found['type'] !== 'out_of_coverage' && mb_strlen(trim((string) ($data['note'] ?? ''))) < 3) {
+                return back()->with('error', 'Give a reason for changing the coverage.');
+            }
+        }
+
         $service_request->update([
             'coverage_type'            => 'out_of_coverage',
             'quote_requested_at'       => now(),

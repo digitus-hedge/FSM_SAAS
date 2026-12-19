@@ -1,6 +1,12 @@
 @extends('layouts.technician')
 @section('title', 'Team')
 @section('content')
+<script>
+// On a laptop or tablet screen the Team Lead gets the dashboard; the phone keeps this field view.
+if (window.matchMedia('(min-width: 1000px)').matches && ! /[?&]mobile=1/.test(location.search)) {
+    location.replace(@json(route('technician.team.desktop')));
+}
+</script>
 
 @php
     $initials = collect(preg_split('/\s+/', trim(auth()->user()->name)))->filter()->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode('');

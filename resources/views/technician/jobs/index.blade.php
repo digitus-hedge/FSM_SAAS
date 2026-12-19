@@ -2,6 +2,19 @@
 @section('title', 'Today')
 @section('content')
 @php
+    $__deskTarget = match (auth()->user()?->role?->code) {
+        'field_technician' => route('technician.desk'),
+        'team_lead' => route('technician.team.desktop'),
+        default => null,
+    };
+@endphp
+@if ($__deskTarget)
+<script>
+// A wide screen gets the office-shell page; "?mobile=1" keeps the phone page.
+if (window.matchMedia('(min-width: 1000px)').matches && !/[?&]mobile=1/.test(location.search) && !/\/jobs\/mobile$/.test(location.pathname)) { location.replace(@json($__deskTarget)); }
+</script>
+@endif
+@php
     $u = auth()->user();
     $hour = (int) now()->format('G');
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');

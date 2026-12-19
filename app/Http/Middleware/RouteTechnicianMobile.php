@@ -14,8 +14,11 @@ class RouteTechnicianMobile
         // The path inside the company (path mode: without "{slug}/"), so these checks work in both tenancy modes.
         $path = \App\Support\Tenancy::companyPath($request);
 
+        // Field users also read the notification list in the office shell.
+        $allowed = ['technician*', 'logout', 'field/logout', 'two-factor*', 'profile/devices*', 'notifications*'];
+
         if ($u && in_array($u->role?->code, $fieldCodes, true)
-            && ! \Illuminate\Support\Str::is(['technician*', 'logout', 'field/logout', 'two-factor*', 'profile/devices*'], $path)
+            && ! \Illuminate\Support\Str::is($allowed, $path)
             // Let ForcePasswordChange finish its job first — without this, a field
             // user who must change their password gets bounced forever between
             // /change-password (sent here) and /technician/jobs (sent back there).

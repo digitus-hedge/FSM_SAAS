@@ -98,6 +98,9 @@
     <button type="button" class="tab-btn" data-tab="sites">
       Sites <span class="tab-count">({{ $client->sites_count ?? $client->sites->count() }})</span>
     </button>
+    <button type="button" class="tab-btn" data-tab="portal">
+      Portal access <span class="tab-count">({{ $portalUsers->count() }})</span>
+    </button>
   </div>
 @endif
 
@@ -288,6 +291,41 @@
 </div>
 
 
+{{-- ========== PORTAL ACCESS TAB ========== --}}
+<div class="tabpane" id="pane-portal">
+  <div class="xc">
+    @if (session('error'))<div class="xnote t-amb">{{ session('error') }}</div>@endif
+    @if (session('portal_link'))
+      @php $pl = session('portal_link'); @endphp
+      <div class="xnote" style="display:block">
+        <strong>Portal sign-in link for {{ $pl['user'] }}</strong><br>
+        <code style="word-break:break-all;display:block;margin:6px 0">{{ $pl['url'] }}</code>
+        <button type="button" class="xb" style="height:28px" id="copy-portal-link" data-url="{{ $pl['url'] }}">Copy</button>
+        <div style="font-size:12px;margin-top:8px">Send it to them yourself. Shown once, works once, expires in 60 minutes. It is not emailed.</div>
+      </div>
+    @endif
+    <p class="xnoteg" style="margin:0 0 12px">Portal users sign in with a link, never a password. Create a link here and send it to the person.</p>
+    <table class="xtbl">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @forelse ($portalUsers as $pu)
+          <tr>
+            <td>{{ $pu->name }}</td><td>{{ $pu->email }}</td><td>{{ $pu->role?->name }}</td>
+            <td>{{ $pu->deactivated_at ? 'Turned off' : 'Active' }}</td>
+            <td style="text-align:right">
+              @if ($pu->can_share_link)
+                <form method="POST" action="{{ route('admin.clients.portal-link', [$client, $pu]) }}" style="margin:0" onsubmit="return confirm('Create a sign-in link for {{ e($pu->name) }}? Any earlier unused link will stop working.')">@csrf<button class="xb pri" type="submit">Create sign-in link</button></form>
+              @endif
+            </td>
+          </tr>
+        @empty
+          <tr><td colspan="5" class="xempty"><h4>No portal users yet</h4><p>Add a Client Admin for this client in <a href="{{ route('tenant.users.index') }}">Users</a>.</p></td></tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
+</div>
+
 {{-- ========== SITES TAB ========== --}}
 <div class="tabpane" id="pane-sites">
   <div class="xc">
@@ -332,6 +370,8 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.5/dist/sweetalert2.all.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  const cp = document.getElementById('copy-portal-link');
+  if (cp) cp.addEventListener('click', () => { navigator.clipboard?.writeText(cp.dataset.url); cp.textContent = 'Copied'; });
   document.querySelectorAll('.tab-btn').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));

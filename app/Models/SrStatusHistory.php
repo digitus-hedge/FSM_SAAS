@@ -40,6 +40,7 @@ class SrStatusHistory extends Model
         'quote_created'    => 'Quote created',
         'quote_sent'       => 'Quote sent',
         'priority_changed' => 'Priority changed',
+        'details_edited'   => 'Details edited',
     ];
 
     /** A history row for an event that leaves the status as it is (from and to are both the current status). */

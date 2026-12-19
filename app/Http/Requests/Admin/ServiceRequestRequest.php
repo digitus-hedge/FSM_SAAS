@@ -56,6 +56,12 @@ class ServiceRequestRequest extends FormRequest
             $clientId = $this->input('client_id');
             $siteId   = $this->input('project_site_id');
 
+            // Once a technician is assigned the client cannot change: the contract, site and visit belong to that client.
+            $saved = $this->route('service_request');
+            if ($saved && $saved->assigned_tech_user_id && $clientId && (int) $clientId !== (int) $saved->client_id) {
+                $v->errors()->add('client_id', 'The client cannot be changed once a technician is assigned.');
+            }
+
             // Site must belong to the chosen client (or be a workshop with client_id null)
             if ($clientId && $siteId) {
                 $site = ProjectSite::where('id', $siteId)->where('tenant_id', $tenantId)->first();

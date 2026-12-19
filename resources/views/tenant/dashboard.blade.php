@@ -179,6 +179,22 @@
       @endif
       <div class="f"><span>{{ $fb ? $fb['stars_count'] . ' ' . \Illuminate\Support\Str::plural('rating', $fb['stars_count']) . ($fb['nps'] !== null ? ' · NPS ' . $fb['nps'] : '') : 'No ratings yet' }}</span></div>
     </a>
+    @unless ($m)
+    {{-- SLA met, response --}}
+    <div class="kc4 rw" >
+      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_response']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_response'] ? $d['sla_response']['percent'] . '%' : '—' }}</text></svg>
+      <div>
+        <div class="l">SLA met, response</div>
+        @if ($d['sla_response'])
+          <div class="v2 tnum">{{ $d['sla_response']['met'] }} met · {{ $d['sla_response']['missed'] }} missed</div>
+          <div class="f"></div>
+        @else
+          <div class="v2">No data yet</div>
+          <div class="f"><span>no tracked requests</span></div>
+        @endif
+      </div>
+    </div>
+    @endunless
   </section>
 
 
@@ -212,23 +228,6 @@
   @if ($m['converted'])
     <div style="color:var(--muted);font-size:12.5px;margin:-4px 2px 4px">Converted at each document's rate.</div>
   @endif
-  @else
-  <section class="k4">
-    {{-- SLA met, response --}}
-    <div class="kc4 rw" >
-      <svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--c1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ round($circ * $ringPct($d['sla_response']) / 100, 1) }} {{ round($circ, 1) }}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">{{ $d['sla_response'] ? $d['sla_response']['percent'] . '%' : '—' }}</text></svg>
-      <div>
-        <div class="l">SLA met, response</div>
-        @if ($d['sla_response'])
-          <div class="v2 tnum">{{ $d['sla_response']['met'] }} met · {{ $d['sla_response']['missed'] }} missed</div>
-          <div class="f"></div>
-        @else
-          <div class="v2">No data yet</div>
-          <div class="f"><span>no tracked requests</span></div>
-        @endif
-      </div>
-    </div>
-  </section>
   @endif
 
   <section class="k6">
