@@ -54,25 +54,38 @@
         if ($u?->canDo('tenants.view')) {
             $groups[''][] = $E('admin.dashboard', 'admin.dashboard', 'bld', 'Workspaces');
         }
+    } elseif ($isTL) {
+        // Team Lead: the Field View screens of the team, in the office shell (permissions as before: own team only).
+        $me = $u->id;
+        $nNeeds = \App\Models\ServiceRequest::where('team_lead_user_id', $me)->whereIn('status', ['pending', 'approved'])->count();
+        $nOver = \App\Models\GeofenceOverrideRequest::where('status', 'pending')->whereHas('serviceRequest', fn ($q) => $q->where('team_lead_user_id', $me))->count();
+        $nConf = \App\Models\FieldEventLog::where('result', 'conflict_rejected')->whereNull('reviewed_at')->whereHas('serviceRequest', fn ($q) => $q->where('team_lead_user_id', $me))->count();
+        $groups[''][] = $E('technician.team.desktop', 'technician.team.desktop', 'home', 'Dashboard');
+        $groups[''][] = $E('notifications.index', 'notifications.*', 'bell', 'Notifications', $unreadTop ?: null);
+        $groups['My team'] = [
+            $E('technician.team.desktop.requests', 'technician.team.desktop.requests*', 'list', term_title('service_request'), $nNeeds ?: null),
+            $E('technician.team.desktop.overrides', 'technician.team.desktop.overrides', 'shield', 'Overrides', $nOver ?: null),
+            $E('technician.team.desktop.conflicts', 'technician.team.desktop.conflicts', 'clock', 'Field conflicts', $nConf ?: null),
+        ];
     } else {
         $groups[''][] = $E('tenant.dashboard', 'tenant.dashboard', 'home', 'Dashboard');
         $groups[''][] = $E('notifications.index', 'notifications.*', 'bell', 'Notifications', $unreadTop ?: null);
 
         // WORK
         $w = [];
+        if (PL::canView($u, 'sr.qc')) {   // same permission as the route gate (level:sr.qc)
+            $opsN = \App\Models\ServiceRequest::whereNotIn('status', ['completed', 'cancelled'])->whereNotNull('sla_resolution_due_at')->where('sla_resolution_due_at', '<', now())->count();
+            array_unshift($w, $E('admin.operations-queue.index', 'admin.operations-queue.*', 'bolt', 'Operations queue', $opsN ?: null));
+        }
         if ($u?->canDo('sr.view')) {
             $openN = PL::canView($u, 'sr.view')
                 ? \App\Services\Permissions\ServiceRequestAccess::narrowVisible(\App\Models\ServiceRequest::query()->whereNotIn('status', ['completed', 'cancelled']), $u)->count() : null;
             $w[] = $E('service-requests.index', 'service-requests.*', 'list', 'Service Requests', $openN ?: null);
         }
         if ($u?->canDo('sr.assign')) {
-            $w[] = $E('dispatch.workload', 'dispatch.workload', 'users', 'Technician workload');
             $w[] = $E('dispatch.calendar', 'dispatch.calendar*', 'cal', 'Dispatch calendar');
+            $w[] = $E('dispatch.workload', 'dispatch.workload', 'users', 'Technician workload');
             $w[] = $E('dispatch.time-off', 'dispatch.time-off*', 'clock', 'Time off');
-        }
-        if ($u->role?->code === 'company_admin') {
-            $opsN = \App\Models\ServiceRequest::whereNotIn('status', ['completed', 'cancelled'])->whereNotNull('sla_resolution_due_at')->where('sla_resolution_due_at', '<', now())->count();
-            $w[] = $E('admin.operations-queue.index', 'admin.operations-queue.*', 'bolt', 'Operations queue', $opsN ?: null);
         }
         if ($showWork && $w) { $groups['Work'] = $w; }
 
@@ -158,7 +171,7 @@
     ];
 
     // which groups start open: the one holding the current page, and the two everyday groups
-    $openByDefault = ['Work', 'Money', 'Account'];
+    $openByDefault = ['Work', 'Money', 'Account', 'My team'];
 @endphp
 <div class="side-backdrop" id="sideBackdrop"></div>
 <nav class="side" id="side" aria-label="Main menu">
@@ -166,7 +179,12 @@
         <span class="lg2">@if ($coLogo)<img src="{{ $coLogo }}" alt="">@else{{ $coInit }}@endif</span>
         <span class="bt"><b>{{ $coName }}</b><small>{{ $brandRole }}</small></span>
     </a>
-    @if (! $isPlatform && PL::canChange($u, 'sr.create'))
+    @if (! $isPlatform && $isTL)
+        <a href="{{ route('technician.team.desktop.requests.create') }}" class="nbtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{!! $IC['plus'] !!}</svg>
+            New {{ term('service_request') }}
+        </a>
+    @elseif (! $isPlatform && PL::canChange($u, 'sr.create'))
         <a href="{{ route('service-requests.create') }}" class="nbtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{!! $IC['plus'] !!}</svg>
             New {{ term('service_request') }}
@@ -193,15 +211,6 @@
                         @if ($e['badge'])<em>{{ $e['badge'] > 99 ? '99+' : $e['badge'] }}</em>@endif
                     </a>
                 @endforeach
-                @if ($title === 'Account')
-                    <form method="POST" action="{{ $isPlatform ? route('platform.logout') : route('logout') }}">
-                        @csrf
-                        <button type="submit" class="ni signout">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{!! $IC['logout'] !!}</svg>
-                            Sign out
-                        </button>
-                    </form>
-                @endif
             </div>
         @endforeach
     </div>

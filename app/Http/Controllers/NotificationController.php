@@ -39,6 +39,11 @@ class NotificationController extends Controller
             $notification->forceFill(['read_at' => now()])->save();
         }
 
+        // A Team Lead has no office request page: office request links open their team's request list.
+        if (auth()->user()->role?->code === 'team_lead' && str_starts_with((string) $notification->url, '/service-requests')) {
+            return redirect()->route('technician.team.desktop.requests');
+        }
+
         // Rows keep company-relative links: add the company address (path mode /{slug}/...)
         return redirect($notification->url ? \App\Support\TenantUrl::open((int) $notification->tenant_id, $notification->url) : route('notifications.index'));
     }
